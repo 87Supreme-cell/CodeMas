@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "id": "missing-values",
+  "lessonId": "missing-values",
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "What is the worst problem with the bare except: in the bad Python version?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "It makes the function slower"
+        },
+        {
+          "id": "b",
+          "text": "It hides every error, including typos, and returns a fake success"
+        },
+        {
+          "id": "c",
+          "text": "Python doesn't allow bare except"
+        },
+        {
+          "id": "d",
+          "text": "It changes the tenant"
+        }
+      ],
+      "correctChoiceId": "b",
+      "explanation": "A bare except catches everything, so a typo or a real bug looks exactly like \"tenant not found\", and the empty string pretends it worked."
+    },
+    {
+      "id": "q2",
+      "prompt": "In Dart, what does the ? in Tenant? tell you?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "The tenant can be changed"
+        },
+        {
+          "id": "b",
+          "text": "The function might throw"
+        },
+        {
+          "id": "c",
+          "text": "The value might be missing (null)"
+        },
+        {
+          "id": "d",
+          "text": "The type is inferred"
+        }
+      ],
+      "correctChoiceId": "c",
+      "explanation": "Tenant? is a nullable type: the result is a Tenant or null, and Dart won't let you use .name until you've checked."
+    },
+    {
+      "id": "q3",
+      "prompt": "Which line marks a value as \"can't be changed\" in Swift?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "let"
+        },
+        {
+          "id": "b",
+          "text": "var"
+        },
+        {
+          "id": "c",
+          "text": "if let"
+        },
+        {
+          "id": "d",
+          "text": "Tenant?"
+        }
+      ],
+      "correctChoiceId": "a",
+      "explanation": "let declares a constant. if let is for unwrapping an optional, and Tenant? marks it as possibly missing."
+    },
+    {
+      "id": "q4",
+      "prompt": "What does every good version print when asked for tenant 7?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "An empty line"
+        },
+        {
+          "id": "b",
+          "text": "Ada Lopez (42)"
+        },
+        {
+          "id": "c",
+          "text": "A crash with a stack trace"
+        },
+        {
+          "id": "d",
+          "text": "No tenant with ID 7"
+        }
+      ],
+      "correctChoiceId": "d",
+      "explanation": "Only tenant 42 exists, so each version takes the missing branch on purpose and says so."
+    },
+    {
+      "id": "q5",
+      "prompt": "Why is Option<&Tenant> in Rust safer than returning a plain value?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "It's faster"
+        },
+        {
+          "id": "b",
+          "text": "The compiler makes the caller handle both Some and None"
+        },
+        {
+          "id": "c",
+          "text": "It copies the tenant"
+        },
+        {
+          "id": "d",
+          "text": "It logs errors automatically"
+        }
+      ],
+      "correctChoiceId": "b",
+      "explanation": "A match on an Option must cover Some and None, so forgetting the missing case is a compile error, not a runtime crash."
+    }
+  ]
+}

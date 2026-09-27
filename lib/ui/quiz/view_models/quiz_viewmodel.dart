@@ -1,0 +1,129 @@
+import 'package:flutter/foundation.dart';
+
+import '../../../data/repositories/lesson/lesson_repository.dart';
+import '../../../data/repositories/progress/progress_repository.dart';
+import '../../../domain/models/lesson.dart';
+import '../../../domain/models/progress.dart';
+import '../../../domain/models/quiz.dart';
+import '../../../utils/command.dart';
+import '../../../utils/result.dart';
+
+typedef Clock = DateTime Function();
+
+/// Runs one attempt at a lesson's quiz. Grading uses only the answer key
+/// (`correctChoiceId`); nothing else can mark an answer right or wrong.
+class QuizViewModel extends ChangeNotifier {
+  QuizViewModel({
+    required this.lessonId,
+    required LessonRepository lessonRepository,
+    required ProgressRepository progressRepository,
+    Clock clock = DateTime.now,
+  })  : _lessonRepository = lessonRepository,
+        _progressRepository = progressRepository,
+        _clock = clock {
+    load = Command0(_load)..execute();
+    submit = Command0(_submit);
+  }
+
+  final String lessonId;
+  final LessonRepository _lessonRepository;
+  final ProgressRepository _progressRepository;
+  final Clock _clock;
+
+  late final Command0<void> load;
+  late final Command0<Progress> submit;
+
+  Lesson? _lesson;
+  Quiz? _quiz;
+  Quiz? get quiz => _quiz;
+
+  int _index = 0;
+  int get questionIndex => _index;
+
+  List<String> _answers = const [];
+
+  Question? get currentQuestion {
+    final quiz = _quiz;
+    return quiz == null || isFinished ? null : quiz.questions[_index];
+  }
+
+  /// The choice picked for the current question, or null if not answered yet.
+  String? get selectedChoiceId =>
+      _answers.length > _index ? _answers[_index] : null;
+
+  bool get isAnswered => selectedChoiceId != null;
+
+  bool get isFinished {
+    final quiz = _quiz;
+    return quiz != null && _index >= quiz.questions.length;
+  }
+
+  int get score {
+    final quiz = _quiz;
+    if (quiz == null) return 0;
+    var correct = 0;
+    for (var i = 0; i < _answers.length; i++) {
+      if (quiz.questions[i].isCorrect(_answers[i])) correct++;
+    }
+    return correct;
+  }
+
+  bool get passed {
+    final quiz = _quiz;
+    return quiz != null && score >= quiz.passMark;
+  }
+
+  /// Locks in an answer for the current question. Answers can't be changed.
+  void selectChoice(String choiceId) {
+    if (isAnswered || currentQuestion == null) return;
+    _answers = List.unmodifiable([..._answers, choiceId]);
+    notifyListeners();
+  }
+
+  void next() {
+    if (!isAnswered) return;
+    _index++;
+    notifyListeners();
+    if (isFinished) submit.execute();
+  }
+
+  void restart() {
+    _index = 0;
+    _answers = const [];
+    submit.clearResult();
+    notifyListeners();
+  }
+
+  Future<Result<void>> _load() async {
+    final lessonResult = await _lessonRepository.getLesson(lessonId);
+    if (lessonResult case Error(:final error)) return Result.error(error);
+    final lesson = (lessonResult as Ok<Lesson>).value;
+
+    final quizResult = await _lessonRepository.getQuiz(lesson.quizId);
+    if (quizResult case Error(:final error)) return Result.error(error);
+
+    _lesson = lesson;
+    _quiz = (quizResult as Ok<Quiz>).value;
+    notifyListeners();
+    return const Result.ok(null);
+  }
+
+  Future<Result<Progress>> _submit() async {
+    final lesson = _lesson;
+    if (lesson == null) return Result.error(Exception('Quiz not loaded'));
+
+    final progressResult = await _progressRepository.getProgress(lessonId);
+    if (progressResult case Error(:final error)) return Result.error(error);
+
+    var progress = (progressResult as Ok<Progress>).value.withQuizAttempt(score);
+    final allSectionsViewed = lesson.sections
+        .every((s) => progress.sectionsViewed.contains(s.id));
+    if (passed && allSectionsViewed) {
+      progress = progress.markCompleted(_clock());
+    }
+
+    final saveResult = await _progressRepository.saveProgress(progress);
+    if (saveResult case Error(:final error)) return Result.error(error);
+    return Result.ok(progress);
+  }
+}
