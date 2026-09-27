@@ -1,8 +1,11 @@
 import 'package:reading_good_code/data/repositories/lesson/lesson_repository.dart';
 import 'package:reading_good_code/data/repositories/progress/progress_repository.dart';
+import 'package:reading_good_code/data/repositories/theme/theme_repository.dart';
 import 'package:reading_good_code/domain/models/lesson.dart';
 import 'package:reading_good_code/domain/models/progress.dart';
 import 'package:reading_good_code/domain/models/quiz.dart';
+import 'package:reading_good_code/domain/models/real_world_example.dart';
+import 'package:reading_good_code/domain/models/theme_choice.dart';
 import 'package:reading_good_code/utils/result.dart';
 
 const sampleLesson = Lesson(
@@ -29,6 +32,11 @@ const sampleLesson = Lesson(
         source: "void main() => print('hi');",
         expectedOutput: 'hi\n',
         explanation: 'It prints hi.',
+        realWorld: RealWorldExample(
+          setting: 'Coffee shop app',
+          scenario: 'The order screen greets you.',
+          takeaway: 'Print is how you check what a program does.',
+        ),
       ),
     ),
   ],
@@ -44,6 +52,11 @@ const sampleQuiz = Quiz(
       choices: [Choice(id: 'a', text: 'Right'), Choice(id: 'b', text: 'Wrong')],
       correctChoiceId: 'a',
       explanation: 'A is right.',
+      realWorld: RealWorldExample(
+        setting: 'Airline check-in',
+        scenario: 'Picking the right seat on the first try.',
+        takeaway: 'Right answers save a second trip.',
+      ),
     ),
     Question(
       id: 'q2',
@@ -90,6 +103,23 @@ class FakeProgressRepository implements ProgressRepository {
   Future<Result<void>> saveProgress(Progress progress) async {
     if (failSaves) return Result.error(Exception('save failed'));
     saved[progress.lessonId] = progress;
+    return const Result.ok(null);
+  }
+}
+
+class FakeThemeRepository implements ThemeRepository {
+  FakeThemeRepository({this.saved = ThemeChoice.fallback});
+
+  ThemeChoice saved;
+  bool failSaves = false;
+
+  @override
+  Future<Result<ThemeChoice>> getTheme() async => Result.ok(saved);
+
+  @override
+  Future<Result<void>> saveTheme(ThemeChoice choice) async {
+    if (failSaves) return Result.error(Exception('save failed'));
+    saved = choice;
     return const Result.ok(null);
   }
 }

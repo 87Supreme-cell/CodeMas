@@ -7,8 +7,12 @@ import '../data/repositories/lesson/lesson_repository.dart';
 import '../data/repositories/lesson/lesson_repository_local.dart';
 import '../data/repositories/progress/progress_repository.dart';
 import '../data/repositories/progress/progress_repository_local.dart';
+import '../data/repositories/theme/theme_repository.dart';
+import '../data/repositories/theme/theme_repository_local.dart';
 import '../data/services/content_service.dart';
 import '../data/services/progress_service.dart';
+import '../data/services/theme_service.dart';
+import '../ui/core/view_models/theme_viewmodel.dart';
 
 /// Providers for the offline app: bundled content and on-device progress.
 ///
@@ -21,6 +25,7 @@ List<SingleChildWidget> providersLocal({
     [
       Provider(create: (_) => ContentService(bundle ?? rootBundle)),
       Provider(create: (_) => ProgressService(preferences)),
+      Provider(create: (_) => ThemeService(preferences)),
       Provider<LessonRepository>(
         create: (context) =>
             LessonRepositoryLocal(contentService: context.read()),
@@ -28,5 +33,18 @@ List<SingleChildWidget> providersLocal({
       Provider<ProgressRepository>(
         create: (context) =>
             ProgressRepositoryLocal(progressService: context.read()),
+      ),
+      Provider<ThemeRepository>(
+        create: (context) =>
+            ThemeRepositoryLocal(themeService: context.read()),
+      ),
+      ...appViewModels,
+    ];
+
+/// View models that live above the router because every screen uses them.
+/// Needs a [ThemeRepository] provided above it, real or fake.
+List<SingleChildWidget> get appViewModels => [
+      ChangeNotifierProvider(
+        create: (context) => ThemeViewModel(themeRepository: context.read()),
       ),
     ];

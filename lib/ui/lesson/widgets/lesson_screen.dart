@@ -3,7 +3,10 @@ import 'package:go_router/go_router.dart';
 
 import '../../../domain/models/lesson.dart';
 import '../../../routing/routes.dart';
+import '../../core/themes/app_palette.dart';
+import '../../core/ui/glass_panel.dart';
 import '../../core/ui/load_state_view.dart';
+import '../../core/ui/theme_picker.dart';
 import '../view_models/lesson_viewmodel.dart';
 import 'code_example_card.dart';
 
@@ -19,6 +22,7 @@ class LessonScreen extends StatelessWidget {
             listenable: viewModel,
             builder: (context, _) => Text(viewModel.lesson?.title ?? ''),
           ),
+          actions: const [ThemePickerButton()],
         ),
         body: LoadStateView(
           command: viewModel.load,
@@ -37,12 +41,12 @@ class _LessonBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final lesson = viewModel.lesson!;
     return ListView.builder(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
       itemCount: lesson.sections.length + 1,
       itemBuilder: (context, index) {
         if (index == lesson.sections.length) {
           return Padding(
-            padding: const EdgeInsets.only(top: 8),
+            padding: const EdgeInsets.only(top: 4),
             child: FilledButton.icon(
               key: const ValueKey('start-quiz'),
               onPressed: () => context.push(Routes.quiz(lesson.id)),
@@ -60,8 +64,10 @@ class _LessonBody extends StatelessWidget {
           );
         }
         return Padding(
-          padding: const EdgeInsets.only(bottom: 24),
-          child: _SectionView(section: section, viewModel: viewModel),
+          padding: const EdgeInsets.only(bottom: 14),
+          child: GlassPanel(
+            child: _SectionView(section: section, viewModel: viewModel),
+          ),
         );
       },
     );
@@ -76,30 +82,37 @@ class _SectionView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final palette = AppPalette.of(context);
+    final textTheme = Theme.of(context).textTheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Semantics(
           header: true,
-          child: Text(section.title, style: theme.textTheme.titleMedium),
+          child: Text(
+            section.title,
+            style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+          ),
         ),
         const SizedBox(height: 8),
         for (final paragraph in section.body.split('\n\n'))
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
-            child: Text(paragraph, style: theme.textTheme.bodyLarge),
+            child: Text(
+              paragraph,
+              style: textTheme.bodyLarge?.copyWith(height: 1.5),
+            ),
           ),
         if (section.items case final items?)
           for (final item in items)
             Padding(
-              padding: const EdgeInsets.only(bottom: 6),
+              padding: const EdgeInsets.only(bottom: 8),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(Icons.check, size: 20, color: theme.colorScheme.primary),
-                  const SizedBox(width: 8),
-                  Expanded(child: Text(item, style: theme.textTheme.bodyMedium)),
+                  Icon(Icons.check, size: 20, color: palette.accent),
+                  const SizedBox(width: 10),
+                  Expanded(child: Text(item, style: textTheme.bodyMedium)),
                 ],
               ),
             ),

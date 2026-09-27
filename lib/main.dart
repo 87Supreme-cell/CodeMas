@@ -6,6 +6,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'config/dependencies.dart';
 import 'routing/router.dart';
 import 'ui/core/themes/app_theme.dart';
+import 'ui/core/ui/themed_background.dart';
+import 'ui/core/view_models/theme_viewmodel.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -26,9 +28,10 @@ class ReadingGoodCodeApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MaterialApp.router(
         title: 'Reading Good Code',
-        theme: AppTheme.light,
-        darkTheme: AppTheme.dark,
+        theme: AppTheme.build(context.watch<ThemeViewModel>().choice),
         routerConfig: router,
         debugShowCheckedModeBanner: false,
+        builder: (context, child) =>
+            ThemedBackground(child: child ?? const SizedBox.shrink()),
       );
 }

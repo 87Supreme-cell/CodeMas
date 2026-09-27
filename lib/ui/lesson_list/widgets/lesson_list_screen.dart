@@ -2,7 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../routing/routes.dart';
+import '../../core/themes/app_palette.dart';
+import '../../core/ui/glass_panel.dart';
 import '../../core/ui/load_state_view.dart';
+import '../../core/ui/pill_chip.dart';
+import '../../core/ui/theme_picker.dart';
 import '../view_models/lesson_list_viewmodel.dart';
 
 class LessonListScreen extends StatelessWidget {
@@ -12,16 +16,19 @@ class LessonListScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Reading Good Code')),
+        appBar: AppBar(
+          title: const Text('Reading Good Code'),
+          actions: const [ThemePickerButton()],
+        ),
         body: LoadStateView(
           command: viewModel.load,
           onRetry: viewModel.load.execute,
           builder: (context) => ListenableBuilder(
             listenable: viewModel,
             builder: (context, _) => ListView.separated(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
               itemCount: viewModel.items.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 12),
+              separatorBuilder: (_, __) => const SizedBox(height: 14),
               itemBuilder: (context, index) =>
                   _LessonCard(item: viewModel.items[index], number: index + 1),
             ),
@@ -38,7 +45,8 @@ class _LessonCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final palette = AppPalette.of(context);
+    final textTheme = Theme.of(context).textTheme;
     final (:lesson, :progress) = item;
     final status = progress.isCompleted
         ? 'Completed'
@@ -46,38 +54,46 @@ class _LessonCard extends StatelessWidget {
             ? 'Not started'
             : 'In progress';
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        key: ValueKey('lesson-card-${lesson.id}'),
-        onTap: () => context.push(Routes.lesson(lesson.id)),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return GlassPanel(
+      inkKey: ValueKey('lesson-card-${lesson.id}'),
+      onTap: () => context.push(Routes.lesson(lesson.id)),
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          PillChip(
+            label: 'LESSON $number',
+            foreground: palette.chipFg,
+            background: palette.chipBg,
+          ),
+          const SizedBox(height: 12),
+          Text(
+            lesson.title,
+            style: textTheme.headlineSmall?.copyWith(
+              fontWeight: FontWeight.w700,
+              height: 1.15,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            lesson.summary,
+            style: textTheme.bodyMedium?.copyWith(color: palette.muted),
+          ),
+          const SizedBox(height: 14),
+          Row(
             children: [
-              Text('Lesson $number', style: theme.textTheme.labelMedium),
-              const SizedBox(height: 4),
-              Text(lesson.title, style: theme.textTheme.titleLarge),
-              const SizedBox(height: 8),
-              Text(lesson.summary, style: theme.textTheme.bodyMedium),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Icon(
-                    progress.isCompleted
-                        ? Icons.check_circle
-                        : Icons.radio_button_unchecked,
-                    size: 18,
-                    color: theme.colorScheme.primary,
-                  ),
-                  const SizedBox(width: 6),
-                  Text(status, style: theme.textTheme.labelLarge),
-                ],
+              Icon(
+                progress.isCompleted
+                    ? Icons.check_circle
+                    : Icons.radio_button_unchecked,
+                size: 18,
+                color: palette.accent,
               ),
+              const SizedBox(width: 6),
+              Text(status, style: textTheme.labelLarge),
             ],
           ),
-        ),
+        ],
       ),
     );
   }

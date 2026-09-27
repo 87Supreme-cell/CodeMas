@@ -5,21 +5,32 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:reading_good_code/data/repositories/lesson/lesson_repository.dart';
 import 'package:reading_good_code/data/repositories/progress/progress_repository.dart';
+import 'package:reading_good_code/data/repositories/theme/theme_repository.dart';
+import 'package:reading_good_code/config/dependencies.dart';
+import 'package:reading_good_code/domain/models/theme_choice.dart';
 import 'package:reading_good_code/main.dart';
 import 'package:reading_good_code/routing/router.dart';
+import 'package:reading_good_code/ui/core/themes/app_palette.dart';
 
 import '../testing/fakes.dart';
 
 Widget _app({
   required FakeLessonRepository lessons,
   required FakeProgressRepository progress,
+  FakeThemeRepository? theme,
 }) =>
     MultiProvider(
       providers: [
         Provider<LessonRepository>.value(value: lessons),
         Provider<ProgressRepository>.value(value: progress),
+        Provider<ThemeRepository>.value(value: theme ?? FakeThemeRepository()),
+        ...appViewModels,
       ],
       child: ReadingGoodCodeApp(router: buildRouter()),
+    );
+
+AppPalette _paletteOnScreen(WidgetTester tester) => AppPalette.of(
+      tester.element(find.byKey(const ValueKey('theme-picker')).first),
     );
 
 void main() {
@@ -37,7 +48,8 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('lesson-card-sample')));
     await tester.pumpAndSettle();
 
-    // Predict, then reveal
+    // Predict, then reveal; the real-world example only appears after.
+    expect(find.byKey(const ValueKey('real-world-sample.code')), findsNothing);
     await tester.enterText(
       find.byKey(const ValueKey('prediction-sample.code')),
       'hi',
@@ -46,6 +58,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Actual output'), findsOneWidget);
     expect(find.text('It prints hi.'), findsOneWidget);
+    expect(find.text('Coffee shop app'), findsOneWidget);
 
     // Quiz
     // The lesson list's Scrollable comes first; code cards nest their own.
@@ -57,9 +70,11 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('start-quiz')));
     await tester.pumpAndSettle();
 
+    expect(find.byKey(const ValueKey('real-world-q1')), findsNothing);
     await tester.tap(find.byKey(const ValueKey('choice-a')));
     await tester.pumpAndSettle();
     expect(find.text('Correct'), findsOneWidget);
+    expect(find.text('Airline check-in'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('next-question')));
     await tester.pumpAndSettle();
 
@@ -89,5 +104,40 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Sample lesson'), findsOneWidget);
+  });
+
+  testWidgets('opens on the saved theme', (tester) async {
+    await tester.pumpWidget(
+      _app(
+        lessons: FakeLessonRepository(),
+        progress: FakeProgressRepository(),
+        theme: FakeThemeRepository(saved: ThemeChoice.sageStudio),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(_paletteOnScreen(tester), same(AppPalette.sageStudio));
+  });
+
+  testWidgets('picking a theme restyles the app and saves the choice',
+      (tester) async {
+    final theme = FakeThemeRepository();
+    await tester.pumpWidget(
+      _app(
+        lessons: FakeLessonRepository(),
+        progress: FakeProgressRepository(),
+        theme: theme,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(_paletteOnScreen(tester), same(AppPalette.classroom));
+
+    await tester.tap(find.byKey(const ValueKey('theme-picker')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('theme-option-cyberpunk')));
+    await tester.pumpAndSettle();
+
+    expect(_paletteOnScreen(tester), same(AppPalette.cyberpunk));
+    expect(theme.saved, ThemeChoice.cyberpunk);
   });
 }
