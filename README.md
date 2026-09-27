@@ -1,0 +1,118 @@
+# Reading Good Code
+
+[![CI](https://github.com/87Supreme-cell/CodeMas/actions/workflows/ci.yml/badge.svg)](https://github.com/87Supreme-cell/CodeMas/actions/workflows/ci.yml)
+
+A Flutter study app that teaches you to read code by showing one small task
+written well and badly across several languages. Learners predict what a
+snippet prints, reveal the real output, see where the idea shows up in a real
+product, and check themselves with a short quiz. Everything runs offline.
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/lesson-classroom.png" width="200" alt="Lesson screen in the Classroom theme"><br><b>Classroom</b></td>
+    <td align="center"><img src="docs/screenshots/lesson-cyberpunk.png" width="200" alt="Lesson screen in the Cyberpunk theme"><br><b>Cyberpunk</b></td>
+    <td align="center"><img src="docs/screenshots/lesson-deep-focus.png" width="200" alt="Lesson screen in the Deep Focus theme"><br><b>Deep Focus</b></td>
+    <td align="center"><img src="docs/screenshots/lesson-sage-studio.png" width="200" alt="Lesson screen in the Sage Studio theme"><br><b>Sage Studio</b></td>
+  </tr>
+</table>
+
+## Features
+
+- **Predict, then reveal.** Each code example asks what it will print before
+  showing the real output. Every output is verified in CI, so the app never
+  shows a wrong answer.
+- **Bad and good versions side by side.** The first lesson shows the same
+  "the value might be missing" task in Python, Dart, Swift, Java, Rust and
+  TypeScript.
+- **In the real world.** After a reveal or an answer, a short card shows the
+  idea in a real product or process, which makes it easier to remember.
+- **Four switchable themes** with frosted-glass panels, chosen from the palette
+  button and remembered between launches. Code always sits on a solid,
+  high-contrast background, and every theme is tested for WCAG AA contrast.
+- **Quizzes** with explanations for every answer and progress saved on the
+  device.
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/real-world-card.png" width="240" alt="An explanation followed by an In the real world card"><br>Real-world card after a reveal</td>
+    <td align="center"><img src="docs/screenshots/quiz-answered.png" width="240" alt="An answered quiz question with its real-world example"><br>Answered quiz question</td>
+    <td align="center"><img src="docs/screenshots/theme-picker.png" width="240" alt="The theme picker sheet"><br>Theme picker</td>
+  </tr>
+</table>
+
+## Getting started
+
+Requires the Flutter SDK (stable channel, Dart 3.5 or later).
+
+```bash
+flutter pub get
+flutter run -d chrome     # web is the only platform set up so far
+flutter test              # unit, widget and architecture tests
+flutter analyze
+```
+
+To check every lesson snippet prints exactly its expected output, install the
+languages the lessons use (Python, Dart, Swift, Java, Rust, Node) and run:
+
+```bash
+dart run tool/verify_snippets.dart
+```
+
+CI runs all of the above on every push and pull request; see
+[.github/workflows/ci.yml](.github/workflows/ci.yml).
+
+## Project structure
+
+The app follows the layered architecture from Flutter's
+[Compass sample](https://docs.flutter.dev/app-architecture):
+
+```
+lib/
+  domain/models/     Lesson, Quiz, Progress, ThemeChoice: plain data, no Flutter
+  data/services/     Reads bundled content and device storage
+  data/repositories/ The single source of truth each view model talks to
+  ui/<feature>/      view_models/ (state and commands) and widgets/ (screens)
+  ui/core/           Themes, glass panel, theme picker, shared widgets
+  config/            Dependency wiring
+  routing/           go_router routes
+content/             Lesson and quiz JSON, bundled as assets
+tool/                Snippet verifier used by CI
+```
+
+`test/architecture/layering_test.dart` enforces the rules: widgets never
+import repositories, the UI never imports services, and the domain imports
+nothing from data or UI. Services and repositories return a `Result` instead of
+throwing.
+
+## Adding content
+
+Lessons and quizzes are JSON files in `content/`. Their exact shape, including
+the optional `realWorld` examples, is defined in
+[docs/contract.md](docs/contract.md) and enforced by
+`test/content/contract_test.dart`. Don't add, remove or rename a field without
+the project owner's approval.
+
+## Themes
+
+| Theme | Palette | Why |
+|---|---|---|
+| Classroom | Chalkboard green, vanilla, wood brown | A familiar learning space; code sits on vanilla paper |
+| Cyberpunk | Black with VS Code High Contrast cyan and orange | Maximum contrast |
+| Deep Focus | Deep indigo with amber actions | Blue is linked with open, creative thinking; amber is its complement |
+| Sage Studio | Light sage and sky blue | A light daytime theme; green is linked with creative work |
+
+Colours live in `lib/ui/core/themes/app_palette.dart`. Adding a theme means one
+more palette there and one more `ThemeChoice` value.
+
+## Status
+
+- Web runs today. iOS and Android can be added with
+  `flutter create --platforms=ios,android .`.
+- Planned: an optional on-device AI teacher that answers only from lesson
+  content and cites the section it used.
+
+## Credits
+
+Code is set in [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono),
+licensed under the SIL Open Font License 1.1 (see
+[assets/fonts/OFL.txt](assets/fonts/OFL.txt)).
