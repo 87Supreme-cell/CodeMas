@@ -23,3 +23,8 @@ flutter:
   assets:
     - content/lessons/
     - content/quizzes/
+    - assets/fonts/OFL.txt
+  fonts:
+    - family: JetBrainsMono
+      fonts:
+        - asset: assets/fonts/JetBrainsMono-Regular.ttf

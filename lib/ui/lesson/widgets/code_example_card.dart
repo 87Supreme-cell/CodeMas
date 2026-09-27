@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../domain/models/lesson.dart';
 import '../../core/themes/app_palette.dart';
+import '../../core/themes/app_theme.dart';
 import '../../core/ui/pill_chip.dart';
 import '../../core/ui/real_world_card.dart';
 
@@ -65,7 +66,7 @@ class CodeExampleCard extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 10),
-        _CodeBlock(text: code.source),
+        _CodeBlock(text: code.source.trimRight()),
         const SizedBox(height: 12),
         if (_hasOutput && !isRevealed) ...[
           TextFormField(
@@ -118,7 +119,7 @@ class CodeExampleCard extends StatelessWidget {
 }
 
 TextStyle _monospace(Color color) => TextStyle(
-      fontFamily: 'monospace',
+      fontFamily: codeFontFamily,
       fontSize: 13,
       height: 1.55,
       color: color,

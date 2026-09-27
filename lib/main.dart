@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -11,6 +13,13 @@ import 'ui/core/view_models/theme_viewmodel.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // The bundled code font's license must ship with the app (SIL OFL 1.1).
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks(
+      ['JetBrains Mono'],
+      await rootBundle.loadString('assets/fonts/OFL.txt'),
+    );
+  });
   final preferences = await SharedPreferences.getInstance();
   runApp(
     MultiProvider(

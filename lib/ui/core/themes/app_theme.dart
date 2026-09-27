@@ -3,6 +3,10 @@ import 'package:flutter/material.dart';
 import '../../../domain/models/theme_choice.dart';
 import 'app_palette.dart';
 
+/// Bundled monospace font for code. The generic 'monospace' family isn't
+/// resolved on web or iOS, so code would lose its alignment there.
+const String codeFontFamily = 'JetBrainsMono';
+
 const double _minTapHeight = 48;
 const double _fieldRadius = 16;
 

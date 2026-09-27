@@ -45,18 +45,14 @@ class RealWorldCard extends StatelessWidget {
                       letterSpacing: 0.5,
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  Flexible(
-                    child: Align(
-                      alignment: Alignment.centerRight,
-                      child: PillChip(
-                        label: example.setting,
-                        foreground: palette.chipFg,
-                        background: palette.chipBg,
-                      ),
-                    ),
-                  ),
                 ],
+              ),
+              const SizedBox(height: 10),
+              // Own line, so a long setting is never cut off.
+              PillChip(
+                label: example.setting,
+                foreground: palette.chipFg,
+                background: palette.chipBg,
               ),
               const SizedBox(height: 10),
               Text(
