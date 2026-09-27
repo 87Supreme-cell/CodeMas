@@ -1,7 +1,6 @@
 import 'json_fields.dart';
-
-/// The only content schema version this build understands.
-const int supportedSchemaVersion = 1;
+import 'real_world_example.dart';
+import 'schema_version.dart';
 
 enum SectionKind { text, checklist, code }
 
@@ -21,7 +20,11 @@ class Lesson {
   });
 
   factory Lesson.fromJson(Map<String, Object?> json) {
-    final fields = JsonFields(json)..requireSchemaVersion(supportedSchemaVersion);
+    final fields = JsonFields(json);
+    final version = fields.schemaVersion(
+      oldest: oldestSchemaVersion,
+      newest: newestSchemaVersion,
+    );
     final id = fields.string('id');
     return Lesson(
       id: id,
@@ -29,7 +32,9 @@ class Lesson {
       title: fields.string('title'),
       summary: fields.string('summary'),
       sections: List.unmodifiable(
-        fields.objects('sections').map((s) => Section._fromFields(s, id)),
+        fields
+            .objects('sections')
+            .map((s) => Section._fromFields(s, id, version)),
       ),
       quizId: fields.string('quizId'),
     );
@@ -53,7 +58,11 @@ class Section {
     this.code,
   });
 
-  factory Section._fromFields(JsonFields fields, String lessonId) {
+  factory Section._fromFields(
+    JsonFields fields,
+    String lessonId,
+    int schemaVersion,
+  ) {
     final id = fields.string('id');
     if (!id.startsWith('$lessonId.')) {
       throw FormatException('Section id must start with "$lessonId."', id);
@@ -82,7 +91,7 @@ class Section {
       title: fields.string('title'),
       body: fields.string('body'),
       items: items,
-      code: code == null ? null : CodeExample._fromFields(code),
+      code: code == null ? null : CodeExample._fromFields(code, schemaVersion),
     );
   }
 
@@ -101,14 +110,20 @@ class CodeExample {
     required this.source,
     required this.expectedOutput,
     required this.explanation,
+    this.realWorld,
   });
 
-  factory CodeExample._fromFields(JsonFields fields) => CodeExample(
+  factory CodeExample._fromFields(JsonFields fields, int schemaVersion) =>
+      CodeExample(
         language: fields.oneOf('language', CodeLanguage.values),
         variant: fields.oneOf('variant', CodeVariant.values),
         source: fields.string('source'),
         expectedOutput: fields.optionalString('expectedOutput'),
         explanation: fields.string('explanation'),
+        realWorld: RealWorldExample.optionalFrom(
+          fields,
+          schemaVersion: schemaVersion,
+        ),
       );
 
   final CodeLanguage language;
@@ -118,4 +133,7 @@ class CodeExample {
   /// Exact stdout, verified in CI. `null` when the snippet is a fragment.
   final String? expectedOutput;
   final String explanation;
+
+  /// Shown after the reveal, when the lesson has one.
+  final RealWorldExample? realWorld;
 }

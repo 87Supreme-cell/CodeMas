@@ -78,12 +78,14 @@ extension type const JsonFields(Map<String, Object?> _json) {
     );
   }
 
-  void requireSchemaVersion(int supported) {
+  /// Reads `schemaVersion`, which must be between [oldest] and [newest].
+  int schemaVersion({required int oldest, required int newest}) {
     final version = integer('schemaVersion', min: 1);
-    if (version != supported) {
+    if (version < oldest || version > newest) {
       throw FormatException(
-        'Unsupported schemaVersion $version; this app reads $supported',
+        'Unsupported schemaVersion $version; this app reads $oldest to $newest',
       );
     }
+    return version;
   }
 }

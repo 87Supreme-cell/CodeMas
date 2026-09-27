@@ -70,7 +70,7 @@ void main() {
     });
 
     test('throws FormatException for an unsupported schemaVersion', () {
-      final json = _validLessonJson()..['schemaVersion'] = 2;
+      final json = _validLessonJson()..['schemaVersion'] = 3;
 
       expect(() => Lesson.fromJson(json), throwsFormatException);
     });
@@ -106,6 +106,48 @@ void main() {
         () {
       final json = _validLessonJson();
       _section(json, 0)['id'] = 'other.intro';
+
+      expect(() => Lesson.fromJson(json), throwsFormatException);
+    });
+  });
+
+  group('Lesson.fromJson realWorld', () {
+    Map<String, Object?> codeOf(Map<String, Object?> json) =>
+        _section(json, 2)['code']! as Map<String, Object?>;
+
+    const example = {
+      'setting': 'Banking app',
+      'scenario': 'An account lookup finds nothing.',
+      'takeaway': 'Say so instead of showing a zero balance.',
+    };
+
+    test('is absent when not given', () {
+      final lesson = Lesson.fromJson(_validLessonJson());
+
+      expect(lesson.sections[2].code!.realWorld, isNull);
+    });
+
+    test('parses on a code example in schemaVersion 2', () {
+      final json = _validLessonJson()..['schemaVersion'] = 2;
+      codeOf(json)['realWorld'] = example;
+
+      final realWorld = Lesson.fromJson(json).sections[2].code!.realWorld!;
+
+      expect(realWorld.setting, 'Banking app');
+      expect(realWorld.scenario, 'An account lookup finds nothing.');
+      expect(realWorld.takeaway, 'Say so instead of showing a zero balance.');
+    });
+
+    test('throws FormatException in a schemaVersion 1 file', () {
+      final json = _validLessonJson();
+      codeOf(json)['realWorld'] = example;
+
+      expect(() => Lesson.fromJson(json), throwsFormatException);
+    });
+
+    test('throws FormatException when a field is empty', () {
+      final json = _validLessonJson()..['schemaVersion'] = 2;
+      codeOf(json)['realWorld'] = {...example, 'scenario': ''};
 
       expect(() => Lesson.fromJson(json), throwsFormatException);
     });

@@ -1,5 +1,6 @@
 import 'json_fields.dart';
-import 'lesson.dart' show supportedSchemaVersion;
+import 'real_world_example.dart';
+import 'schema_version.dart';
 
 const int _minChoices = 2;
 const int _maxChoices = 5;
@@ -14,12 +15,16 @@ class Quiz {
   });
 
   factory Quiz.fromJson(Map<String, Object?> json) {
-    final fields = JsonFields(json)..requireSchemaVersion(supportedSchemaVersion);
+    final fields = JsonFields(json);
+    final version = fields.schemaVersion(
+      oldest: oldestSchemaVersion,
+      newest: newestSchemaVersion,
+    );
     return Quiz(
       id: fields.string('id'),
       lessonId: fields.string('lessonId'),
       questions: List.unmodifiable(
-        fields.objects('questions').map(Question._fromFields),
+        fields.objects('questions').map((q) => Question._fromFields(q, version)),
       ),
     );
   }
@@ -39,9 +44,10 @@ class Question {
     required this.choices,
     required this.correctChoiceId,
     required this.explanation,
+    this.realWorld,
   });
 
-  factory Question._fromFields(JsonFields fields) {
+  factory Question._fromFields(JsonFields fields, int schemaVersion) {
     final id = fields.string('id');
     final choices = fields
         .objects('choices', minLength: _minChoices)
@@ -64,6 +70,10 @@ class Question {
       choices: List.unmodifiable(choices),
       correctChoiceId: correctChoiceId,
       explanation: fields.string('explanation'),
+      realWorld: RealWorldExample.optionalFrom(
+        fields,
+        schemaVersion: schemaVersion,
+      ),
     );
   }
 
@@ -72,6 +82,9 @@ class Question {
   final List<Choice> choices;
   final String correctChoiceId;
   final String explanation;
+
+  /// Shown with the explanation after answering, when the quiz has one.
+  final RealWorldExample? realWorld;
 
   bool isCorrect(String choiceId) => choiceId == correctChoiceId;
 }

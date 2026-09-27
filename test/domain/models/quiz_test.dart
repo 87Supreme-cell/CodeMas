@@ -77,4 +77,38 @@ void main() {
       expect(Quiz.fromJson(json).passMark, 4);
     });
   });
+
+  group('Quiz.fromJson realWorld', () {
+    const example = {
+      'setting': 'Ride-share app',
+      'scenario': 'A driver lookup returns nothing.',
+      'takeaway': 'Handle the missing case on purpose.',
+    };
+
+    test('is absent when not given', () {
+      expect(Quiz.fromJson(_validQuizJson()).questions.single.realWorld, isNull);
+    });
+
+    test('parses on a question in schemaVersion 2', () {
+      final json = _validQuizJson()..['schemaVersion'] = 2;
+      _question(json)['realWorld'] = example;
+
+      final realWorld = Quiz.fromJson(json).questions.single.realWorld!;
+
+      expect(realWorld.setting, 'Ride-share app');
+    });
+
+    test('throws FormatException in a schemaVersion 1 file', () {
+      final json = _validQuizJson();
+      _question(json)['realWorld'] = example;
+
+      expect(() => Quiz.fromJson(json), throwsFormatException);
+    });
+
+    test('throws FormatException for schemaVersion 3', () {
+      final json = _validQuizJson()..['schemaVersion'] = 3;
+
+      expect(() => Quiz.fromJson(json), throwsFormatException);
+    });
+  });
 }

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "missing-values",
   "order": 1,
   "title": "The value might be missing",
@@ -21,7 +21,12 @@
         "variant": "bad",
         "source": "def get(t, i):\n    try:\n        return t[i].name\n    except:\n        return \"\"\n",
         "expectedOutput": null,
-        "explanation": "No types, names that say nothing (get, t, i), a bare except that hides every error including typos, and an empty string that pretends success when the tenant doesn't exist."
+        "explanation": "No types, names that say nothing (get, t, i), a bare except that hides every error including typos, and an empty string that pretends success when the tenant doesn't exist.",
+        "realWorld": {
+          "setting": "Customer support tool",
+          "scenario": "An agent looks up a customer by account number. The bare except also swallows a typo in the code, so every lookup quietly returns an empty name and agents see blank records instead of an error anyone can fix.",
+          "takeaway": "Catching everything hides real bugs. A blank that looks like success is worse than an error you can see."
+        }
       }
     },
     {
@@ -34,7 +39,12 @@
         "variant": "good",
         "source": "from dataclasses import dataclass\n\n\n@dataclass(frozen=True)\nclass Tenant:\n    id: int\n    name: str\n\n\ndef find_tenant(tenants: dict[int, Tenant], tenant_id: int) -> Tenant | None:\n    \"\"\"Return the tenant with this ID, or None if there isn't one.\"\"\"\n    return tenants.get(tenant_id)\n\n\ntenants = {42: Tenant(id=42, name=\"Ada Lopez\")}\ntenant = find_tenant(tenants, 7)\nif tenant is None:\n    print(\"No tenant with ID 7\")\nelse:\n    print(f\"{tenant.name} ({tenant.id})\")\n",
         "expectedOutput": "No tenant with ID 7\n",
-        "explanation": "frozen=True makes a tenant unchangeable after creation, the return type Tenant | None admits it might be missing, and the caller must check. mypy --strict flags any line that uses .name without the None check."
+        "explanation": "frozen=True makes a tenant unchangeable after creation, the return type Tenant | None admits it might be missing, and the caller must check. mypy --strict flags any line that uses .name without the None check.",
+        "realWorld": {
+          "setting": "Food delivery app",
+          "scenario": "An old order points to a restaurant that has since closed. The lookup returns None, so the order history shows \"This restaurant has closed\" instead of crashing the whole screen.",
+          "takeaway": "Returning None on purpose lets the caller choose a friendly message."
+        }
       }
     },
     {
@@ -47,7 +57,12 @@
         "variant": "good",
         "source": "class Tenant {\n  const Tenant({required this.id, required this.name});\n  final int id;\n  final String name;\n}\n\nTenant? findTenant(Map<int, Tenant> tenants, int tenantId) => tenants[tenantId];\n\nvoid main() {\n  const tenants = {42: Tenant(id: 42, name: 'Ada Lopez')};\n  final tenant = findTenant(tenants, 7);\n  if (tenant == null) {\n    print('No tenant with ID 7');\n  } else {\n    print('${tenant.name} (${tenant.id})');\n  }\n}\n",
         "expectedOutput": "No tenant with ID 7\n",
-        "explanation": "Tenant? says the result might be missing, and Dart's null safety refuses to compile tenant.name until you have checked for null. final fields mean a tenant can't be changed."
+        "explanation": "Tenant? says the result might be missing, and Dart's null safety refuses to compile tenant.name until you have checked for null. final fields mean a tenant can't be changed.",
+        "realWorld": {
+          "setting": "Airline boarding pass",
+          "scenario": "A Flutter airline app looks up a passenger's seat. Dart won't compile code that reads the seat number until it checks for null, so an unassigned seat shows \"Seat assigned at gate\" instead of crashing at the airport.",
+          "takeaway": "The compiler makes you handle the missing case before any user can hit it."
+        }
       }
     },
     {
@@ -60,7 +75,12 @@
         "variant": "good",
         "source": "struct Tenant {\n    let id: Int\n    let name: String\n}\n\nfunc findTenant(_ tenantId: Int, in tenants: [Int: Tenant]) -> Tenant? {\n    tenants[tenantId]\n}\n\nlet tenants = [42: Tenant(id: 42, name: \"Ada Lopez\")]\nif let tenant = findTenant(7, in: tenants) {\n    print(\"\\(tenant.name) (\\(tenant.id))\")\n} else {\n    print(\"No tenant with ID 7\")\n}\n",
         "expectedOutput": "No tenant with ID 7\n",
-        "explanation": "Tenant? marks the value as optional, let makes the fields unchangeable, and if let only enters the first branch when a tenant exists."
+        "explanation": "Tenant? marks the value as optional, let makes the fields unchangeable, and if let only enters the first branch when a tenant exists.",
+        "realWorld": {
+          "setting": "Fitness app on iPhone",
+          "scenario": "Today's step count may not exist yet if the watch hasn't synced. if let shows \"Waiting for your watch\" instead of a misleading 0 steps.",
+          "takeaway": "An optional keeps \"no data yet\" different from \"zero\"."
+        }
       }
     },
     {
@@ -73,7 +93,12 @@
         "variant": "good",
         "source": "import java.util.Map;\nimport java.util.Optional;\n\npublic class Main {\n    record Tenant(int id, String name) {}\n\n    static Optional<Tenant> findTenant(Map<Integer, Tenant> tenants, int tenantId) {\n        return Optional.ofNullable(tenants.get(tenantId));\n    }\n\n    public static void main(String[] args) {\n        Map<Integer, Tenant> tenants = Map.of(42, new Tenant(42, \"Ada Lopez\"));\n        findTenant(tenants, 7).ifPresentOrElse(\n            tenant -> System.out.println(tenant.name() + \" (\" + tenant.id() + \")\"),\n            () -> System.out.println(\"No tenant with ID 7\")\n        );\n    }\n}\n",
         "expectedOutput": "No tenant with ID 7\n",
-        "explanation": "Optional<Tenant> makes the missing case part of the type, a record can't be changed after creation, and ifPresentOrElse forces the caller to say what happens in both cases."
+        "explanation": "Optional<Tenant> makes the missing case part of the type, a record can't be changed after creation, and ifPresentOrElse forces the caller to say what happens in both cases.",
+        "realWorld": {
+          "setting": "Clinic records system",
+          "scenario": "Looking up a patient's allergy record returns an Optional. ifPresentOrElse makes the developer write what staff see when there is no record, such as \"No allergies recorded: confirm with the patient\".",
+          "takeaway": "Optional turns \"forgot to handle it\" into a decision someone has to write down."
+        }
       }
     },
     {
@@ -86,7 +111,12 @@
         "variant": "good",
         "source": "use std::collections::HashMap;\n\nstruct Tenant {\n    id: u32,\n    name: String,\n}\n\nfn find_tenant(tenants: &HashMap<u32, Tenant>, tenant_id: u32) -> Option<&Tenant> {\n    tenants.get(&tenant_id)\n}\n\nfn main() {\n    let mut tenants = HashMap::new();\n    tenants.insert(42, Tenant { id: 42, name: String::from(\"Ada Lopez\") });\n\n    match find_tenant(&tenants, 7) {\n        Some(tenant) => println!(\"{} ({})\", tenant.name, tenant.id),\n        None => println!(\"No tenant with ID 7\"),\n    }\n}\n",
         "expectedOutput": "No tenant with ID 7\n",
-        "explanation": "Option<&Tenant> is either Some or None, and the compiler rejects a match that forgets one of them. Values are immutable unless declared mut."
+        "explanation": "Option<&Tenant> is either Some or None, and the compiler rejects a match that forgets one of them. Values are immutable unless declared mut.",
+        "realWorld": {
+          "setting": "Payment processing",
+          "scenario": "A payments service looks up a saved card. match forces a plan for both Some and None, so an unknown card is declined with a clear reason instead of the service crashing mid-payment.",
+          "takeaway": "Rust won't build until every outcome has a plan."
+        }
       }
     },
     {
@@ -99,7 +129,12 @@
         "variant": "good",
         "source": "type Tenant = {\n  readonly id: number;\n  readonly name: string;\n};\n\nfunction findTenant(\n  tenants: ReadonlyMap<number, Tenant>,\n  tenantId: number,\n): Tenant | undefined {\n  return tenants.get(tenantId);\n}\n\nconst tenants = new Map<number, Tenant>([[42, { id: 42, name: \"Ada Lopez\" }]]);\nconst tenant = findTenant(tenants, 7);\nif (tenant === undefined) {\n  console.log(\"No tenant with ID 7\");\n} else {\n  console.log(`${tenant.name} (${tenant.id})`);\n}\n",
         "expectedOutput": "No tenant with ID 7\n",
-        "explanation": "Tenant | undefined admits the value might be missing, readonly stops changes, and tsc --strict refuses tenant.name until undefined has been ruled out."
+        "explanation": "Tenant | undefined admits the value might be missing, readonly stops changes, and tsc --strict refuses tenant.name until undefined has been ruled out.",
+        "realWorld": {
+          "setting": "Online checkout",
+          "scenario": "The cart looks up a discount code. With strict checks on, TypeScript won't let the page read the discount until undefined is ruled out, so a mistyped code shows \"Code not found\" instead of \"NaN% off\".",
+          "takeaway": "undefined in the type is a reminder that people type things wrong."
+        }
       }
     },
     {

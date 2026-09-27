@@ -6,13 +6,22 @@ shapes exactly; `test/content/contract_test.dart` enforces it.
 **Do not add, remove, or rename a field without the project owner's approval.**
 Bump `schemaVersion` when a change is approved.
 
+## Versions
+
+The app reads `schemaVersion` 1 and 2.
+
+| Version | Change |
+|---|---|
+| 1 | Original lesson and quiz shapes |
+| 2 | Adds optional `realWorld` to CodeExample and Question (approved 2026-09-27) |
+
 ## Lesson
 
 File: `content/lessons/<id>.json`
 
 | Field | Type | Rules |
 |---|---|---|
-| `schemaVersion` | int | Currently `1` |
+| `schemaVersion` | int | `1` or `2`; `2` if any `realWorld` is used |
 | `id` | string | kebab-case, unique, equals the file name |
 | `order` | int | ≥ 1, unique across lessons; sets list order |
 | `title` | string | non-empty |
@@ -40,6 +49,18 @@ File: `content/lessons/<id>.json`
 | `source` | string | the exact program; CI runs it when `expectedOutput` is set |
 | `expectedOutput` | string? | exact stdout; `null` for fragments that can't run alone |
 | `explanation` | string | why this code is bad or good |
+| `realWorld` | RealWorld? | optional, schemaVersion ≥ 2; shown after the reveal |
+
+### RealWorld
+
+The idea in use in a real product or process. Written as a typical
+scenario, never as a claim about a specific real incident.
+
+| Field | Type | Rules |
+|---|---|---|
+| `setting` | string | non-empty; a short place or product, e.g. "Food delivery app" |
+| `scenario` | string | non-empty; one or two sentences on what happens there |
+| `takeaway` | string | non-empty; the one thing to remember |
 
 ## Quiz
 
@@ -47,7 +68,7 @@ File: `content/quizzes/<id>.json`
 
 | Field | Type | Rules |
 |---|---|---|
-| `schemaVersion` | int | Currently `1` |
+| `schemaVersion` | int | `1` or `2`; `2` if any `realWorld` is used |
 | `id` | string | unique, equals the file name |
 | `lessonId` | string | must match an existing lesson's `id` |
 | `questions` | Question[] | at least one |
@@ -61,6 +82,7 @@ File: `content/quizzes/<id>.json`
 | `choices` | Choice[] | 2 to 5 entries, unique `id`s |
 | `correctChoiceId` | string | must match one choice's `id` |
 | `explanation` | string | shown after answering, right or wrong |
+| `realWorld` | RealWorld? | optional, schemaVersion ≥ 2; shown with the explanation |
 
 ### Choice
 

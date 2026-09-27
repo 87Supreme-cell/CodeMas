@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "missing-values",
   "lessonId": "missing-values",
   "questions": [
@@ -25,7 +25,12 @@
         }
       ],
       "correctChoiceId": "b",
-      "explanation": "A bare except catches everything, so a typo or a real bug looks exactly like \"tenant not found\", and the empty string pretends it worked."
+      "explanation": "A bare except catches everything, so a typo or a real bug looks exactly like \"tenant not found\", and the empty string pretends it worked.",
+      "realWorld": {
+        "setting": "Warehouse inventory",
+        "scenario": "A stock-count script with a bare except returns 0 whenever anything goes wrong, even a renamed column. On paper the shelves look empty, so staff reorder stock they already have.",
+        "takeaway": "Hidden errors turn into wrong decisions further down the line."
+      }
     },
     {
       "id": "q2",
@@ -49,7 +54,12 @@
         }
       ],
       "correctChoiceId": "c",
-      "explanation": "Tenant? is a nullable type: the result is a Tenant or null, and Dart won't let you use .name until you've checked."
+      "explanation": "Tenant? is a nullable type: the result is a Tenant or null, and Dart won't let you use .name until you've checked.",
+      "realWorld": {
+        "setting": "Ride-share app",
+        "scenario": "A ride request's driver might not be assigned yet. Because the type is Driver?, the app shows \"Finding your driver...\" until one accepts, instead of crashing on the driver's name.",
+        "takeaway": "The ? is the type telling you to plan for \"not yet\"."
+      }
     },
     {
       "id": "q3",
@@ -73,7 +83,12 @@
         }
       ],
       "correctChoiceId": "a",
-      "explanation": "let declares a constant. if let is for unwrapping an optional, and Tenant? marks it as possibly missing."
+      "explanation": "let declares a constant. if let is for unwrapping an optional, and Tenant? marks it as possibly missing.",
+      "realWorld": {
+        "setting": "Bank transfer",
+        "scenario": "Once you confirm a transfer amount, it's held with let, so no later line of code can change it before the money moves.",
+        "takeaway": "Unchangeable values mean what you confirmed is what happens."
+      }
     },
     {
       "id": "q4",
@@ -97,7 +112,12 @@
         }
       ],
       "correctChoiceId": "d",
-      "explanation": "Only tenant 42 exists, so each version takes the missing branch on purpose and says so."
+      "explanation": "Only tenant 42 exists, so each version takes the missing branch on purpose and says so.",
+      "realWorld": {
+        "setting": "Property management portal",
+        "scenario": "A landlord searches for a tenant who has moved out. Every good version tells them plainly there's no such tenant, instead of showing an empty profile.",
+        "takeaway": "The same idea gives the same safe result in every language."
+      }
     },
     {
       "id": "q5",
@@ -121,7 +141,12 @@
         }
       ],
       "correctChoiceId": "b",
-      "explanation": "A match on an Option must cover Some and None, so forgetting the missing case is a compile error, not a runtime crash."
+      "explanation": "A match on an Option must cover Some and None, so forgetting the missing case is a compile error, not a runtime crash.",
+      "realWorld": {
+        "setting": "Flight booking",
+        "scenario": "Looking up a fare returns an Option. The compiler makes the code handle None, so a sold-out fare shows \"No seats at this price\" instead of the booking page crashing.",
+        "takeaway": "When the compiler checks both cases, the missing one can't slip through."
+      }
     }
   ]
 }
