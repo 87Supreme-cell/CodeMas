@@ -27,6 +27,34 @@ void main() {
     expect(find.text('What do you want to learn?'), findsOneWidget);
   });
 
+  testWidgets(
+      'the splash still fades out when the session outlasts the minimum',
+      (tester) async {
+    await tester.pumpWidget(testApp(
+      minSplash: minSplashDuration,
+      session: FakeSessionRepository(
+        loadDelay: minSplashDuration + const Duration(milliseconds: 100),
+      ),
+    ));
+    await tester.pump();
+    expect(find.byKey(_splash), findsOneWidget);
+
+    // minSplash elapses first; the session is still loading.
+    await tester.pump(minSplashDuration);
+    expect(find.byKey(_splash), findsOneWidget);
+
+    // The session finishes loading after minSplash; the router app mounts
+    // for the first time with the splash still fully opaque.
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.byKey(_splash), findsOneWidget);
+
+    await tester.pump(splashFadeDuration);
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(_splash), findsNothing);
+    expect(find.text('What do you want to learn?'), findsOneWidget);
+  });
+
   testWidgets('a deep link still lands on its page after the splash',
       (tester) async {
     tester.binding.platformDispatcher.defaultRouteNameTestValue =

@@ -251,6 +251,7 @@ class FakeSessionRepository implements SessionRepository {
     this.language,
     ResumePoint? resume,
     List<ResumePoint>? recent,
+    this.loadDelay,
   }) : recent = recent ?? [if (resume != null) resume];
 
   CodeLanguage? language;
@@ -266,8 +267,16 @@ class FakeSessionRepository implements SessionRepository {
   /// Makes [getRecent] fail, as if the stored list were unreadable.
   bool failRecentRead = false;
 
+  /// Delays [getLanguage], as if the saved session took a while to load —
+  /// e.g. to test the splash outlasting the session load. Null (the
+  /// default) resolves immediately, like every existing test expects.
+  Duration? loadDelay;
+
   @override
-  Future<Result<CodeLanguage?>> getLanguage() async => Result.ok(language);
+  Future<Result<CodeLanguage?>> getLanguage() async {
+    if (loadDelay case final delay?) await Future<void>.delayed(delay);
+    return Result.ok(language);
+  }
 
   @override
   Future<Result<void>> saveLanguage(CodeLanguage language) async {
