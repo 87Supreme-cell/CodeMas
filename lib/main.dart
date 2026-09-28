@@ -78,4 +78,4 @@ class _ReadingGoodCodeAppState extends State<ReadingGoodCodeApp> {
   }
 }
 
-const _title = 'Reading Good Code';
+const _title = 'CodeMas';

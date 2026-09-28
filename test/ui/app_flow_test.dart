@@ -362,4 +362,13 @@ void main() {
 
     expect(homeScreen().viewModel, same(viewModelBefore));
   });
+
+  testWidgets('the app is called CodeMas', (tester) async {
+    await tester.pumpWidget(testApp());
+    await tester.pumpAndSettle();
+
+    expect(tester.widget<MaterialApp>(find.byType(MaterialApp)).title,
+        'CodeMas');
+    expect(find.text('CodeMas'), findsOneWidget);
+  });
 }

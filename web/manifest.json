@@ -1,11 +1,11 @@
 {
-    "name": "Reading Good Code",
-    "short_name": "Reading Code",
+    "name": "CodeMas",
+    "short_name": "CodeMas",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#23432F",
     "theme_color": "#23432F",
-    "description": "A study app for learning to read good code.",
+    "description": "CodeMas: a study app for learning to read good code.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

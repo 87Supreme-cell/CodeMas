@@ -1,11 +1,12 @@
-# Reading Good Code
+# CodeMas
 
 [![CI](https://github.com/87Supreme-cell/CodeMas/actions/workflows/ci.yml/badge.svg)](https://github.com/87Supreme-cell/CodeMas/actions/workflows/ci.yml)
 
-A Flutter study app that teaches you to read code by showing one small task
-written well and badly across several languages. Learners predict what a
-snippet prints, reveal the real output, see where the idea shows up in a real
-product, and check themselves with a short quiz. Everything runs offline.
+CodeMas is a Flutter study app that teaches you to read code by showing one
+small task written well and badly across several languages. Learners predict
+what a snippet prints, reveal the real output, see where the idea shows up in
+a real product, and check themselves with a short quiz. Everything runs
+offline.
 
 <table>
   <tr>
