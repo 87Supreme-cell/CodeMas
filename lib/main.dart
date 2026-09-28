@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -11,6 +13,7 @@ import 'ui/core/themes/app_theme.dart';
 import 'ui/core/ui/themed_background.dart';
 import 'ui/core/view_models/session_viewmodel.dart';
 import 'ui/core/view_models/theme_viewmodel.dart';
+import 'ui/splash/splash_view.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -31,7 +34,10 @@ Future<void> main() async {
 }
 
 class ReadingGoodCodeApp extends StatefulWidget {
-  const ReadingGoodCodeApp({super.key});
+  const ReadingGoodCodeApp({this.minSplash = minSplashDuration, super.key});
+
+  /// The shortest time the splash stays up; tests pass zero to skip it.
+  final Duration minSplash;
 
   @override
   State<ReadingGoodCodeApp> createState() => _ReadingGoodCodeAppState();
@@ -45,8 +51,29 @@ class _ReadingGoodCodeAppState extends State<ReadingGoodCodeApp> {
   // reload) without the learner's language for good.
   GoRouter? _router;
 
+  /// The splash has been up for [ReadingGoodCodeApp.minSplash] and may fade.
+  late bool _splashTimeUp = widget.minSplash == Duration.zero;
+
+  /// The fade has finished; the splash leaves the tree (its spinner would
+  /// otherwise keep animating under the app).
+  late bool _splashGone = _splashTimeUp;
+
+  Timer? _splashTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!_splashTimeUp) {
+      _splashTimer = Timer(
+        widget.minSplash,
+        () => setState(() => _splashTimeUp = true),
+      );
+    }
+  }
+
   @override
   void dispose() {
+    _splashTimer?.cancel();
     _router?.dispose();
     super.dispose();
   }
@@ -62,9 +89,7 @@ class _ReadingGoodCodeAppState extends State<ReadingGoodCodeApp> {
         debugShowCheckedModeBanner: false,
         // `builder` only, no `home`: a Navigator here would consume (and
         // reject) the deep-linked initial route before the router exists.
-        builder: (context, _) => const ThemedBackground(
-          child: Center(child: CircularProgressIndicator()),
-        ),
+        builder: (context, _) => const SplashView(key: ValueKey('splash')),
       );
     }
     return MaterialApp.router(
@@ -72,8 +97,31 @@ class _ReadingGoodCodeAppState extends State<ReadingGoodCodeApp> {
       theme: theme,
       routerConfig: _router ??= buildRouter(session: session),
       debugShowCheckedModeBanner: false,
-      builder: (context, child) =>
-          ThemedBackground(child: child ?? const SizedBox.shrink()),
+      // The splash stays on top of the app until its time is up, then
+      // fades. The app is always the Stack's first child, so removing the
+      // splash never rebuilds the router's screens.
+      builder: (context, child) => Stack(
+        children: [
+          Positioned.fill(
+            child: ExcludeSemantics(
+              excluding: !_splashTimeUp,
+              child: ThemedBackground(child: child ?? const SizedBox.shrink()),
+            ),
+          ),
+          if (!_splashGone)
+            Positioned.fill(
+              child: IgnorePointer(
+                ignoring: _splashTimeUp,
+                child: AnimatedOpacity(
+                  opacity: _splashTimeUp ? 0 : 1,
+                  duration: splashFadeDuration,
+                  onEnd: () => setState(() => _splashGone = true),
+                  child: const SplashView(key: ValueKey('splash')),
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

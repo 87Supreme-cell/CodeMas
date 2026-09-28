@@ -32,7 +32,20 @@
   <title>CodeMas</title>
   <link rel="manifest" href="manifest.json">
 </head>
-<body>
+<body style="margin:0;background:#23432F;">
+  <!-- Shown until Flutter paints its first frame, so the page never flashes
+       white while the engine loads. Matches lib/ui/splash/splash_view.dart. -->
+  <div id="splash" style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#23432F;color:#F4F1E8;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;text-align:center;padding:24px;">
+    <div aria-hidden="true" style="font-size:48px;font-weight:800;">&lsaquo;/&rsaquo;</div>
+    <div style="margin-top:16px;font-size:32px;font-weight:800;">CodeMas</div>
+    <div style="margin-top:8px;font-size:16px;opacity:.75;">Learn to read code the way reviewers do</div>
+  </div>
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      var splash = document.getElementById('splash');
+      if (splash) splash.remove();
+    });
+  </script>
   <!--
     You can customize the "flutter_bootstrap.js" script.
     This is useful to provide a custom configuration to the Flutter loader

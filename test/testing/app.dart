@@ -24,6 +24,7 @@ Widget testApp({
   FakeLanguageRepository? languages,
   FakeLibraryRepository? library,
   FakeLinkLauncher? links,
+  Duration minSplash = Duration.zero,
 }) =>
     MultiProvider(
       providers: [
@@ -41,7 +42,7 @@ Widget testApp({
         Provider<LinkLauncher>.value(value: links ?? FakeLinkLauncher()),
         ...appViewModels,
       ],
-      child: const ReadingGoodCodeApp(),
+      child: ReadingGoodCodeApp(minSplash: minSplash),
     );
 
 /// Sets the test window to [size] in logical pixels until the test ends.
