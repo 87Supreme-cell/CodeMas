@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:reading_good_code/domain/models/lesson.dart';
 
 import '../testing/app.dart';
+import '../testing/fakes.dart';
 
 void main() {
   testWidgets('narrow screens get a bottom tab bar', (tester) async {
@@ -66,7 +67,8 @@ void main() {
     expect(rail.selectedIndex, 1); // Learn, after Home
   });
 
-  testWidgets('the Teacher tab says what is coming next', (tester) async {
+  testWidgets('the Teacher tab lists lessons with a tutor session',
+      (tester) async {
     await tester.pumpWidget(testApp());
     await tester.pumpAndSettle();
     await startLearning(tester, CodeLanguage.dart);
@@ -74,8 +76,35 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('tab-teacher')));
     await tester.pumpAndSettle();
 
-    expect(find.text('An AI teacher that answers from your lessons'),
-        findsOneWidget);
+    expect(find.text('WORKS OFFLINE'), findsOneWidget);
+    expect(find.text('COMING NEXT'), findsNothing);
+    expect(find.text('Sample lesson'), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-session-sample')), findsOneWidget);
+  });
+
+  testWidgets('the Teacher tab says when a lesson has no notes yet',
+      (tester) async {
+    await tester.pumpWidget(
+      testApp(teacher: FakeTeacherRepository(notes: const {})),
+    );
+    await tester.pumpAndSettle();
+    await startLearning(tester, CodeLanguage.dart);
+
+    await tester.tap(find.byKey(const ValueKey('tab-teacher')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Teacher notes coming soon'), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-session-sample')), findsNothing);
+  });
+
+  testWidgets('Extra credit still says what is coming next', (tester) async {
+    await tester.pumpWidget(testApp());
+    await tester.pumpAndSettle();
+    await startLearning(tester, CodeLanguage.dart);
+
+    await tester.tap(find.byKey(const ValueKey('tab-extra-credit')));
+    await tester.pumpAndSettle();
+
     expect(find.text('COMING NEXT'), findsOneWidget);
   });
 }

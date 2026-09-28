@@ -78,17 +78,6 @@ class ComingNextScreen extends StatelessWidget {
   }
 }
 
-const teacherComingNext = ComingNextScreen(
-  title: 'Teacher',
-  icon: Icons.forum_outlined,
-  headline: 'An AI teacher that answers from your lessons',
-  points: [
-    "Ask about any lesson or guide and get an answer based only on the app's content",
-    'Every answer cites the section it came from, so you can check it',
-    'Connect your own OpenAI, Anthropic or Google API key in Settings; it stays on your device',
-  ],
-);
-
 const extraCreditComingNext = ComingNextScreen(
   title: 'Extra credit',
   icon: Icons.rocket_launch_outlined,

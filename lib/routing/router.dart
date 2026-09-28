@@ -29,7 +29,9 @@ import '../ui/resources/widgets/resources_screen.dart';
 import '../ui/settings/view_models/settings_viewmodel.dart';
 import '../ui/settings/widgets/settings_screen.dart';
 import '../ui/shell/widgets/app_shell.dart';
+import '../ui/teacher/view_models/teacher_viewmodel.dart';
 import '../ui/teacher/view_models/tutor_session_viewmodel.dart';
+import '../ui/teacher/widgets/teacher_screen.dart';
 import '../ui/teacher/widgets/tutor_session_screen.dart';
 import 'routes.dart';
 
@@ -245,7 +247,17 @@ GoRouter buildRouter({required SessionViewModel session}) => GoRouter(
               routes: [
                 GoRoute(
                   path: Routes.teacher,
-                  builder: (context, state) => teacherComingNext,
+                  builder: (context, state) => scopedScreen(
+                    state,
+                    create: (context) => TeacherViewModel(
+                      lessonRepository: context.read(),
+                      teacherRepository: context.read(),
+                      focus: session.language,
+                    ),
+                    builder: (context, viewModel) => TeacherScreen(
+                      viewModel: viewModel,
+                    ),
+                  ),
                   routes: [
                     GoRoute(
                       path: Routes.tutorSessionSegment,
