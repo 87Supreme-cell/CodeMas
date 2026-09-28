@@ -5,6 +5,7 @@ import '../../../data/repositories/lesson/lesson_repository.dart';
 import '../../../data/repositories/session/session_repository.dart';
 import '../../../domain/models/language_profile.dart';
 import '../../../domain/models/lesson.dart';
+import '../../../domain/models/resume_point.dart';
 import '../../../utils/command.dart';
 import '../../../utils/result.dart';
 
@@ -68,27 +69,47 @@ class HomeViewModel extends ChangeNotifier {
     return const Result.ok(null);
   }
 
-  /// The saved resume point, if its lesson and section still exist. A stale
-  /// or unreadable point is cleared so the card never leads nowhere.
+  /// The saved resume point, placed among the sections the learner
+  /// focuses on. A section folded away for [focus] (e.g. after switching
+  /// language) resumes at the nearest focused section before it, or the
+  /// first one, and the stored point is kept for when the focus changes
+  /// back. A point whose lesson or section no longer exists, or that can't
+  /// be read, is cleared so the card never leads nowhere.
   Future<ResumeItem?> _findResume(List<Lesson> lessons) async {
-    final point = switch (await _sessionRepository.getResumePoint()) {
-      Ok(:final value) => value,
-      Error() => null,
-    };
+    final pointResult = await _sessionRepository.getResumePoint();
+    if (pointResult case Error(:final error)) {
+      debugPrint('Unreadable resume point, clearing it: $error');
+      await _clearResumePoint();
+      return null;
+    }
+    final point = (pointResult as Ok<ResumePoint?>).value;
     if (point == null) return null;
 
     final lesson = lessons.where((l) => l.id == point.lessonId).firstOrNull;
-    final sections = lesson?.sectionsFor(focus) ?? const <Section>[];
-    final index = sections.indexWhere((s) => s.id == point.sectionId);
-    if (lesson == null || index < 0) {
-      await _sessionRepository.clearResumePoint();
+    final savedIndex =
+        lesson?.sections.indexWhere((s) => s.id == point.sectionId) ?? -1;
+    if (lesson == null || savedIndex < 0) {
+      await _clearResumePoint();
       return null;
     }
+
+    final focused = lesson.sectionsFor(focus);
+    if (focused.isEmpty) return null;
+    final section = lesson.sections
+        .take(savedIndex + 1)
+        .lastWhere(focused.contains, orElse: () => focused.first);
     return (
       lesson: lesson,
-      sectionId: point.sectionId,
-      sectionNumber: index + 1,
-      sectionCount: sections.length,
+      sectionId: section.id,
+      sectionNumber: focused.indexOf(section) + 1,
+      sectionCount: focused.length,
     );
+  }
+
+  Future<void> _clearResumePoint() async {
+    final result = await _sessionRepository.clearResumePoint();
+    if (result case Error(:final error)) {
+      debugPrint('Could not clear the resume point: $error');
+    }
   }
 }

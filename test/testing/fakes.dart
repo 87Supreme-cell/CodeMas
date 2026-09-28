@@ -248,6 +248,9 @@ class FakeSessionRepository implements SessionRepository {
   ResumePoint? resume;
   bool failSaves = false;
 
+  /// Makes [getResumePoint] fail, as if the stored value were unreadable.
+  bool failResumeRead = false;
+
   @override
   Future<Result<CodeLanguage?>> getLanguage() async => Result.ok(language);
 
@@ -265,7 +268,9 @@ class FakeSessionRepository implements SessionRepository {
   }
 
   @override
-  Future<Result<ResumePoint?>> getResumePoint() async => Result.ok(resume);
+  Future<Result<ResumePoint?>> getResumePoint() async => failResumeRead
+      ? Result.error(const FormatException('unreadable resume point'))
+      : Result.ok(resume);
 
   @override
   Future<Result<void>> saveResumePoint(ResumePoint point) async {
