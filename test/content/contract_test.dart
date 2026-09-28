@@ -9,6 +9,8 @@ import 'package:reading_good_code/domain/models/language_profile.dart';
 import 'package:reading_good_code/domain/models/lesson.dart';
 import 'package:reading_good_code/domain/models/library_guide.dart';
 import 'package:reading_good_code/domain/models/quiz.dart';
+import 'package:reading_good_code/domain/models/teacher_notes.dart';
+import 'package:reading_good_code/domain/teacher_notes_check.dart';
 
 Map<String, Map<String, Object?>> _readDirectory(String path) => {
       for (final file in Directory(path)
@@ -143,6 +145,32 @@ void main() {
         final name = folder.uri.pathSegments.where((s) => s.isNotEmpty).last;
         expect(pubspec, contains('- content/library/$name/'));
       }
+    });
+  });
+
+  group('teacher notes', () {
+    // Optional per lesson: the folder may hold no JSON files yet.
+    final teacherJson = Directory('content/teacher').existsSync()
+        ? _readDirectory('content/teacher')
+        : const <String, Map<String, Object?>>{};
+
+    test('each file names an existing lesson and passes checkTeacherNotes', () {
+      for (final MapEntry(key: fileName, value: json) in teacherJson.entries) {
+        final path = 'content/teacher/$fileName.json';
+        expect(lessonJson.keys, contains(fileName),
+            reason: '$path names no lesson');
+        final lesson = Lesson.fromJson(lessonJson[fileName]!);
+        final quiz = Quiz.fromJson(quizJson[lesson.quizId]!);
+
+        expect(checkTeacherNotes(TeacherNotes.fromJson(json), lesson, quiz),
+            isEmpty,
+            reason: path);
+      }
+    });
+
+    test('the teacher folder is listed as an asset in pubspec.yaml', () {
+      expect(File('pubspec.yaml').readAsStringSync(),
+          contains('- content/teacher/'));
     });
   });
 }
