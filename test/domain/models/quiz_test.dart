@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reading_good_code/domain/models/quiz.dart';
+import 'package:reading_good_code/domain/models/schema_version.dart';
 
 Map<String, Object?> _validQuizJson() => {
       'schemaVersion': 1,
@@ -107,7 +108,8 @@ void main() {
     });
 
     test('throws FormatException for an unsupported schemaVersion', () {
-      final json = _validQuizJson()..['schemaVersion'] = 4;
+      final json = _validQuizJson()
+        ..['schemaVersion'] = newestSchemaVersion + 1;
 
       expect(() => Quiz.fromJson(json), throwsFormatException);
     });

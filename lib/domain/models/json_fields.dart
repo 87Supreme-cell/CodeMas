@@ -32,6 +32,34 @@ extension type const JsonFields(Map<String, Object?> _json) {
   int? optionalInteger(String key, {int min = 0}) =>
       _json[key] == null ? null : integer(key, min: min);
 
+  /// Whether [key] is present at all, even with a null value.
+  bool has(String key) => _json.containsKey(key);
+
+  bool boolean(String key) {
+    final value = _json[key];
+    if (value is! bool) {
+      throw FormatException('"$key" must be true or false', value);
+    }
+    return value;
+  }
+
+  bool? optionalBoolean(String key) => _json[key] == null ? null : boolean(key);
+
+  /// A required list of exactly [length] integers, each at least [min].
+  List<int> integers(String key, {required int length, int min = 0}) {
+    final value = _json[key];
+    final isValid = value is List &&
+        value.length == length &&
+        value.every((item) => item is int && item >= min);
+    if (!isValid) {
+      throw FormatException('"$key" must hold $length integers >= $min', value);
+    }
+    return List.unmodifiable(value.cast<int>());
+  }
+
+  List<int>? optionalIntegers(String key, {required int length, int min = 0}) =>
+      _json[key] == null ? null : integers(key, length: length, min: min);
+
   List<JsonFields> objects(String key, {int minLength = 1}) {
     final value = _json[key];
     if (value is! List || value.length < minLength) {
@@ -58,6 +86,14 @@ extension type const JsonFields(Map<String, Object?> _json) {
     return JsonFields(value);
   }
 
+  JsonFields object(String key) {
+    final value = optionalObject(key);
+    if (value == null) {
+      throw FormatException('"$key" must be an object', value);
+    }
+    return value;
+  }
+
   List<String>? optionalStrings(String key) {
     final value = _json[key];
     if (value == null) return null;
@@ -75,8 +111,9 @@ extension type const JsonFields(Map<String, Object?> _json) {
         (maxLength == null || value.length <= maxLength) &&
         value.every((item) => item is String && item.isNotEmpty);
     if (!isValid) {
-      final count =
-          maxLength == null ? 'at least $minLength' : '$minLength to $maxLength';
+      final count = maxLength == null
+          ? 'at least $minLength'
+          : '$minLength to $maxLength';
       throw FormatException('"$key" must hold $count non-empty strings', value);
     }
     return List.unmodifiable(value.cast<String>());

@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reading_good_code/domain/models/lesson.dart';
+import 'package:reading_good_code/domain/models/schema_version.dart';
 
 Map<String, Object?> _validLessonJson() => {
       'schemaVersion': 1,
@@ -70,7 +71,8 @@ void main() {
     });
 
     test('throws FormatException for an unsupported schemaVersion', () {
-      final json = _validLessonJson()..['schemaVersion'] = 4;
+      final json = _validLessonJson()
+        ..['schemaVersion'] = newestSchemaVersion + 1;
 
       expect(() => Lesson.fromJson(json), throwsFormatException);
     });

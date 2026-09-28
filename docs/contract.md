@@ -8,13 +8,14 @@ Bump `schemaVersion` when a change is approved.
 
 ## Versions
 
-The app reads `schemaVersion` 1 to 3.
+The app reads `schemaVersion` 1 to 4.
 
 | Version | Change |
 |---|---|
 | 1 | Original lesson and quiz shapes |
 | 2 | Adds optional `realWorld` to CodeExample and Question (approved 2026-09-27) |
 | 3 | Adds language profiles, library guides and the csharp, html and json code languages (approved 2026-09-27) |
+| 4 | Adds teacher notes, one file per lesson (approved 2026-09-28) |
 
 ## Lesson
 
@@ -125,6 +126,72 @@ File: `content/library/<languageId>/<id>.json`
 
 Each `content/library/<languageId>/` folder must be listed under `assets`
 in `pubspec.yaml`, because Flutter asset folders aren't recursive.
+
+## Teacher notes
+
+File: `content/teacher/<lessonId>.json`. Optional: a lesson without one
+hides its teacher entry points. How to write them:
+`docs/teacher-notes-guide.md`. `checkTeacherNotes`
+(`lib/domain/teacher_notes_check.dart`) enforces every rule below, and the
+contract test runs it on every file. `content/teacher/` must be listed
+under `assets` in `pubspec.yaml`.
+
+| Field | Type | Rules |
+|---|---|---|
+| `schemaVersion` | int | `4` |
+| `lessonId` | string | an existing lesson's `id`; equals the file name |
+| `sections` | SectionHelp[] | exactly one per section of the lesson, in lesson order |
+| `quiz` | QuestionCoaching[] | exactly one per question of the lesson's quiz, in quiz order |
+| `session` | Session | |
+
+### SectionHelp
+
+| Field | Type | Rules |
+|---|---|---|
+| `sectionId` | string | a section of this lesson |
+| `hints` | string[] | code sections: 2–3, from a nudge to nearly the answer; other sections: empty |
+| `walkthrough` | Walkthrough[] | code sections: at least 1, in line order, not overlapping; other sections: empty |
+| `mistakes` | Mistake[] | 0–3 |
+| `questions` | LearnerQuestion[] | 2–4 |
+
+Walkthrough: `lines` (int[2], 1-based, inclusive, within the code's line
+count, start ≤ end) and `text` (non-empty). Lines are counted as the code
+card shows them, with trailing blank lines dropped. Mistake: `mistake`,
+`why` (non-empty). LearnerQuestion: `question`, `answer` (non-empty).
+
+### QuestionCoaching
+
+| Field | Type | Rules |
+|---|---|---|
+| `questionId` | string | a question of the lesson's quiz |
+| `choices` | ChoiceCoaching[] | exactly one per wrong choice; none for the correct choice |
+
+ChoiceCoaching: `choiceId` (a wrong choice of that question), `tempting`
+(non-empty: why it looks right), `reread` (a section id of this lesson).
+
+### Session
+
+`start` (a step id) and `steps` (Step[]). A step has a unique `id`, a
+`kind` and `text` (non-empty), plus:
+
+| Kind | Fields | Rules |
+|---|---|---|
+| `say` | `next`; optional `sectionId`, `lines`, `showOutput` | `lines` needs `sectionId` (a code section) and fits its code; `showOutput` is a code section id with an expected output |
+| `ask` | `choices`: 2–4 of `{text, correct, reaction, next}` | exactly one `correct: true`; every `reaction` non-empty |
+| `end` | optional `openFocusedGood` (bool) | no `next`; `openFocusedGood` offers "See it in `<language>`" |
+
+Graph rules:
+
+- Every `next` and `start` names a step in this session (a `next` that
+  names nothing is a dead end).
+- Every step is reachable from `start`.
+- No cycles. A "try again" is a new step (for example `q2-retry`), not a
+  jump back.
+- Every path ends at an `end` step.
+- The **main path** is the path from `start` that takes each `ask` step's
+  correct choice. Every path from a step off the main path reaches a
+  main-path step within 4 `next` hops.
+- 8–16 main-path steps, at least 2 of them `ask` steps.
 
 ## Progress
 

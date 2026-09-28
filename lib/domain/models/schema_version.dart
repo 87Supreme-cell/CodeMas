@@ -4,11 +4,15 @@
 /// 2: adds optional `realWorld` examples to code examples and questions.
 /// 3: adds language profiles, library guides, and the csharp, html and
 ///    json code languages.
+/// 4: adds teacher notes, one file per lesson.
 const int oldestSchemaVersion = 1;
-const int newestSchemaVersion = 3;
+const int newestSchemaVersion = 4;
 
 /// The first version whose files may carry `realWorld`.
 const int realWorldSinceVersion = 2;
 
 /// The version language profiles and library guides are written in.
 const int languageFilesSinceVersion = 3;
+
+/// The version teacher notes are written in.
+const int teacherNotesSinceVersion = 4;
