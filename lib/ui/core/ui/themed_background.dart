@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 
 import '../themes/app_palette.dart';
@@ -8,7 +6,8 @@ const double _blobBlurSigma = 70;
 const double _gridSpacing = 28;
 
 /// The gradient and soft colour shapes that sit behind every screen. The
-/// glass panels blur these, which is what makes them read as glass.
+/// glass panels' tint lets these show through, which is what makes them
+/// read as glass.
 class ThemedBackground extends StatelessWidget {
   const ThemedBackground({required this.child, super.key});
 
@@ -71,18 +70,49 @@ class _Blob extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Align(
         alignment: alignment,
-        child: ImageFiltered(
-          imageFilter: ImageFilter.blur(
-            sigmaX: _blobBlurSigma,
-            sigmaY: _blobBlurSigma,
-          ),
-          child: Container(
-            width: size,
-            height: size,
-            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-          ),
+        child: SizedBox.square(
+          dimension: size,
+          child: CustomPaint(painter: _BlobPainter(color)),
         ),
       );
+}
+
+/// A circle of [color] as if blurred by [_blobBlurSigma], drawn as a
+/// radial gradient instead of an image filter. A filter on the background
+/// is re-applied on every frame anything on screen moves; a gradient costs
+/// nothing extra. The stops follow a Gaussian-blurred disc's edge: about
+/// 84% of full strength one sigma inside the edge, 50% at the edge, 16% one
+/// sigma outside, fading out by three sigma.
+class _BlobPainter extends CustomPainter {
+  const _BlobPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final radius = size.shortestSide / 2;
+    final extent = radius + 3 * _blobBlurSigma;
+    Color at(double strength) => color.withValues(alpha: color.a * strength);
+    final center = size.center(Offset.zero);
+    canvas.drawCircle(
+      center,
+      extent,
+      Paint()
+        ..shader = RadialGradient(
+          colors: [at(1), at(0.84), at(0.5), at(0.16), at(0)],
+          stops: [
+            0,
+            (radius - _blobBlurSigma).clamp(0, extent) / extent,
+            radius / extent,
+            (radius + _blobBlurSigma) / extent,
+            1,
+          ],
+        ).createShader(Rect.fromCircle(center: center, radius: extent)),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_BlobPainter oldDelegate) => oldDelegate.color != color;
 }
 
 class _GridPainter extends CustomPainter {

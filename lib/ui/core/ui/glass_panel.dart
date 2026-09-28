@@ -1,13 +1,17 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 
 import '../themes/app_palette.dart';
 
 const double _defaultRadius = 24;
 
-/// A frosted-glass surface: blurs whatever is behind it and tints it with
-/// the theme's glass colour. Pass [onTap] to make the whole panel a button.
+/// A glass surface: the theme's translucent glass colour over the soft
+/// background, with a thin border. Pass [onTap] to make the whole panel a
+/// button.
+///
+/// There is deliberately no live backdrop blur: it is recomputed on every
+/// frame anything on screen moves, and with many panels that stalled page
+/// transitions and scrolling on the web. The background has no sharp detail
+/// for a blur to soften, so the tint alone reads the same.
 class GlassPanel extends StatelessWidget {
   const GlassPanel({
     required this.child,
@@ -34,21 +38,15 @@ class GlassPanel extends StatelessWidget {
 
     return ClipRRect(
       borderRadius: shape,
-      child: BackdropFilter(
-        filter: ImageFilter.blur(
-          sigmaX: palette.blurSigma,
-          sigmaY: palette.blurSigma,
+      child: Material(
+        color: palette.glass,
+        shape: RoundedRectangleBorder(
+          borderRadius: shape,
+          side: BorderSide(color: palette.glassBorder),
         ),
-        child: Material(
-          color: palette.glass,
-          shape: RoundedRectangleBorder(
-            borderRadius: shape,
-            side: BorderSide(color: palette.glassBorder),
-          ),
-          child: onTap == null
-              ? content
-              : InkWell(key: inkKey, onTap: onTap, child: content),
-        ),
+        child: onTap == null
+            ? content
+            : InkWell(key: inkKey, onTap: onTap, child: content),
       ),
     );
   }

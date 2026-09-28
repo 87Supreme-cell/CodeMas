@@ -20,7 +20,6 @@ class AppPalette extends ThemeExtension<AppPalette> {
     required this.blobB,
     required this.glass,
     required this.glassBorder,
-    required this.blurSigma,
     required this.text,
     required this.muted,
     required this.chipBg,
@@ -49,13 +48,12 @@ class AppPalette extends ThemeExtension<AppPalette> {
   final Color bgMid;
   final Color bgBottom;
 
-  /// Soft colour shapes behind the glass; they are what the blur shows.
+  /// Soft colour shapes behind the glass; they show through its tint.
   final Color blobA;
   final Color blobB;
 
   final Color glass;
   final Color glassBorder;
-  final double blurSigma;
 
   final Color text;
   final Color muted;
@@ -108,7 +106,6 @@ class AppPalette extends ThemeExtension<AppPalette> {
     blobB: Color(0x8C8B5E3C),
     glass: Color(0x17F3E5C4),
     glassBorder: Color(0x3DF3E5C4),
-    blurSigma: 18,
     text: Color(0xFFF6F1E3),
     muted: Color(0xFFD2C9AE),
     chipBg: Color(0x29F2D675),
@@ -139,7 +136,6 @@ class AppPalette extends ThemeExtension<AppPalette> {
     blobB: Color(0x426FC3DF),
     glass: Color(0x9E000000),
     glassBorder: Color(0xFF6FC3DF),
-    blurSigma: 10,
     text: Color(0xFFFFFFFF),
     muted: Color(0xFFD6D6D6),
     chipBg: Color(0x24FF2BD6),
@@ -172,7 +168,6 @@ class AppPalette extends ThemeExtension<AppPalette> {
     blobB: Color(0x4D14B8A6),
     glass: Color(0x12FFFFFF),
     glassBorder: Color(0x26FFFFFF),
-    blurSigma: 22,
     text: Color(0xFFEEF0FF),
     muted: Color(0xFFB0B7DD),
     chipBg: Color(0x24FFB547),
@@ -203,7 +198,6 @@ class AppPalette extends ThemeExtension<AppPalette> {
     blobB: Color(0x738CB4EB),
     glass: Color(0x99FFFFFF),
     glassBorder: Color(0x1A17241E),
-    blurSigma: 20,
     text: Color(0xFF17241E),
     muted: Color(0xFF4A5B53),
     chipBg: Color(0x1F2F6B4F),

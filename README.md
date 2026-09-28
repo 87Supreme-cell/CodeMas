@@ -45,7 +45,7 @@ offline.
   language or all of them.
 - **Settings.** Theme, language and progress reset, from the landing page or
   the gear icon.
-- **Four switchable themes** with frosted-glass panels, chosen from Settings
+- **Four switchable themes** with translucent glass panels, chosen from Settings
   and remembered between launches. Code always sits on a solid, high-contrast
   background, and every theme is tested for WCAG AA contrast.
 - **Quizzes** with explanations for every answer and progress saved on the
