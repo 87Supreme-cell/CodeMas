@@ -213,4 +213,19 @@ void main() {
 
     expect(find.text('No C# lessons yet'), findsOneWidget);
   });
+
+  testWidgets('the Library tab lists guides for the chosen language',
+      (tester) async {
+    await tester.pumpWidget(testApp());
+    await tester.pumpAndSettle();
+    await startLearning(tester, CodeLanguage.dart);
+
+    await tester.tap(find.byKey(const ValueKey('tab-library')));
+    await tester.pumpAndSettle();
+    expect(find.text('Sample guide'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('guide-card-dart-sample-guide')));
+    await tester.pumpAndSettle();
+    expect(find.text('final is set once'), findsOneWidget);
+  });
 }

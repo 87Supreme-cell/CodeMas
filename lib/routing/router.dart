@@ -12,6 +12,10 @@ import '../ui/lesson/view_models/lesson_viewmodel.dart';
 import '../ui/lesson/widgets/lesson_screen.dart';
 import '../ui/lesson_list/view_models/lesson_list_viewmodel.dart';
 import '../ui/lesson_list/widgets/lesson_list_screen.dart';
+import '../ui/library/view_models/guide_viewmodel.dart';
+import '../ui/library/view_models/library_viewmodel.dart';
+import '../ui/library/widgets/guide_screen.dart';
+import '../ui/library/widgets/library_screen.dart';
 import '../ui/quiz/view_models/quiz_viewmodel.dart';
 import '../ui/quiz/widgets/quiz_screen.dart';
 import '../ui/shell/widgets/app_shell.dart';
@@ -111,12 +115,23 @@ GoRouter buildRouter({required SessionViewModel session}) => GoRouter(
               routes: [
                 GoRoute(
                   path: Routes.library,
-                  builder: (context, state) => const ComingNextScreen(
-                    title: 'Library',
-                    icon: Icons.menu_book_outlined,
-                    headline: 'Guides for your language',
-                    points: ['Cheat sheets and reading keys for each language'],
+                  builder: (context, state) => LibraryScreen(
+                    viewModel: LibraryViewModel(
+                      libraryRepository: context.read(),
+                      focus: session.language,
+                    ),
                   ),
+                  routes: [
+                    GoRoute(
+                      path: Routes.guideSegment,
+                      builder: (context, state) => GuideScreen(
+                        viewModel: GuideViewModel(
+                          guideId: state.pathParameters['guideId']!,
+                          libraryRepository: context.read(),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
