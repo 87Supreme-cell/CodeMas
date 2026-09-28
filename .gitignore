@@ -15,3 +15,5 @@ coverage/
 
 # Local Claude settings
 .claude/settings.local.json
+# Deploy-hook marker written by the functional check
+.claude/.functional-verified.json

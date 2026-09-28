@@ -142,5 +142,8 @@ A quiz is passed when `quizBestScore` ≥ 80% of the question count, rounded up.
 
 ## Session
 
-Stored on the device only: the chosen language (a language id) and a resume
-point (`lessonId`, `sectionId`, `updatedAt` as ISO-8601 UTC).
+Stored on the device only: the chosen language (a language id) and the
+recent lessons, a list of up to five resume points, newest first, one per
+lesson (`lessonId`, `sectionId`, `updatedAt` as ISO-8601 UTC). The first one
+is where the Continue card resumes. A single resume point saved by an older
+build is read as a one-entry list until the next save replaces it.

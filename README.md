@@ -30,14 +30,21 @@ offline.
   4. Fail loudly, with a reason
 - **In the real world.** After a reveal or an answer, a short card shows the
   idea in a real product or process, which makes it easier to remember.
-- **Pick your language.** The home page lists ten languages. Each one opens
-  a short profile (what it's typically used for, its pros and cons, and its
-  official home) before you start.
+- **A landing page to start from.** A short splash, then a page that says
+  what the app does, with a Continue card and shortcuts to Recent lessons,
+  Progress, Resources and Settings above the language list.
+- **Pick your language.** The landing page lists ten languages. Each one
+  opens a short profile (what it's typically used for, its pros and cons, and
+  its official home) before you start.
 - **Five tabs.** Learn (lessons focused on your language, with the others
   folded away), Library (reading keys for each language), Teacher and Extra
   credit (coming next), and Resources (official sites and organisations).
-- **Resume.** The home page offers to pick up exactly where you left off.
-- **Settings.** Theme, language and progress reset, behind the gear icon.
+- **Resume and recent lessons.** The Continue card picks up exactly where you
+  left off, and the Recent page lists the last five lessons you opened.
+- **Progress.** Lessons done, sections read and your quiz average, for your
+  language or all of them.
+- **Settings.** Theme, language and progress reset, from the landing page or
+  the gear icon.
 - **Four switchable themes** with frosted-glass panels, chosen from Settings
   and remembered between launches. Code always sits on a solid, high-contrast
   background, and every theme is tested for WCAG AA contrast.
@@ -52,14 +59,14 @@ offline.
   </tr>
 </table>
 
-### Home, profile and Learn tab
+### Landing page, profile and Learn tab
 
 <table>
   <tr>
-    <td align="center"><img src="docs/screenshots/home-classroom.png" width="200" alt="Home screen in the Classroom theme"><br><b>Classroom</b></td>
-    <td align="center"><img src="docs/screenshots/home-cyberpunk.png" width="200" alt="Home screen in the Cyberpunk theme"><br><b>Cyberpunk</b></td>
-    <td align="center"><img src="docs/screenshots/home-deep-focus.png" width="200" alt="Home screen in the Deep Focus theme"><br><b>Deep Focus</b></td>
-    <td align="center"><img src="docs/screenshots/home-sage-studio.png" width="200" alt="Home screen in the Sage Studio theme"><br><b>Sage Studio</b></td>
+    <td align="center"><img src="docs/screenshots/home-classroom.png" width="200" alt="Landing page in the Classroom theme"><br><b>Classroom</b></td>
+    <td align="center"><img src="docs/screenshots/home-cyberpunk.png" width="200" alt="Landing page in the Cyberpunk theme"><br><b>Cyberpunk</b></td>
+    <td align="center"><img src="docs/screenshots/home-deep-focus.png" width="200" alt="Landing page in the Deep Focus theme"><br><b>Deep Focus</b></td>
+    <td align="center"><img src="docs/screenshots/home-sage-studio.png" width="200" alt="Landing page in the Sage Studio theme"><br><b>Sage Studio</b></td>
   </tr>
   <tr>
     <td align="center"><img src="docs/screenshots/profile-classroom.png" width="200" alt="Python profile screen in the Classroom theme"></td>
@@ -72,6 +79,15 @@ offline.
     <td align="center"><img src="docs/screenshots/learn-cyberpunk.png" width="200" alt="Learn tab in the Cyberpunk theme"></td>
     <td align="center"><img src="docs/screenshots/learn-deep-focus.png" width="200" alt="Learn tab in the Deep Focus theme"></td>
     <td align="center"><img src="docs/screenshots/learn-sage-studio.png" width="200" alt="Learn tab in the Sage Studio theme"></td>
+  </tr>
+</table>
+
+### Recent lessons and Progress
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/recent-classroom.png" width="200" alt="Recent lessons page in the Classroom theme"><br>Recent lessons</td>
+    <td align="center"><img src="docs/screenshots/progress-classroom.png" width="200" alt="Progress page in the Classroom theme"><br>Progress</td>
   </tr>
 </table>
 
