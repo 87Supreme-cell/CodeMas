@@ -3,7 +3,9 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reading_good_code/data/services/content_service.dart';
+import 'package:reading_good_code/domain/models/language_profile.dart';
 import 'package:reading_good_code/domain/models/lesson.dart';
+import 'package:reading_good_code/domain/models/library_guide.dart';
 import 'package:reading_good_code/domain/models/quiz.dart';
 import 'package:reading_good_code/utils/result.dart';
 
@@ -55,5 +57,24 @@ void main() {
     final result = await service.loadQuiz('missing-values');
 
     expect(result, isA<Error<Quiz>>());
+  });
+
+  test('loads a profile for every language, in CodeLanguage order', () async {
+    final service = ContentService(rootBundle);
+
+    final result = await service.loadLanguages();
+
+    final profiles = (result as Ok<List<LanguageProfile>>).value;
+    expect(profiles.map((p) => p.language), CodeLanguage.values);
+  });
+
+  test('loads the bundled library guides', () async {
+    final service = ContentService(rootBundle);
+
+    final result = await service.loadGuides();
+
+    final guides = (result as Ok<List<LibraryGuide>>).value;
+    expect(guides.map((g) => g.id), contains('python-reading-key'));
+    expect(guides, hasLength(6));
   });
 }

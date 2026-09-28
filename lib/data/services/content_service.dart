@@ -3,12 +3,16 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import '../../domain/models/language_profile.dart';
 import '../../domain/models/lesson.dart';
+import '../../domain/models/library_guide.dart';
 import '../../domain/models/quiz.dart';
 import '../../utils/result.dart';
 
 const String lessonsDirectory = 'content/lessons/';
 const String quizzesDirectory = 'content/quizzes/';
+const String languagesDirectory = 'content/languages/';
+const String libraryDirectory = 'content/library/';
 
 /// A content file that should be bundled but isn't.
 class ContentNotFoundException implements Exception {
@@ -29,25 +33,49 @@ class ContentService {
 
   final AssetBundle _bundle;
 
-  Future<Result<List<Lesson>>> loadLessons() async {
-    try {
-      final manifest = await AssetManifest.loadFromAssetBundle(_bundle);
-      final paths = manifest
-          .listAssets()
-          .where((p) => p.startsWith(lessonsDirectory) && p.endsWith('.json'));
-      final lessons = [
-        for (final path in paths) Lesson.fromJson(await _readJson(path)),
-      ]..sort((a, b) => a.order.compareTo(b.order));
-      return Result.ok(List.unmodifiable(lessons));
-    } on Exception catch (e) {
-      return Result.error(e);
-    }
-  }
+  Future<Result<List<Lesson>>> loadLessons() => _loadAll(
+        lessonsDirectory,
+        Lesson.fromJson,
+        (a, b) => a.order.compareTo(b.order),
+      );
+
+  /// Every language profile, in [CodeLanguage] order.
+  Future<Result<List<LanguageProfile>>> loadLanguages() => _loadAll(
+        languagesDirectory,
+        LanguageProfile.fromJson,
+        (a, b) => a.language.index.compareTo(b.language.index),
+      );
+
+  /// Every library guide for every language, sorted by title.
+  Future<Result<List<LibraryGuide>>> loadGuides() => _loadAll(
+        libraryDirectory,
+        LibraryGuide.fromJson,
+        (a, b) => a.title.compareTo(b.title),
+      );
 
   Future<Result<Quiz>> loadQuiz(String quizId) async {
     try {
       final json = await _readJson('$quizzesDirectory$quizId.json');
       return Result.ok(Quiz.fromJson(json));
+    } on Exception catch (e) {
+      return Result.error(e);
+    }
+  }
+
+  /// Parses every bundled JSON file under [directory], in [compare] order.
+  Future<Result<List<T>>> _loadAll<T>(
+    String directory,
+    T Function(Map<String, Object?> json) parse,
+    int Function(T a, T b) compare,
+  ) async {
+    try {
+      final manifest = await AssetManifest.loadFromAssetBundle(_bundle);
+      final paths = manifest
+          .listAssets()
+          .where((p) => p.startsWith(directory) && p.endsWith('.json'));
+      final items = [for (final path in paths) parse(await _readJson(path))]
+        ..sort(compare);
+      return Result.ok(List.unmodifiable(items));
     } on Exception catch (e) {
       return Result.error(e);
     }
