@@ -39,4 +39,16 @@ class ProgressService {
         ? const Result.ok(null)
         : Result.error(Exception('Could not save progress'));
   }
+
+  /// Removes every lesson's progress, and nothing else.
+  Future<Result<void>> clearAll() async {
+    final keys =
+        _prefs.getKeys().where((key) => key.startsWith(_keyPrefix)).toList();
+    for (final key in keys) {
+      if (!await _prefs.remove(key)) {
+        return Result.error(Exception('Could not reset progress'));
+      }
+    }
+    return const Result.ok(null);
+  }
 }

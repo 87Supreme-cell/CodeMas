@@ -38,4 +38,18 @@ void main() {
 
     expect(result, isA<Error<Progress>>());
   });
+
+  test('clearAll removes every lesson but nothing else', () async {
+    final service = await _serviceWith({
+      'progress.naming': '{}',
+      'progress.missing-values': '{}',
+      'settings.theme': 'cyberpunk',
+    });
+
+    final result = await service.clearAll();
+
+    expect(result, isA<Ok<void>>());
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getKeys(), {'settings.theme'});
+  });
 }
