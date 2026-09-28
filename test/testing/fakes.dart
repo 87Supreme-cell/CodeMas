@@ -125,9 +125,13 @@ class FakeProgressRepository implements ProgressRepository {
   bool throwOnSave = false;
   int saveCalls = 0;
 
+  /// Makes [getProgress] fail, as if the stored record were unreadable.
+  bool failReads = false;
+
   @override
-  Future<Result<Progress>> getProgress(String lessonId) async =>
-      Result.ok(saved[lessonId] ?? Progress.empty(lessonId));
+  Future<Result<Progress>> getProgress(String lessonId) async => failReads
+      ? Result.error(const FormatException('unreadable progress'))
+      : Result.ok(saved[lessonId] ?? Progress.empty(lessonId));
 
   @override
   Future<Result<void>> saveProgress(Progress progress) async {
