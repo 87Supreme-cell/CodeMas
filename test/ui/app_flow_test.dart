@@ -240,7 +240,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Sample guide'), findsOneWidget);
 
-    await tester.tap(find.byKey(const ValueKey('guide-card-dart-sample-guide')));
+    await tester
+        .tap(find.byKey(const ValueKey('guide-card-dart-sample-guide')));
     await tester.pumpAndSettle();
     expect(find.text('final is set once'), findsOneWidget);
   });
@@ -367,8 +368,46 @@ void main() {
     await tester.pumpWidget(testApp());
     await tester.pumpAndSettle();
 
-    expect(tester.widget<MaterialApp>(find.byType(MaterialApp)).title,
-        'CodeMas');
+    expect(
+        tester.widget<MaterialApp>(find.byType(MaterialApp)).title, 'CodeMas');
     expect(find.text('CodeMas'), findsOneWidget);
+  });
+
+  testWidgets('the Recent page reopens a lesson where it left off',
+      (tester) async {
+    tester.binding.platformDispatcher.defaultRouteNameTestValue = '/recent';
+    addTearDown(
+        tester.binding.platformDispatcher.clearDefaultRouteNameTestValue);
+    final session = FakeSessionRepository(
+      language: CodeLanguage.dart,
+      resume: ResumePoint(
+        lessonId: 'sample',
+        sectionId: 'sample.code',
+        updatedAt: DateTime.now().toUtc(),
+      ),
+    );
+    await tester.pumpWidget(testApp(session: session));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Section 2 of 2 · Today'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('recent-sample')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('reveal-sample.code')), findsOneWidget);
+  });
+
+  testWidgets('the Recent page says so when there is nothing yet',
+      (tester) async {
+    tester.binding.platformDispatcher.defaultRouteNameTestValue = '/recent';
+    addTearDown(
+        tester.binding.platformDispatcher.clearDefaultRouteNameTestValue);
+    await tester.pumpWidget(testApp());
+    await tester.pumpAndSettle();
+
+    expect(find.text('No recent lessons yet'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('recent-choose-language')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('What do you want to learn?'), findsOneWidget);
   });
 }

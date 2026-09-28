@@ -14,8 +14,15 @@ void main() {
     );
   });
 
-  test('never redirects the home, language or settings pages', () {
-    for (final location in ['/', '/language/dart', '/settings']) {
+  test('never redirects the home, language, settings, recent or progress pages',
+      () {
+    for (final location in [
+      '/',
+      '/language/dart',
+      '/settings',
+      '/recent',
+      '/progress',
+    ]) {
       expect(
         languageGate(language: null, location: location),
         isNull,

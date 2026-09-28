@@ -18,6 +18,8 @@ import '../ui/library/widgets/guide_screen.dart';
 import '../ui/library/widgets/library_screen.dart';
 import '../ui/quiz/view_models/quiz_viewmodel.dart';
 import '../ui/quiz/widgets/quiz_screen.dart';
+import '../ui/recent/view_models/recent_viewmodel.dart';
+import '../ui/recent/widgets/recent_screen.dart';
 import '../ui/resources/view_models/resources_viewmodel.dart';
 import '../ui/resources/widgets/resources_screen.dart';
 import '../ui/settings/view_models/settings_viewmodel.dart';
@@ -34,7 +36,9 @@ String? languageGate({
 }) {
   final isOpen = location == Routes.home ||
       location.startsWith(Routes.languagePrefix) ||
-      location == Routes.settings;
+      location == Routes.settings ||
+      location == Routes.recent ||
+      location == Routes.progress;
   return language == null && !isOpen ? Routes.home : null;
 }
 
@@ -81,9 +85,19 @@ GoRouter buildRouter({required SessionViewModel session}) => GoRouter(
             ),
           ),
         ),
+        GoRoute(
+          path: Routes.recent,
+          builder: (context, state) => RecentScreen(
+            viewModel: RecentViewModel(
+              lessonRepository: context.read(),
+              progressRepository: context.read(),
+              sessionRepository: context.read(),
+              focus: session.language,
+            ),
+          ),
+        ),
         StatefulShellRoute.indexedStack(
-          builder: (context, state, shell) =>
-              AppShell(navigationShell: shell),
+          builder: (context, state, shell) => AppShell(navigationShell: shell),
           branches: [
             StatefulShellBranch(
               routes: [

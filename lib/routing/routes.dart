@@ -14,6 +14,8 @@ abstract final class Routes {
   static const String extraCredit = '/extra-credit';
   static const String resources = '/resources';
   static const String settings = '/settings';
+  static const String recent = '/recent';
+  static const String progress = '/progress';
 
   /// The path prefix every language page lives under, shared with the
   /// router's redirect gate so the two never drift apart.
