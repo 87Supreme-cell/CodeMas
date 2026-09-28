@@ -2,32 +2,11 @@
 // fake repositories: lesson list -> lesson -> predict/reveal -> quiz -> result.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:provider/provider.dart';
-import 'package:reading_good_code/data/repositories/lesson/lesson_repository.dart';
-import 'package:reading_good_code/data/repositories/progress/progress_repository.dart';
-import 'package:reading_good_code/data/repositories/theme/theme_repository.dart';
-import 'package:reading_good_code/config/dependencies.dart';
 import 'package:reading_good_code/domain/models/theme_choice.dart';
-import 'package:reading_good_code/main.dart';
-import 'package:reading_good_code/routing/router.dart';
 import 'package:reading_good_code/ui/core/themes/app_palette.dart';
 
+import '../testing/app.dart';
 import '../testing/fakes.dart';
-
-Widget _app({
-  required FakeLessonRepository lessons,
-  required FakeProgressRepository progress,
-  FakeThemeRepository? theme,
-}) =>
-    MultiProvider(
-      providers: [
-        Provider<LessonRepository>.value(value: lessons),
-        Provider<ProgressRepository>.value(value: progress),
-        Provider<ThemeRepository>.value(value: theme ?? FakeThemeRepository()),
-        ...appViewModels,
-      ],
-      child: ReadingGoodCodeApp(router: buildRouter()),
-    );
 
 AppPalette _paletteOnScreen(WidgetTester tester) => AppPalette.of(
       tester.element(find.byKey(const ValueKey('theme-picker')).first),
@@ -38,7 +17,7 @@ void main() {
       (tester) async {
     final progress = FakeProgressRepository();
     await tester.pumpWidget(
-      _app(lessons: FakeLessonRepository(), progress: progress),
+      testApp(lessons: FakeLessonRepository(), progress: progress),
     );
     await tester.pumpAndSettle();
 
@@ -102,7 +81,7 @@ void main() {
       (tester) async {
     final lessons = FakeLessonRepository(fail: true);
     await tester.pumpWidget(
-      _app(lessons: lessons, progress: FakeProgressRepository()),
+      testApp(lessons: lessons, progress: FakeProgressRepository()),
     );
     await tester.pumpAndSettle();
 
@@ -117,7 +96,7 @@ void main() {
 
   testWidgets('opens on the saved theme', (tester) async {
     await tester.pumpWidget(
-      _app(
+      testApp(
         lessons: FakeLessonRepository(),
         progress: FakeProgressRepository(),
         theme: FakeThemeRepository(saved: ThemeChoice.sageStudio),
@@ -132,7 +111,7 @@ void main() {
       (tester) async {
     final theme = FakeThemeRepository();
     await tester.pumpWidget(
-      _app(
+      testApp(
         lessons: FakeLessonRepository(),
         progress: FakeProgressRepository(),
         theme: theme,

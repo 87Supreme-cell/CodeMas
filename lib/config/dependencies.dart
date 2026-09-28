@@ -19,6 +19,7 @@ import '../data/services/content_service.dart';
 import '../data/services/progress_service.dart';
 import '../data/services/session_service.dart';
 import '../data/services/theme_service.dart';
+import '../ui/core/view_models/session_viewmodel.dart';
 import '../ui/core/view_models/theme_viewmodel.dart';
 
 /// Providers for the offline app: bundled content and on-device progress.
@@ -62,9 +63,14 @@ List<SingleChildWidget> providersLocal({
     ];
 
 /// View models that live above the router because every screen uses them.
-/// Needs a [ThemeRepository] provided above it, real or fake.
+/// Needs a [ThemeRepository] and a [SessionRepository] provided above it,
+/// real or fake.
 List<SingleChildWidget> get appViewModels => [
       ChangeNotifierProvider(
         create: (context) => ThemeViewModel(themeRepository: context.read()),
+      ),
+      ChangeNotifierProvider(
+        create: (context) =>
+            SessionViewModel(sessionRepository: context.read()),
       ),
     ];
