@@ -2,9 +2,14 @@ import 'package:flutter/material.dart';
 
 import '../../../utils/command.dart';
 
-/// Shows a spinner while [command] runs, an error with a retry button if it
-/// failed, and [builder] once it has succeeded.
-class LoadStateView extends StatelessWidget {
+/// Shows a spinner while [command] runs for the first time, an error with a
+/// retry button if it failed, and [builder] once it has succeeded.
+///
+/// A reload (running again after a success) keeps showing [builder], so the
+/// screen doesn't flash a spinner or lose its scroll position; the new data
+/// replaces the old when it arrives. After an error, a retry shows the
+/// spinner again.
+class LoadStateView extends StatefulWidget {
   const LoadStateView({
     required this.command,
     required this.onRetry,
@@ -19,28 +24,49 @@ class LoadStateView extends StatelessWidget {
   final String errorMessage;
 
   @override
+  State<LoadStateView> createState() => _LoadStateViewState();
+}
+
+class _LoadStateViewState extends State<LoadStateView> {
+  /// Whether [LoadStateView.builder]'s content is on screen, so a reload
+  /// can keep it there.
+  bool _showingContent = false;
+
+  @override
+  void didUpdateWidget(LoadStateView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.command != widget.command) _showingContent = false;
+  }
+
+  @override
   Widget build(BuildContext context) => ListenableBuilder(
-        listenable: command,
+        listenable: widget.command,
         builder: (context, _) {
+          final command = widget.command;
           if (command.error) {
+            _showingContent = false;
             return Center(
               child: Padding(
                 padding: const EdgeInsets.all(24),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(errorMessage, textAlign: TextAlign.center),
+                    Text(widget.errorMessage, textAlign: TextAlign.center),
                     const SizedBox(height: 16),
-                    FilledButton(onPressed: onRetry, child: const Text('Retry')),
+                    FilledButton(
+                      onPressed: widget.onRetry,
+                      child: const Text('Retry'),
+                    ),
                   ],
                 ),
               ),
             );
           }
-          if (!command.completed) {
+          if (command.completed) _showingContent = true;
+          if (!_showingContent) {
             return const Center(child: CircularProgressIndicator());
           }
-          return builder(context);
+          return widget.builder(context);
         },
       );
 }
