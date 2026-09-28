@@ -7,7 +7,11 @@ import 'package:reading_good_code/domain/models/language_profile.dart';
 import 'package:reading_good_code/domain/models/lesson.dart';
 import 'package:reading_good_code/domain/models/library_guide.dart';
 import 'package:reading_good_code/domain/models/quiz.dart';
+import 'package:reading_good_code/domain/models/teacher_notes.dart';
 import 'package:reading_good_code/utils/result.dart';
+
+import '../../testing/map_bundle.dart';
+import '../../testing/teacher_json.dart';
 
 /// Serves one fixed string for every asset, to simulate broken content.
 class _BrokenBundle extends CachingAssetBundle {
@@ -76,5 +80,24 @@ void main() {
     final guides = (result as Ok<List<LibraryGuide>>).value;
     expect(guides.map((g) => g.id), contains('python-reading-key'));
     expect(guides, hasLength(6));
+  });
+
+  test('loads the teacher notes for a lesson', () async {
+    final service = ContentService(MapBundle({
+      'content/teacher/sample.json': jsonEncode(validTeacherNotesJson()),
+    }));
+
+    final result = await service.loadTeacherNotes('sample');
+
+    expect((result as Ok<TeacherNotes>).value.lessonId, 'sample');
+  });
+
+  test('reports a lesson without teacher notes as content not found', () async {
+    final service = ContentService(MapBundle(const {}));
+
+    final result = await service.loadTeacherNotes('sample');
+
+    expect(
+        (result as Error<TeacherNotes>).error, isA<ContentNotFoundException>());
   });
 }

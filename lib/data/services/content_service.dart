@@ -7,12 +7,14 @@ import '../../domain/models/language_profile.dart';
 import '../../domain/models/lesson.dart';
 import '../../domain/models/library_guide.dart';
 import '../../domain/models/quiz.dart';
+import '../../domain/models/teacher_notes.dart';
 import '../../utils/result.dart';
 
 const String lessonsDirectory = 'content/lessons/';
 const String quizzesDirectory = 'content/quizzes/';
 const String languagesDirectory = 'content/languages/';
 const String libraryDirectory = 'content/library/';
+const String teacherDirectory = 'content/teacher/';
 
 /// A content file that should be bundled but isn't.
 class ContentNotFoundException implements Exception {
@@ -24,7 +26,7 @@ class ContentNotFoundException implements Exception {
   String toString() => 'ContentNotFoundException: no bundled asset at $path';
 }
 
-/// Reads lesson and quiz JSON bundled from the `content/` folder.
+/// Reads the JSON bundled from the `content/` folder.
 ///
 /// This is the only class that touches the asset bundle. It never throws:
 /// missing or malformed content comes back as [Result.error].
@@ -53,10 +55,21 @@ class ContentService {
         (a, b) => a.title.compareTo(b.title),
       );
 
-  Future<Result<Quiz>> loadQuiz(String quizId) async {
+  Future<Result<Quiz>> loadQuiz(String quizId) =>
+      _loadOne('$quizzesDirectory$quizId.json', Quiz.fromJson);
+
+  /// The teacher notes for [lessonId]. A lesson without a file comes back
+  /// as a [ContentNotFoundException] error.
+  Future<Result<TeacherNotes>> loadTeacherNotes(String lessonId) =>
+      _loadOne('$teacherDirectory$lessonId.json', TeacherNotes.fromJson);
+
+  /// Parses the one bundled JSON file at [path].
+  Future<Result<T>> _loadOne<T>(
+    String path,
+    T Function(Map<String, Object?> json) parse,
+  ) async {
     try {
-      final json = await _readJson('$quizzesDirectory$quizId.json');
-      return Result.ok(Quiz.fromJson(json));
+      return Result.ok(parse(await _readJson(path)));
     } on Exception catch (e) {
       return Result.error(e);
     }

@@ -7,6 +7,7 @@ import 'package:reading_good_code/data/repositories/lesson/lesson_repository.dar
 import 'package:reading_good_code/data/repositories/library/library_repository.dart';
 import 'package:reading_good_code/data/repositories/progress/progress_repository.dart';
 import 'package:reading_good_code/data/repositories/session/session_repository.dart';
+import 'package:reading_good_code/data/repositories/teacher/teacher_repository.dart';
 import 'package:reading_good_code/data/repositories/theme/theme_repository.dart';
 import 'package:reading_good_code/domain/models/lesson.dart';
 import 'package:reading_good_code/main.dart';
@@ -23,6 +24,7 @@ Widget testApp({
   FakeSessionRepository? session,
   FakeLanguageRepository? languages,
   FakeLibraryRepository? library,
+  FakeTeacherRepository? teacher,
   FakeLinkLauncher? links,
   Duration minSplash = Duration.zero,
 }) =>
@@ -39,6 +41,8 @@ Widget testApp({
             value: languages ?? FakeLanguageRepository()),
         Provider<LibraryRepository>.value(
             value: library ?? FakeLibraryRepository()),
+        Provider<TeacherRepository>.value(
+            value: teacher ?? FakeTeacherRepository()),
         Provider<LinkLauncher>.value(value: links ?? FakeLinkLauncher()),
         ...appViewModels,
       ],

@@ -25,6 +25,7 @@ flutter:
     - content/lessons/
     - content/quizzes/
     - content/languages/
+    - content/teacher/
     - content/library/dart/
     - content/library/java/
     - content/library/python/

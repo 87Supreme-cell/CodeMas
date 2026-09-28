@@ -3,6 +3,7 @@ import 'package:reading_good_code/data/repositories/lesson/lesson_repository.dar
 import 'package:reading_good_code/data/repositories/library/library_repository.dart';
 import 'package:reading_good_code/data/repositories/progress/progress_repository.dart';
 import 'package:reading_good_code/data/repositories/session/session_repository.dart';
+import 'package:reading_good_code/data/repositories/teacher/teacher_repository.dart';
 import 'package:reading_good_code/data/repositories/theme/theme_repository.dart';
 import 'package:reading_good_code/domain/models/language_profile.dart';
 import 'package:reading_good_code/domain/models/lesson.dart';
@@ -494,6 +495,23 @@ class FakeSessionRepository implements SessionRepository {
   Future<Result<void>> clearRecent() async {
     recent = const [];
     return const Result.ok(null);
+  }
+}
+
+class FakeTeacherRepository implements TeacherRepository {
+  FakeTeacherRepository({
+    this.notes = const {'sample': sampleTeacherNotes},
+  });
+
+  /// Notes by lesson id; a lesson missing here has none yet.
+  final Map<String, TeacherNotes> notes;
+
+  @override
+  Future<Result<TeacherNotes>> getNotes(String lessonId) async {
+    final found = notes[lessonId];
+    return found == null
+        ? Result.error(TeacherNotesNotFound(lessonId))
+        : Result.ok(found);
   }
 }
 

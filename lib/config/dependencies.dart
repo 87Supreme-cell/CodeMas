@@ -13,6 +13,8 @@ import '../data/repositories/progress/progress_repository.dart';
 import '../data/repositories/progress/progress_repository_local.dart';
 import '../data/repositories/session/session_repository.dart';
 import '../data/repositories/session/session_repository_local.dart';
+import '../data/repositories/teacher/teacher_repository.dart';
+import '../data/repositories/teacher/teacher_repository_local.dart';
 import '../data/repositories/theme/theme_repository.dart';
 import '../data/repositories/theme/theme_repository_local.dart';
 import '../data/services/content_service.dart';
@@ -45,8 +47,7 @@ List<SingleChildWidget> providersLocal({
             ProgressRepositoryLocal(progressService: context.read()),
       ),
       Provider<ThemeRepository>(
-        create: (context) =>
-            ThemeRepositoryLocal(themeService: context.read()),
+        create: (context) => ThemeRepositoryLocal(themeService: context.read()),
       ),
       Provider<LanguageRepository>(
         create: (context) =>
@@ -55,6 +56,10 @@ List<SingleChildWidget> providersLocal({
       Provider<LibraryRepository>(
         create: (context) =>
             LibraryRepositoryLocal(contentService: context.read()),
+      ),
+      Provider<TeacherRepository>(
+        create: (context) =>
+            TeacherRepositoryLocal(contentService: context.read()),
       ),
       Provider<SessionRepository>(
         create: (context) =>
