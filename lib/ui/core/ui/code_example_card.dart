@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../../domain/models/lesson.dart';
-import '../../core/themes/app_palette.dart';
-import '../../core/themes/app_theme.dart';
-import '../../core/ui/pill_chip.dart';
-import '../../core/ui/real_world_card.dart';
+import '../themes/app_palette.dart';
+import '../themes/app_theme.dart';
+import 'pill_chip.dart';
+import 'real_world_card.dart';
 
 const double _blockRadius = 16;
 

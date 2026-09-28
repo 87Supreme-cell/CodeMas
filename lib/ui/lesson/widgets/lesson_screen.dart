@@ -3,12 +3,12 @@ import 'package:go_router/go_router.dart';
 
 import '../../../domain/models/lesson.dart';
 import '../../../routing/routes.dart';
-import '../../core/themes/app_palette.dart';
+import '../../core/ui/code_example_card.dart';
 import '../../core/ui/glass_panel.dart';
 import '../../core/ui/load_state_view.dart';
+import '../../core/ui/section_view.dart';
 import '../../core/ui/theme_picker.dart';
 import '../view_models/lesson_viewmodel.dart';
-import 'code_example_card.dart';
 
 class LessonScreen extends StatelessWidget {
   const LessonScreen({required this.viewModel, super.key});
@@ -66,70 +66,26 @@ class _LessonBody extends StatelessWidget {
         return Padding(
           padding: const EdgeInsets.only(bottom: 14),
           child: GlassPanel(
-            child: _SectionView(section: section, viewModel: viewModel),
+            child: SectionView(
+              section: section,
+              code: section.code == null
+                  ? null
+                  : ListenableBuilder(
+                      listenable: viewModel,
+                      builder: (context, _) => CodeExampleCard(
+                        sectionId: section.id,
+                        code: section.code!,
+                        isRevealed: viewModel.isRevealed(section.id),
+                        initialPrediction: viewModel.predictionFor(section.id),
+                        onPredictionChanged: (value) =>
+                            viewModel.updatePrediction(section.id, value),
+                        onReveal: () => viewModel.reveal(section.id),
+                      ),
+                    ),
+            ),
           ),
         );
       },
-    );
-  }
-}
-
-class _SectionView extends StatelessWidget {
-  const _SectionView({required this.section, required this.viewModel});
-
-  final Section section;
-  final LessonViewModel viewModel;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = AppPalette.of(context);
-    final textTheme = Theme.of(context).textTheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Semantics(
-          header: true,
-          child: Text(
-            section.title,
-            style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
-          ),
-        ),
-        const SizedBox(height: 8),
-        for (final paragraph in section.body.split('\n\n'))
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Text(
-              paragraph,
-              style: textTheme.bodyLarge?.copyWith(height: 1.5),
-            ),
-          ),
-        if (section.items case final items?)
-          for (final item in items)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(Icons.check, size: 20, color: palette.accent),
-                  const SizedBox(width: 10),
-                  Expanded(child: Text(item, style: textTheme.bodyMedium)),
-                ],
-              ),
-            ),
-        if (section.code case final code?)
-          ListenableBuilder(
-            listenable: viewModel,
-            builder: (context, _) => CodeExampleCard(
-              sectionId: section.id,
-              code: code,
-              isRevealed: viewModel.isRevealed(section.id),
-              initialPrediction: viewModel.predictionFor(section.id),
-              onPredictionChanged: (value) =>
-                  viewModel.updatePrediction(section.id, value),
-              onReveal: () => viewModel.reveal(section.id),
-            ),
-          ),
-      ],
     );
   }
 }

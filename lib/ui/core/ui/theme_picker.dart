@@ -16,17 +16,21 @@ class ThemePickerButton extends StatelessWidget {
         key: const ValueKey('theme-picker'),
         tooltip: 'Change theme',
         icon: const Icon(Icons.palette_outlined),
-        onPressed: () => showModalBottomSheet<void>(
-          context: context,
-          showDragHandle: true,
-          isScrollControlled: true,
-          builder: (_) => ChangeNotifierProvider.value(
-            value: context.read<ThemeViewModel>(),
-            child: const ThemePickerSheet(),
-          ),
-        ),
+        onPressed: () => showThemePicker(context),
       );
 }
+
+/// Opens the theme picker as a bottom sheet.
+Future<void> showThemePicker(BuildContext context) =>
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (_) => ChangeNotifierProvider.value(
+        value: context.read<ThemeViewModel>(),
+        child: const ThemePickerSheet(),
+      ),
+    );
 
 /// The four themes, each shown with a swatch of its own colours.
 class ThemePickerSheet extends StatelessWidget {
