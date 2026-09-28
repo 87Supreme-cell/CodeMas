@@ -25,6 +25,36 @@ void main() {
     expect(find.byKey(const ValueKey('nav-bar')), findsNothing);
   });
 
+  for (final (layout, size) in [
+    ('bottom bar', const Size(400, 800)),
+    ('side rail', const Size(1200, 900)),
+  ]) {
+    testWidgets('Home in the $layout goes back to the landing page',
+        (tester) async {
+      setScreenSize(tester, size);
+      await tester.pumpWidget(testApp());
+      await tester.pumpAndSettle();
+      await startLearning(tester, CodeLanguage.dart);
+      expect(find.text('What do you want to learn?'), findsNothing);
+
+      await tester.tap(find.byKey(const ValueKey('tab-home')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('What do you want to learn?'), findsOneWidget);
+      expect(find.byKey(const ValueKey('tile-settings')), findsOneWidget);
+    });
+  }
+
+  testWidgets('Home never shows as the selected tab', (tester) async {
+    await tester.pumpWidget(testApp());
+    await tester.pumpAndSettle();
+    await startLearning(tester, CodeLanguage.dart);
+
+    final bar = tester.widget<NavigationBar>(find.byType(NavigationBar));
+    expect(bar.destinations, hasLength(6));
+    expect(bar.selectedIndex, 1); // Learn, after Home
+  });
+
   testWidgets('the Teacher tab says what is coming next', (tester) async {
     await tester.pumpWidget(testApp());
     await tester.pumpAndSettle();

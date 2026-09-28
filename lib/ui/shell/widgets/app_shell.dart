@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../routing/routes.dart';
 import '../../core/themes/app_palette.dart';
 
 /// Screens at least this wide get a side rail instead of a bottom bar.
@@ -12,6 +13,15 @@ typedef _Tab = ({
   IconData icon,
   IconData selectedIcon
 });
+
+/// Home leads back to the landing page. It isn't a tab of its own, so it
+/// is never the selected one.
+const _Tab _home = (
+  id: 'home',
+  label: 'Home',
+  icon: Icons.home_outlined,
+  selectedIcon: Icons.home,
+);
 
 /// In branch order; see `StatefulShellRoute` in `routing/router.dart`.
 const List<_Tab> _tabs = [
@@ -47,18 +57,32 @@ const List<_Tab> _tabs = [
   ),
 ];
 
-/// The five tabs around whichever tab is showing: a bottom bar on narrow
-/// screens, a side rail on wide ones.
+/// Home and the five tabs around whichever tab is showing: a bottom bar on
+/// narrow screens, a side rail on wide ones.
 class AppShell extends StatelessWidget {
   const AppShell({required this.navigationShell, super.key});
 
   final StatefulNavigationShell navigationShell;
 
-  /// Tapping the current tab again returns to that tab's first screen.
-  void _select(int index) => navigationShell.goBranch(
-        index,
-        initialLocation: index == navigationShell.currentIndex,
-      );
+  /// Home first, then the tabs, so a destination's index is its branch
+  /// index plus one.
+  static const List<_Tab> _destinations = [_home, ..._tabs];
+
+  int get _selectedIndex => navigationShell.currentIndex + 1;
+
+  /// Home goes to the landing page. Tapping the current tab again returns
+  /// to that tab's first screen.
+  void _select(BuildContext context, int index) {
+    if (index == 0) {
+      context.go(Routes.home);
+      return;
+    }
+    final branch = index - 1;
+    navigationShell.goBranch(
+      branch,
+      initialLocation: branch == navigationShell.currentIndex,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -70,11 +94,11 @@ class AppShell extends StatelessWidget {
             NavigationRail(
               key: const ValueKey('nav-rail'),
               backgroundColor: palette.glass,
-              selectedIndex: navigationShell.currentIndex,
-              onDestinationSelected: _select,
+              selectedIndex: _selectedIndex,
+              onDestinationSelected: (index) => _select(context, index),
               labelType: NavigationRailLabelType.all,
               destinations: [
-                for (final tab in _tabs)
+                for (final tab in _destinations)
                   NavigationRailDestination(
                     icon: Icon(tab.icon, key: ValueKey('tab-${tab.id}')),
                     selectedIcon:
@@ -93,10 +117,10 @@ class AppShell extends StatelessWidget {
       bottomNavigationBar: NavigationBar(
         key: const ValueKey('nav-bar'),
         backgroundColor: palette.glass,
-        selectedIndex: navigationShell.currentIndex,
-        onDestinationSelected: _select,
+        selectedIndex: _selectedIndex,
+        onDestinationSelected: (index) => _select(context, index),
         destinations: [
-          for (final tab in _tabs)
+          for (final tab in _destinations)
             NavigationDestination(
               icon: Icon(tab.icon, key: ValueKey('tab-${tab.id}')),
               selectedIcon:
