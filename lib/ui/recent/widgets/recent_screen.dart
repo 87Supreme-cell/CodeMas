@@ -15,7 +15,13 @@ class RecentScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Recent lessons')),
+        appBar: AppBar(
+          title: const Text('Recent lessons'),
+          leading: BackButton(
+            onPressed: () =>
+                context.canPop() ? context.pop() : context.go(Routes.home),
+          ),
+        ),
         body: LoadStateView(
           command: viewModel.load,
           onRetry: viewModel.load.execute,

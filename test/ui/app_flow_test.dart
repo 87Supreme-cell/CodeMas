@@ -390,10 +390,42 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Section 2 of 2 · Today'), findsOneWidget);
+
+    // Opened by deep link, so this is the stack root: back must go to '/'.
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.text('What do you want to learn?'), findsOneWidget);
+
+    // Back on Recent, the rest of the original flow still works.
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpWidget(testApp(session: session));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('recent-sample')));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('reveal-sample.code')), findsOneWidget);
+  });
+
+  testWidgets('the Recent page shows a completed lesson as done',
+      (tester) async {
+    tester.binding.platformDispatcher.defaultRouteNameTestValue = '/recent';
+    addTearDown(
+        tester.binding.platformDispatcher.clearDefaultRouteNameTestValue);
+    final session = FakeSessionRepository(
+      language: CodeLanguage.dart,
+      resume: ResumePoint(
+        lessonId: 'sample',
+        sectionId: 'sample.intro',
+        updatedAt: DateTime.now().toUtc(),
+      ),
+    );
+    final progress = FakeProgressRepository()
+      ..saved['sample'] =
+          const Progress.empty('sample').markCompleted(DateTime.utc(2026));
+    await tester.pumpWidget(testApp(session: session, progress: progress));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Done · '), findsOneWidget);
   });
 
   testWidgets('the Recent page says so when there is nothing yet',
@@ -490,5 +522,10 @@ void main() {
     await tester.tap(find.text('All languages'));
     await tester.pumpAndSettle();
     expect(find.text('1 of 3'), findsOneWidget);
+
+    // Opened by deep link, so this is the stack root: back must go to '/'.
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.text('What do you want to learn?'), findsOneWidget);
   });
 }

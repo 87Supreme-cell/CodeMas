@@ -7,6 +7,7 @@ import '../../../domain/models/lesson.dart';
 import '../../../domain/models/resume_placement.dart';
 import '../../../utils/command.dart';
 import '../../../utils/result.dart';
+import '../../core/lesson_progress.dart';
 import '../../core/recent_lessons.dart';
 
 /// A recent lesson: where it resumes, when it was last open, and whether
@@ -45,15 +46,18 @@ class RecentViewModel extends ChangeNotifier {
     final lessons = (lessonsResult as Ok<List<Lesson>>).value;
 
     final recent = await loadPlacedRecent(_sessionRepository, lessons, focus);
-    final items = <RecentItem>[];
-    for (final (:point, :placed) in recent) {
-      final isDone =
-          switch (await _progressRepository.getProgress(point.lessonId)) {
-        Ok(:final value) => value.isCompleted,
-        Error() => false,
-      };
-      items.add((placed: placed, openedAt: point.updatedAt, isDone: isDone));
-    }
+    final progress = await loadLessonProgress(
+      _progressRepository,
+      [for (final r in recent) r.placed.lesson],
+    );
+    final items = <RecentItem>[
+      for (final (:point, :placed) in recent)
+        (
+          placed: placed,
+          openedAt: point.updatedAt,
+          isDone: progress[point.lessonId]?.isCompleted ?? false,
+        ),
+    ];
     _items = List.unmodifiable(items);
     notifyListeners();
     return const Result.ok(null);

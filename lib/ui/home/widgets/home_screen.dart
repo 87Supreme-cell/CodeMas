@@ -131,7 +131,8 @@ class _Hero extends StatelessWidget {
         Text(
           'Each lesson shows a bad and a good version of the same task. '
           'Predict what the code prints, reveal the answer, then check '
-          'yourself with a short quiz, in $languageCount languages.',
+          'yourself with a short quiz, in '
+          '${languageCount == 1 ? '1 language' : '$languageCount languages'}.',
           style: textTheme.bodyLarge?.copyWith(color: palette.muted),
         ),
       ],

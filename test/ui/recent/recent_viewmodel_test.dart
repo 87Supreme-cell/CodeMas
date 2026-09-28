@@ -76,4 +76,19 @@ void main() {
 
     expect(viewModel.load.error, isTrue);
   });
+
+  test(
+      'still lists an item, marked not done, when its progress cannot be '
+      'read', () async {
+    final progress = FakeProgressRepository()..failReads = true;
+
+    final viewModel = await _loaded(
+      session:
+          FakeSessionRepository(recent: [_point('sample', 'sample.intro')]),
+      progress: progress,
+    );
+
+    expect(viewModel.items.single.isDone, isFalse);
+    expect(viewModel.load.completed, isTrue);
+  });
 }

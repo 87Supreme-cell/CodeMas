@@ -16,7 +16,13 @@ class ProgressScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Progress')),
+        appBar: AppBar(
+          title: const Text('Progress'),
+          leading: BackButton(
+            onPressed: () =>
+                context.canPop() ? context.pop() : context.go(Routes.home),
+          ),
+        ),
         body: LoadStateView(
           command: viewModel.load,
           onRetry: viewModel.load.execute,
@@ -131,7 +137,7 @@ class _LessonRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = AppPalette.of(context);
     final textTheme = Theme.of(context).textTheme;
-    final quiz = row.bestScore == null
+    final quiz = row.bestScore == null || row.questionCount == 0
         ? 'Quiz –'
         : 'Quiz ${row.bestScore}/${row.questionCount}';
     final attempts =

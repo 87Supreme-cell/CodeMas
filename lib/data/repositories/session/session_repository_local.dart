@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 import '../../../domain/models/lesson.dart';
 import '../../../domain/models/recent_lessons.dart';
 import '../../../domain/models/resume_point.dart';
@@ -41,6 +43,11 @@ class SessionRepositoryLocal implements SessionRepository {
   /// unreadable value instead of failing on it forever.
   List<ResumePoint> _readableRecent() => switch (_sessionService.readRecent()) {
         Ok(:final value) => value,
-        Error() => const [],
+        Error(:final error) => _unreadable(error),
       };
+
+  List<ResumePoint> _unreadable(Object error) {
+    debugPrint('Unreadable recent lessons, starting a fresh list: $error');
+    return const [];
+  }
 }

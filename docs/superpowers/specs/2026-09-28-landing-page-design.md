@@ -55,9 +55,11 @@ Tests that assert the title are updated. Package imports are unchanged.
 
 Top to bottom, in one scrolling list:
 
-1. **Hero.** "CodeMas" heading and two or three sentences: see a bad and a
-   good version of the same task, predict what it prints, check yourself
-   with a quiz, across ten languages.
+1. **Hero.** The tagline "Learn to read code the way reviewers do." as the
+   heading (the app bar already says CodeMas, so the page names it only
+   once), followed by two or three sentences: see a bad and a good version
+   of the same task, predict what it prints, check yourself with a quiz,
+   across ten languages.
 2. **Continue card.** Today's Resume card, unchanged in look, shown when a
    resume point places into a lesson.
 3. **Shortcut tiles**, in a responsive grid (same column logic as the
@@ -65,7 +67,9 @@ Top to bottom, in one scrolling list:
    - **Recent**: "N recent lessons", opens `/recent`. Shown only when the
      list is non-empty.
    - **Progress**: "x of y lessons done", opens `/progress`. Shown only
-     when at least one lesson has progress.
+     when at least one lesson has progress. "Has progress" and "x of y"
+     count the lessons for the chosen language (all lessons when none is
+     chosen), matching the Progress page's default filter.
    - **Resources**: opens `/resources`; before a language is chosen it
      scrolls to the language grid instead (Resources is behind the
      language gate).
@@ -95,11 +99,10 @@ per lesson.
 `getResumePoint()` is removed: its only caller, the home page, now reads
 `getRecent()`.
 
-Migration: when `session.recent` is absent and the old `session.resume`
-key holds a valid point, the list is seeded with it, written, and the old
-key removed. An old key that can't be read is removed. A list that can't
-be read (not JSON, not a list, or an invalid entry) returns an error; the
-reader clears it and logs, as today's resume point does.
+Migration: while `session.recent` is absent, the old `session.resume` key
+is read as a one-entry list, until the first write or clear removes it. A
+corrupt old key reads as an error; the reader clears both keys and logs,
+as today's resume point does.
 
 ### Placement
 

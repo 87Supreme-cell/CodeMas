@@ -53,12 +53,20 @@ class SessionService {
       'recent lessons',
     );
     if (saved case Error()) return saved;
-    return _saved(_prefs.remove(_legacyResumeKey), 'recent lessons');
+    return _dropLegacyResume();
   }
 
   Future<Result<void>> clearRecent() async {
     final removed = await _saved(_prefs.remove(_recentKey), 'recent lessons');
     if (removed case Error()) return removed;
+    return _dropLegacyResume();
+  }
+
+  /// Removes the legacy resume key, if it is still there. A no-op write
+  /// when it is already gone, so every save or clear doesn't repeat a
+  /// platform write that has nothing left to do.
+  Future<Result<void>> _dropLegacyResume() async {
+    if (!_prefs.containsKey(_legacyResumeKey)) return const Result.ok(null);
     return _saved(_prefs.remove(_legacyResumeKey), 'recent lessons');
   }
 
