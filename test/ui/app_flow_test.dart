@@ -291,6 +291,32 @@ void main() {
     expect(progress.saved, isEmpty);
     expect(session.resume, isNull);
     expect(session.language, CodeLanguage.dart);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('resume-card')), findsNothing);
+  });
+
+  testWidgets('Learn shows reset progress on return from Settings',
+      (tester) async {
+    final progress = FakeProgressRepository()
+      ..saved['sample'] =
+          const Progress.empty('sample').withSectionViewed('sample.intro');
+    await tester.pumpWidget(testApp(progress: progress));
+    await tester.pumpAndSettle();
+    await startLearning(tester, CodeLanguage.dart);
+    expect(find.text('In progress'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('settings-button')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('settings-reset')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('confirm-reset')));
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    expect(find.text('Not started'), findsOneWidget);
   });
 
   testWidgets('a deep link opens the lesson focused on the saved language',

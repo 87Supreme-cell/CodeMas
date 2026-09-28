@@ -23,7 +23,7 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(
           title: const Text('Reading Good Code'),
-          actions: const [SettingsButton()],
+          actions: [SettingsButton(onReturn: viewModel.load.execute)],
         ),
         body: LoadStateView(
           command: viewModel.load,

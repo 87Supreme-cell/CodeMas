@@ -11,9 +11,12 @@ const double _chipSlotWidth = 160;
 /// The app bar for a tab's top screen: language chip on the left, title,
 /// then the app-wide actions.
 class TabAppBar extends StatelessWidget implements PreferredSizeWidget {
-  const TabAppBar({required this.title, super.key});
+  const TabAppBar({required this.title, this.onSettingsReturn, super.key});
 
   final String title;
+
+  /// Passed to [SettingsButton.onReturn].
+  final VoidCallback? onSettingsReturn;
 
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
@@ -30,7 +33,7 @@ class TabAppBar extends StatelessWidget implements PreferredSizeWidget {
           ),
         ),
         title: Text(title),
-        actions: const [SettingsButton()],
+        actions: [SettingsButton(onReturn: onSettingsReturn)],
       );
 }
 

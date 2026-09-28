@@ -16,7 +16,10 @@ class LessonListScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: const TabAppBar(title: 'Learn'),
+        appBar: TabAppBar(
+          title: 'Learn',
+          onSettingsReturn: viewModel.load.execute,
+        ),
         body: LoadStateView(
           command: viewModel.load,
           onRetry: viewModel.load.execute,
