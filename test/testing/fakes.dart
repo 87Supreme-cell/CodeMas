@@ -10,6 +10,7 @@ import 'package:reading_good_code/domain/models/library_guide.dart';
 import 'package:reading_good_code/domain/models/progress.dart';
 import 'package:reading_good_code/domain/models/quiz.dart';
 import 'package:reading_good_code/domain/models/real_world_example.dart';
+import 'package:reading_good_code/domain/models/recent_lessons.dart';
 import 'package:reading_good_code/domain/models/resume_point.dart';
 import 'package:reading_good_code/domain/models/theme_choice.dart';
 import 'package:reading_good_code/ui/core/links/link_launcher.dart';
@@ -242,14 +243,24 @@ class FakeLibraryRepository implements LibraryRepository {
 }
 
 class FakeSessionRepository implements SessionRepository {
-  FakeSessionRepository({this.language, this.resume});
+  FakeSessionRepository({
+    this.language,
+    ResumePoint? resume,
+    List<ResumePoint>? recent,
+  }) : recent = recent ?? [if (resume != null) resume];
 
   CodeLanguage? language;
-  ResumePoint? resume;
+
+  /// Newest first, like the real list.
+  List<ResumePoint> recent;
+
+  /// Where the learner would resume: the newest entry.
+  ResumePoint? get resume => recent.firstOrNull;
+
   bool failSaves = false;
 
-  /// Makes [getResumePoint] fail, as if the stored value were unreadable.
-  bool failResumeRead = false;
+  /// Makes [getRecent] fail, as if the stored list were unreadable.
+  bool failRecentRead = false;
 
   @override
   Future<Result<CodeLanguage?>> getLanguage() async => Result.ok(language);
@@ -268,20 +279,26 @@ class FakeSessionRepository implements SessionRepository {
   }
 
   @override
-  Future<Result<ResumePoint?>> getResumePoint() async => failResumeRead
-      ? Result.error(const FormatException('unreadable resume point'))
-      : Result.ok(resume);
+  Future<Result<List<ResumePoint>>> getRecent() async => failRecentRead
+      ? Result.error(const FormatException('unreadable recent lessons'))
+      : Result.ok(List.unmodifiable(recent));
 
   @override
   Future<Result<void>> saveResumePoint(ResumePoint point) async {
     if (failSaves) return Result.error(Exception('save failed'));
-    resume = point;
+    recent = recentWith(recent, point);
     return const Result.ok(null);
   }
 
   @override
-  Future<Result<void>> clearResumePoint() async {
-    resume = null;
+  Future<Result<void>> removeRecent(String lessonId) async {
+    recent = recentWithout(recent, lessonId);
+    return const Result.ok(null);
+  }
+
+  @override
+  Future<Result<void>> clearRecent() async {
+    recent = const [];
     return const Result.ok(null);
   }
 }

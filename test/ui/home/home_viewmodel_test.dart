@@ -104,9 +104,9 @@ void main() {
     expect(session.resume, isNull);
   });
 
-  test('drops an unreadable resume point', () async {
+  test('clears an unreadable recent list', () async {
     final session = FakeSessionRepository(resume: _pointAt('sample.intro'))
-      ..failResumeRead = true;
+      ..failRecentRead = true;
 
     final viewModel = await _loaded(session);
 

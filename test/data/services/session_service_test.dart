@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reading_good_code/data/services/session_service.dart';
 import 'package:reading_good_code/domain/models/lesson.dart';
@@ -17,11 +19,11 @@ void main() {
     updatedAt: DateTime.utc(2026, 9, 27),
   );
 
-  test('has no language or resume point at first', () async {
+  test('has no language or recent lessons at first', () async {
     final service = await _serviceWith({});
 
     expect(service.readLanguage(), isNull);
-    expect((service.readResume() as Ok<ResumePoint?>).value, isNull);
+    expect((service.readRecent() as Ok<List<ResumePoint>>).value, isEmpty);
   });
 
   test('reads back the language it wrote, and clears it', () async {
@@ -40,19 +42,61 @@ void main() {
     expect(service.readLanguage(), isNull);
   });
 
-  test('reads back the resume point it wrote, and clears it', () async {
+  test('reads back the recent lessons it wrote, and clears them', () async {
     final service = await _serviceWith({});
+    final other = ResumePoint(
+      lessonId: 'errors',
+      sectionId: 'errors.intro',
+      updatedAt: DateTime.utc(2026, 9, 26),
+    );
 
-    await service.writeResume(point);
-    expect((service.readResume() as Ok<ResumePoint?>).value, point);
+    await service.writeRecent([point, other]);
+    expect(
+        (service.readRecent() as Ok<List<ResumePoint>>).value, [point, other]);
 
-    await service.clearResume();
-    expect((service.readResume() as Ok<ResumePoint?>).value, isNull);
+    await service.clearRecent();
+    expect((service.readRecent() as Ok<List<ResumePoint>>).value, isEmpty);
   });
 
-  test('returns an error for a corrupt resume point', () async {
+  test('reads a resume point saved by an older build as a one-entry list',
+      () async {
+    final service = await _serviceWith({
+      'session.resume': jsonEncode(point.toJson()),
+    });
+
+    expect((service.readRecent() as Ok<List<ResumePoint>>).value, [point]);
+  });
+
+  test('drops the older resume point once the list is written', () async {
+    final service = await _serviceWith({
+      'session.resume': jsonEncode(point.toJson()),
+    });
+
+    await service.writeRecent(const []);
+
+    expect((service.readRecent() as Ok<List<ResumePoint>>).value, isEmpty);
+  });
+
+  test('returns an error for a corrupt list', () async {
+    for (final raw in ['{not json', '{"a": 1}', '[1]', '[{"lessonId": 3}]']) {
+      final service = await _serviceWith({'session.recent': raw});
+
+      expect(service.readRecent(), isA<Error<List<ResumePoint>>>(),
+          reason: raw);
+    }
+  });
+
+  test('returns an error for a corrupt older resume point', () async {
     final service = await _serviceWith({'session.resume': '{not json'});
 
-    expect(service.readResume(), isA<Error<ResumePoint?>>());
+    expect(service.readRecent(), isA<Error<List<ResumePoint>>>());
+  });
+
+  test('clearing also removes an older resume point', () async {
+    final service = await _serviceWith({'session.resume': '{not json'});
+
+    await service.clearRecent();
+
+    expect((service.readRecent() as Ok<List<ResumePoint>>).value, isEmpty);
   });
 }

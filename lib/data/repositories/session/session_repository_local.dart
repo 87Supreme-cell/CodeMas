@@ -1,4 +1,5 @@
 import '../../../domain/models/lesson.dart';
+import '../../../domain/models/recent_lessons.dart';
 import '../../../domain/models/resume_point.dart';
 import '../../../utils/result.dart';
 import '../../services/session_service.dart';
@@ -22,13 +23,24 @@ class SessionRepositoryLocal implements SessionRepository {
   Future<Result<void>> clearLanguage() => _sessionService.clearLanguage();
 
   @override
-  Future<Result<ResumePoint?>> getResumePoint() async =>
-      _sessionService.readResume();
+  Future<Result<List<ResumePoint>>> getRecent() async =>
+      _sessionService.readRecent();
 
   @override
   Future<Result<void>> saveResumePoint(ResumePoint point) =>
-      _sessionService.writeResume(point);
+      _sessionService.writeRecent(recentWith(_readableRecent(), point));
 
   @override
-  Future<Result<void>> clearResumePoint() => _sessionService.clearResume();
+  Future<Result<void>> removeRecent(String lessonId) =>
+      _sessionService.writeRecent(recentWithout(_readableRecent(), lessonId));
+
+  @override
+  Future<Result<void>> clearRecent() => _sessionService.clearRecent();
+
+  /// The stored list, or none if it can't be read, so a write replaces an
+  /// unreadable value instead of failing on it forever.
+  List<ResumePoint> _readableRecent() => switch (_sessionService.readRecent()) {
+        Ok(:final value) => value,
+        Error() => const [],
+      };
 }

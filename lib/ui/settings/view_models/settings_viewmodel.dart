@@ -17,13 +17,13 @@ class SettingsViewModel {
   final ProgressRepository _progressRepository;
   final SessionRepository _sessionRepository;
 
-  /// Clears every lesson's progress and the resume point. The theme and the
-  /// chosen language stay.
+  /// Clears every lesson's progress and the recent lessons. The theme and
+  /// the chosen language stay.
   late final Command0<void> resetProgress;
 
   Future<Result<void>> _resetProgress() async {
     final result = await _progressRepository.resetAll();
     if (result case Error(:final error)) return Result.error(error);
-    return _sessionRepository.clearResumePoint();
+    return _sessionRepository.clearRecent();
   }
 }

@@ -6,7 +6,7 @@ import 'package:reading_good_code/ui/settings/view_models/settings_viewmodel.dar
 import '../../testing/fakes.dart';
 
 void main() {
-  test('reset clears progress and the resume point, nothing else', () async {
+  test('reset clears progress and the recent lessons, nothing else', () async {
     final progress = FakeProgressRepository()
       ..saved['sample'] = const Progress.empty('sample');
     final session = FakeSessionRepository(

@@ -69,27 +69,28 @@ class HomeViewModel extends ChangeNotifier {
     return const Result.ok(null);
   }
 
-  /// The saved resume point, placed among the sections the learner
+  /// The newest recent lesson, placed among the sections the learner
   /// focuses on. A section folded away for [focus] (e.g. after switching
   /// language) resumes at the nearest focused section before it, or the
   /// first one, and the stored point is kept for when the focus changes
-  /// back. A point whose lesson or section no longer exists, or that can't
-  /// be read, is cleared so the card never leads nowhere.
+  /// back. A point whose lesson or section no longer exists is dropped, and
+  /// an unreadable list cleared, so the card never leads nowhere.
   Future<ResumeItem?> _findResume(List<Lesson> lessons) async {
-    final pointResult = await _sessionRepository.getResumePoint();
-    if (pointResult case Error(:final error)) {
-      debugPrint('Unreadable resume point, clearing it: $error');
-      await _clearResumePoint();
+    final recentResult = await _sessionRepository.getRecent();
+    if (recentResult case Error(:final error)) {
+      debugPrint('Unreadable recent lessons, clearing them: $error');
+      _logFailure(await _sessionRepository.clearRecent(), 'clear them');
       return null;
     }
-    final point = (pointResult as Ok<ResumePoint?>).value;
+    final point = (recentResult as Ok<List<ResumePoint>>).value.firstOrNull;
     if (point == null) return null;
 
     final lesson = lessons.where((l) => l.id == point.lessonId).firstOrNull;
     final savedIndex =
         lesson?.sections.indexWhere((s) => s.id == point.sectionId) ?? -1;
     if (lesson == null || savedIndex < 0) {
-      await _clearResumePoint();
+      _logFailure(await _sessionRepository.removeRecent(point.lessonId),
+          'drop a stale resume point');
       return null;
     }
 
@@ -106,10 +107,9 @@ class HomeViewModel extends ChangeNotifier {
     );
   }
 
-  Future<void> _clearResumePoint() async {
-    final result = await _sessionRepository.clearResumePoint();
+  void _logFailure(Result<void> result, String what) {
     if (result case Error(:final error)) {
-      debugPrint('Could not clear the resume point: $error');
+      debugPrint('Could not $what: $error');
     }
   }
 }
