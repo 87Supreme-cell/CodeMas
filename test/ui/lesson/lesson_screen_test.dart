@@ -174,4 +174,23 @@ void main() {
     expect(find.byKey(const ValueKey('ask-teacher-tall.s1')), findsNothing);
     expect(find.text('Ask the teacher'), findsNothing);
   });
+
+  testWidgets('a new section on a lesson that is already open scrolls to it',
+      (tester) async {
+    final session = FakeSessionRepository();
+    final viewModel = _viewModel(session);
+    await _pump(tester, viewModel);
+    expect(session.resume?.sectionId, 'tall.s1');
+
+    // Same view model and page, new ?section=: what "Open in the lesson"
+    // does when the lesson is already open in the Learn tab.
+    await _pump(tester, viewModel, initialSectionId: 'tall.s3');
+
+    final screenHeight =
+        tester.view.physicalSize.height / tester.view.devicePixelRatio;
+    final rect = tester.getRect(find.text('Section three'));
+    expect(rect.bottom, greaterThan(0));
+    expect(rect.top, lessThan(screenHeight));
+    expect(session.resume?.sectionId, 'tall.s3');
+  });
 }

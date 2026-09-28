@@ -11,6 +11,7 @@ abstract final class Routes {
   static const String library = '/library';
   static const String guideSegment = ':guideId';
   static const String teacher = '/teacher';
+  static const String tutorSessionSegment = 'session/:lessonId';
   static const String extraCredit = '/extra-credit';
   static const String resources = '/resources';
   static const String settings = '/settings';
@@ -31,6 +32,9 @@ abstract final class Routes {
       ).toString();
 
   static String quiz(String lessonId) => '$learn/lesson/$lessonId/quiz';
+
+  /// A tutor session, inside the Teacher tab.
+  static String tutorSession(String lessonId) => '$teacher/session/$lessonId';
 
   static String guide(String guideId) => '$library/$guideId';
 }

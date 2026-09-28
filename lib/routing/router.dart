@@ -29,6 +29,8 @@ import '../ui/resources/widgets/resources_screen.dart';
 import '../ui/settings/view_models/settings_viewmodel.dart';
 import '../ui/settings/widgets/settings_screen.dart';
 import '../ui/shell/widgets/app_shell.dart';
+import '../ui/teacher/view_models/tutor_session_viewmodel.dart';
+import '../ui/teacher/widgets/tutor_session_screen.dart';
 import 'routes.dart';
 
 /// Where to send [location] before a language is chosen: tabs need one, so
@@ -244,6 +246,23 @@ GoRouter buildRouter({required SessionViewModel session}) => GoRouter(
                 GoRoute(
                   path: Routes.teacher,
                   builder: (context, state) => teacherComingNext,
+                  routes: [
+                    GoRoute(
+                      path: Routes.tutorSessionSegment,
+                      builder: (context, state) => scopedScreen(
+                        state,
+                        create: (context) => TutorSessionViewModel(
+                          lessonId: state.pathParameters['lessonId']!,
+                          lessonRepository: context.read(),
+                          teacherRepository: context.read(),
+                          focus: session.language,
+                        ),
+                        builder: (context, viewModel) => TutorSessionScreen(
+                          viewModel: viewModel,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),

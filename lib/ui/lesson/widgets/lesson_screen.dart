@@ -82,6 +82,20 @@ class _LessonBodyState extends State<_LessonBody> {
     super.dispose();
   }
 
+  /// go_router reuses this page when only `?section=` changes (for example
+  /// the Teacher's "Open in the lesson" while the lesson is already open),
+  /// so a new target arrives here rather than in [initState].
+  @override
+  void didUpdateWidget(_LessonBody oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final target = widget.initialSectionId;
+    if (target == null || target == oldWidget.initialSectionId) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await _scrollTo(target);
+      _recordCurrentPosition();
+    });
+  }
+
   Future<void> _afterFirstFrame() async {
     if (widget.initialSectionId case final target?) {
       await _scrollTo(target);
