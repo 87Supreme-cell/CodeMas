@@ -12,6 +12,7 @@ import 'package:reading_good_code/domain/models/quiz.dart';
 import 'package:reading_good_code/domain/models/real_world_example.dart';
 import 'package:reading_good_code/domain/models/recent_lessons.dart';
 import 'package:reading_good_code/domain/models/resume_point.dart';
+import 'package:reading_good_code/domain/models/teacher_notes.dart';
 import 'package:reading_good_code/domain/models/theme_choice.dart';
 import 'package:reading_good_code/ui/core/links/link_launcher.dart';
 import 'package:reading_good_code/utils/result.dart';
@@ -87,6 +88,186 @@ const sampleQuiz = Quiz(
       explanation: 'B is right.',
     ),
   ],
+);
+
+/// Teacher notes for [sampleLesson] that pass `checkTeacherNotes`.
+const sampleTeacherNotes = TeacherNotes(
+  lessonId: 'sample',
+  sections: [
+    SectionHelp(
+      sectionId: 'sample.intro',
+      hints: [],
+      walkthrough: [],
+      mistakes: [],
+      questions: [
+        LearnerQuestion(
+          question: 'Why read before running?',
+          answer: 'Reading first tells you what to look for.',
+        ),
+        LearnerQuestion(
+          question: 'How long does this take?',
+          answer: 'A few minutes.',
+        ),
+      ],
+    ),
+    SectionHelp(
+      sectionId: 'sample.code',
+      hints: ['Look at what print is given.', 'print is given the text hi.'],
+      walkthrough: [
+        Walkthrough(
+          lines: LineRange(1, 1),
+          text: 'main calls print with the text hi.',
+        ),
+      ],
+      mistakes: [
+        Mistake(
+          mistake: 'Expecting the quotes to print.',
+          why: 'Quotes only mark where the text starts and ends.',
+        ),
+      ],
+      questions: [
+        LearnerQuestion(
+          question: 'What is main?',
+          answer: 'Where the program starts.',
+        ),
+        LearnerQuestion(
+          question: 'What does => mean?',
+          answer: 'The function returns this one expression.',
+        ),
+      ],
+    ),
+    SectionHelp(
+      sectionId: 'sample.python',
+      hints: ['Python needs no main here.', 'The one line prints hi.'],
+      walkthrough: [
+        Walkthrough(lines: LineRange(1, 1), text: 'print writes hi.'),
+      ],
+      mistakes: [],
+      questions: [
+        LearnerQuestion(
+          question: 'Where is main?',
+          answer: 'A Python script runs from the top.',
+        ),
+        LearnerQuestion(
+          question: 'Why single quotes?',
+          answer: 'Python accepts either kind.',
+        ),
+      ],
+    ),
+  ],
+  quiz: [
+    QuestionCoaching(questionId: 'q1', choices: [
+      ChoiceCoaching(
+        choiceId: 'b',
+        tempting: 'Wrong sounds like it could be a trick.',
+        reread: 'sample.code',
+      ),
+    ]),
+    QuestionCoaching(questionId: 'q2', choices: [
+      ChoiceCoaching(
+        choiceId: 'a',
+        tempting: 'The first choice is often right.',
+        reread: 'sample.intro',
+      ),
+    ]),
+  ],
+  session: TutorSession(start: 'hello', steps: [
+    SayStep(
+      id: 'hello',
+      text: 'Hi! Let us read this lesson together.',
+      next: 'look-code',
+    ),
+    SayStep(
+      id: 'look-code',
+      text: 'Here is the Dart version. Read the line below.',
+      next: 'predict',
+      sectionId: 'sample.code',
+      lines: LineRange(1, 1),
+    ),
+    AskStep(id: 'predict', text: 'What do you think it prints?', choices: [
+      TutorChoice(
+        text: 'It prints hi',
+        correct: true,
+        reaction: 'Yes, it prints the text it is given.',
+        next: 'output',
+      ),
+      TutorChoice(
+        text: 'It prints main',
+        correct: false,
+        reaction: 'Not quite: main is the name of the function.',
+        next: 'predict-help',
+      ),
+    ]),
+    SayStep(
+      id: 'predict-help',
+      text: 'main is where the program starts. '
+          'The text inside print is what shows up.',
+      next: 'output',
+    ),
+    SayStep(
+      id: 'output',
+      text: 'Here is what it really prints.',
+      next: 'python',
+      showOutput: 'sample.code',
+    ),
+    SayStep(
+      id: 'python',
+      text: 'Python says the same thing in one line.',
+      next: 'compare',
+      sectionId: 'sample.python',
+    ),
+    AskStep(
+      id: 'compare',
+      text: 'Do both versions print the same thing?',
+      choices: [
+        TutorChoice(
+          text: 'Yes, both print hi',
+          correct: true,
+          reaction: 'Right: same idea, two languages.',
+          next: 'recap',
+        ),
+        TutorChoice(
+          text: 'No, only Dart prints',
+          correct: false,
+          reaction: 'Look again: Python prints too.',
+          next: 'compare-retry',
+        ),
+      ],
+    ),
+    AskStep(
+      id: 'compare-retry',
+      text: 'Try once more: does the Python line print?',
+      choices: [
+        TutorChoice(
+          text: 'Yes, it prints hi',
+          correct: true,
+          reaction: 'Exactly.',
+          next: 'recap',
+        ),
+        TutorChoice(
+          text: 'No',
+          correct: false,
+          reaction: 'print always writes its text out.',
+          next: 'compare-help',
+        ),
+      ],
+    ),
+    SayStep(
+      id: 'compare-help',
+      text: 'print shows its text in every language here.',
+      next: 'recap',
+    ),
+    SayStep(
+      id: 'recap',
+      text: 'You read a program and predicted its output. Nice work.',
+      next: 'done',
+    ),
+    EndStep(
+      id: 'done',
+      text: 'That is the lesson. Try the quiz next.',
+      openFocusedGood: true,
+    ),
+  ]),
 );
 
 class FakeLessonRepository implements LessonRepository {
