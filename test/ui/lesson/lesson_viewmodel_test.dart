@@ -90,24 +90,49 @@ void main() {
         {'sample.intro', 'sample.code'});
   });
 
-  test('saves the latest focused section as the resume point', () async {
+  test('markSectionViewed alone does not touch the resume point', () async {
     final session = FakeSessionRepository();
     final viewModel = await _loaded(FakeProgressRepository(), session: session);
 
     await viewModel.markSectionViewed('sample.intro');
+
+    expect(session.resume, isNull);
+  });
+
+  test('recordPosition saves a focused section as the resume point', () async {
+    final session = FakeSessionRepository();
+    final viewModel = await _loaded(FakeProgressRepository(), session: session);
+
+    await viewModel.recordPosition('sample.intro');
 
     expect(session.resume?.lessonId, 'sample');
     expect(session.resume?.sectionId, 'sample.intro');
     expect(session.resume?.updatedAt, _now);
   });
 
-  test('never resumes to a folded section', () async {
+  test('recordPosition never resumes to a folded section', () async {
     final session = FakeSessionRepository();
     final viewModel = await _loaded(FakeProgressRepository(), session: session);
 
-    await viewModel.markSectionViewed('sample.python');
+    await viewModel.recordPosition('sample.python');
 
     expect(session.resume, isNull);
+  });
+
+  test(
+      'recovers from a progress save that throws, so a later section still '
+      'records', () async {
+    final progress = FakeProgressRepository()..throwOnSave = true;
+    final viewModel = await _loaded(progress);
+
+    await expectLater(
+      viewModel.markSectionViewed('sample.intro'),
+      throwsA(isA<Exception>()),
+    );
+    progress.throwOnSave = false;
+    await viewModel.markSectionViewed('sample.code');
+
+    expect(progress.saved['sample']!.sectionsViewed, {'sample.code'});
   });
 
   test('load reports an error for an unknown lesson', () async {

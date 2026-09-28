@@ -89,20 +89,23 @@ const sampleQuiz = Quiz(
 );
 
 class FakeLessonRepository implements LessonRepository {
-  FakeLessonRepository({this.fail = false});
+  FakeLessonRepository({this.fail = false, Lesson? lesson})
+      : lesson = lesson ?? sampleLesson;
 
   bool fail;
 
+  /// The lesson every call resolves to; defaults to [sampleLesson].
+  final Lesson lesson;
+
   @override
-  Future<Result<List<Lesson>>> getLessons() async => fail
-      ? Result.error(Exception('load failed'))
-      : const Result.ok([sampleLesson]);
+  Future<Result<List<Lesson>>> getLessons() async =>
+      fail ? Result.error(Exception('load failed')) : Result.ok([lesson]);
 
   @override
   Future<Result<Lesson>> getLesson(String lessonId) async =>
-      fail || lessonId != sampleLesson.id
+      fail || lessonId != lesson.id
           ? Result.error(Exception('no lesson'))
-          : const Result.ok(sampleLesson);
+          : Result.ok(lesson);
 
   @override
   Future<Result<Quiz>> getQuiz(String quizId) async =>
@@ -114,6 +117,11 @@ class FakeLessonRepository implements LessonRepository {
 class FakeProgressRepository implements ProgressRepository {
   final Map<String, Progress> saved = {};
   bool failSaves = false;
+
+  /// Throws instead of returning an `Error` result, to simulate a
+  /// repository bug (e.g. an unguarded write) rather than a reported
+  /// failure.
+  bool throwOnSave = false;
   int saveCalls = 0;
 
   @override
@@ -123,6 +131,7 @@ class FakeProgressRepository implements ProgressRepository {
   @override
   Future<Result<void>> saveProgress(Progress progress) async {
     saveCalls++;
+    if (throwOnSave) throw Exception('save threw');
     if (failSaves) return Result.error(Exception('save failed'));
     saved[progress.lessonId] = progress;
     return const Result.ok(null);

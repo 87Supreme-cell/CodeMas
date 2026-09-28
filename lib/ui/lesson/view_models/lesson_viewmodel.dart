@@ -46,9 +46,15 @@ class LessonViewModel extends ChangeNotifier {
   Map<String, String> _predictions = const {};
   Set<String> _revealed = const {};
 
-  /// Section writes run one after another. They're queued, not dropped,
-  /// because several sections can be built in the same frame.
-  Future<void> _pending = Future.value();
+  /// Progress writes run one after another. They're queued, not dropped,
+  /// because several sections can be built in the same frame. A failed
+  /// write is recovered so it never blocks the ones that follow.
+  Future<void> _pendingProgress = Future.value();
+
+  /// Resume-point writes, queued the same way and independent of progress:
+  /// the screen drives these from where the learner is actually looking,
+  /// not from which sections happen to have been built.
+  Future<void> _pendingPosition = Future.value();
 
   /// Focused sections up to and including the last code example; the
   /// folded languages go right after these.
@@ -84,10 +90,28 @@ class LessonViewModel extends ChangeNotifier {
     markSectionViewed(sectionId);
   }
 
-  /// Records [sectionId] as viewed and, if it's a focused section, as the
-  /// place to resume.
-  Future<void> markSectionViewed(String sectionId) =>
-      _pending = _pending.then((_) => _record(sectionId));
+  /// Records [sectionId] as viewed, for progress. Queued so a failed write
+  /// (an exception, not just an `Error` result) never stalls the sections
+  /// that follow it; the caller can still await the individual attempt.
+  Future<void> markSectionViewed(String sectionId) {
+    final attempt = _pendingProgress.then((_) => _recordProgress(sectionId));
+    _pendingProgress = attempt.catchError((Object error, StackTrace stack) {
+      debugPrint('Could not record section $sectionId as viewed: $error');
+    });
+    return attempt;
+  }
+
+  /// Saves [sectionId] as where to resume, if it's a focused section (a
+  /// folded good-version-in-another-language never becomes the resume
+  /// point). The screen decides when the learner's position has actually
+  /// changed; this doesn't run on every section that merely gets built.
+  Future<void> recordPosition(String sectionId) {
+    final attempt = _pendingPosition.then((_) => _recordPosition(sectionId));
+    _pendingPosition = attempt.catchError((Object error, StackTrace stack) {
+      debugPrint('Could not save resume point at $sectionId: $error');
+    });
+    return attempt;
+  }
 
   Future<Result<void>> _load() async {
     final lessonResult = await _lessonRepository.getLesson(lessonId);
@@ -101,16 +125,7 @@ class LessonViewModel extends ChangeNotifier {
     return const Result.ok(null);
   }
 
-  Future<void> _record(String sectionId) async {
-    if (_focused.any((s) => s.id == sectionId)) {
-      // A failed save only costs the Resume card, so it isn't shown; the
-      // next section viewed tries again.
-      await _sessionRepository.saveResumePoint(ResumePoint(
-        lessonId: lessonId,
-        sectionId: sectionId,
-        updatedAt: _clock(),
-      ));
-    }
+  Future<void> _recordProgress(String sectionId) async {
     if (_progress.sectionsViewed.contains(sectionId)) return;
     final updated = _progress.withSectionViewed(sectionId);
     final result = await _progressRepository.saveProgress(updated);
@@ -118,5 +133,16 @@ class LessonViewModel extends ChangeNotifier {
       _progress = updated;
       notifyListeners();
     }
+  }
+
+  Future<void> _recordPosition(String sectionId) async {
+    if (!_focused.any((s) => s.id == sectionId)) return;
+    // A failed save only costs the Resume card, so it isn't shown; the next
+    // position recorded tries again.
+    await _sessionRepository.saveResumePoint(ResumePoint(
+      lessonId: lessonId,
+      sectionId: sectionId,
+      updatedAt: _clock(),
+    ));
   }
 }

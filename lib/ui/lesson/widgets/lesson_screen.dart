@@ -58,7 +58,13 @@ class _LessonBody extends StatefulWidget {
 
 class _LessonBodyState extends State<_LessonBody> {
   final ScrollController _controller = ScrollController();
+  final GlobalKey _viewportKey = GlobalKey();
   final Map<String, GlobalKey> _keys = {};
+
+  /// Set for the whole of [_scrollTo], so the scroll notifications it
+  /// generates (and any section it builds along the way) never record a
+  /// position; only the final, settled position does.
+  bool _isAutoScrolling = false;
 
   GlobalKey _keyFor(String sectionId) =>
       _keys.putIfAbsent(sectionId, GlobalKey.new);
@@ -66,9 +72,7 @@ class _LessonBodyState extends State<_LessonBody> {
   @override
   void initState() {
     super.initState();
-    if (widget.initialSectionId case final target?) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _scrollTo(target));
-    }
+    WidgetsBinding.instance.addPostFrameCallback((_) => _afterFirstFrame());
   }
 
   @override
@@ -77,29 +81,86 @@ class _LessonBodyState extends State<_LessonBody> {
     super.dispose();
   }
 
+  Future<void> _afterFirstFrame() async {
+    if (widget.initialSectionId case final target?) {
+      await _scrollTo(target);
+    }
+    _recordCurrentPosition();
+  }
+
   /// The list builds lazily, so step down a screen at a time until the
-  /// section has been built, then bring it into view.
+  /// section has been built, then bring it into view. Gives up (and jumps
+  /// back to the top) if the section never turns up, e.g. a stale link to
+  /// a section that no longer exists.
   Future<void> _scrollTo(String sectionId) async {
-    final key = _keyFor(sectionId);
-    while (mounted &&
-        key.currentContext == null &&
-        _controller.hasClients &&
-        _controller.position.extentAfter > 0) {
-      final position = _controller.position;
-      _controller.jumpTo(math.min(
-        position.pixels + position.viewportDimension,
-        position.maxScrollExtent,
-      ));
-      await WidgetsBinding.instance.endOfFrame;
+    _isAutoScrolling = true;
+    try {
+      final key = _keyFor(sectionId);
+      final maxSteps = _itemCount;
+      var steps = 0;
+      while (mounted &&
+          key.currentContext == null &&
+          _controller.hasClients &&
+          _controller.position.extentAfter > 0 &&
+          steps < maxSteps) {
+        final position = _controller.position;
+        final next = math.min(
+          position.pixels + position.viewportDimension,
+          position.maxScrollExtent,
+        );
+        if (next == position.pixels) break;
+        _controller.jumpTo(next);
+        steps++;
+        await WidgetsBinding.instance.endOfFrame;
+      }
+      final target = mounted ? key.currentContext : null;
+      if (target != null && target.mounted) {
+        await Scrollable.ensureVisible(
+          target,
+          duration: _scrollDuration,
+          alignment: 0,
+        );
+      } else if (mounted && _controller.hasClients) {
+        _controller.jumpTo(0);
+      }
+    } finally {
+      _isAutoScrolling = false;
     }
-    final target = key.currentContext;
-    if (mounted && target != null && target.mounted) {
-      await Scrollable.ensureVisible(
-        target,
-        duration: _scrollDuration,
-        alignment: 0.05,
-      );
+  }
+
+  /// Saves the focused section nearest the top of the viewport as where to
+  /// resume: the first one (in lesson order) that hasn't been fully
+  /// scrolled past. Skipped while [_scrollTo] is driving the scroll itself,
+  /// so a section it merely steps through along the way is never recorded.
+  void _recordCurrentPosition() {
+    if (_isAutoScrolling || !mounted) return;
+    final viewport = _viewportKey.currentContext?.findRenderObject();
+    if (viewport is! RenderBox || !viewport.attached) return;
+
+    final viewModel = widget.viewModel;
+    final sections = [
+      ...viewModel.leadingSections,
+      ...viewModel.trailingSections
+    ];
+    for (final section in sections) {
+      final sectionContext = _keys[section.id]?.currentContext;
+      final sectionBox = sectionContext?.findRenderObject();
+      if (sectionBox is! RenderBox || !sectionBox.attached) continue;
+      final top = sectionBox.localToGlobal(Offset.zero, ancestor: viewport).dy;
+      if (top + sectionBox.size.height > 0) {
+        viewModel.recordPosition(section.id);
+        return;
+      }
     }
+  }
+
+  int get _itemCount {
+    final viewModel = widget.viewModel;
+    final hasOtherLanguages = viewModel.otherLanguageSections.isNotEmpty;
+    return viewModel.leadingSections.length +
+        (hasOtherLanguages ? 1 : 0) +
+        viewModel.trailingSections.length +
+        1; // the "Take the quiz" button
   }
 
   @override
@@ -132,11 +193,18 @@ class _LessonBodyState extends State<_LessonBody> {
         ),
       ),
     ];
-    return ListView.builder(
-      controller: _controller,
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-      itemCount: items.length,
-      itemBuilder: (context, index) => items[index],
+    return NotificationListener<ScrollEndNotification>(
+      onNotification: (notification) {
+        _recordCurrentPosition();
+        return false;
+      },
+      child: ListView.builder(
+        key: _viewportKey,
+        controller: _controller,
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        itemCount: items.length,
+        itemBuilder: (context, index) => items[index],
+      ),
     );
   }
 }
