@@ -9,6 +9,7 @@ final _now = DateTime.utc(2026, 9, 27);
 Future<LessonViewModel> _loaded(
   FakeProgressRepository progress, {
   FakeSessionRepository? session,
+  FakeTeacherRepository? teacher,
   CodeLanguage? focus = CodeLanguage.dart,
 }) async {
   final viewModel = LessonViewModel(
@@ -16,6 +17,7 @@ Future<LessonViewModel> _loaded(
     lessonRepository: FakeLessonRepository(),
     progressRepository: progress,
     sessionRepository: session ?? FakeSessionRepository(),
+    teacherRepository: teacher ?? FakeTeacherRepository(),
     focus: focus,
     clock: () => _now,
   );
@@ -141,9 +143,29 @@ void main() {
       lessonRepository: FakeLessonRepository(),
       progressRepository: FakeProgressRepository(),
       sessionRepository: FakeSessionRepository(),
+      teacherRepository: FakeTeacherRepository(),
     );
     await Future<void>.delayed(Duration.zero);
 
     expect(viewModel.load.error, isTrue);
+  });
+
+  test('offers the teacher help for each section', () async {
+    final viewModel = await _loaded(FakeProgressRepository());
+
+    expect(viewModel.helpFor('sample.code')!.hints.first,
+        'Look at what print is given.');
+    expect(viewModel.helpFor('sample.python'), isNotNull);
+  });
+
+  test('still loads, without help, when the lesson has no teacher notes',
+      () async {
+    final viewModel = await _loaded(
+      FakeProgressRepository(),
+      teacher: FakeTeacherRepository(notes: const {}),
+    );
+
+    expect(viewModel.load.completed, isTrue);
+    expect(viewModel.helpFor('sample.code'), isNull);
   });
 }

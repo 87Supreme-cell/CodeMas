@@ -51,7 +51,11 @@ void main() {
       find.byKey(const ValueKey('prediction-sample.code')),
       'hi',
     );
-    await tester.tap(find.byKey(const ValueKey('reveal-sample.code')));
+    // "Ask the teacher" under each section pushes the button down the page.
+    final reveal = find.byKey(const ValueKey('reveal-sample.code'));
+    await tester.ensureVisible(reveal);
+    await tester.pumpAndSettle();
+    await tester.tap(reveal);
     await tester.pumpAndSettle();
     expect(find.text('Actual output'), findsOneWidget);
     expect(find.text('It prints hi.'), findsOneWidget);

@@ -3,9 +3,11 @@ import 'package:flutter/foundation.dart';
 import '../../../data/repositories/lesson/lesson_repository.dart';
 import '../../../data/repositories/progress/progress_repository.dart';
 import '../../../data/repositories/session/session_repository.dart';
+import '../../../data/repositories/teacher/teacher_repository.dart';
 import '../../../domain/models/lesson.dart';
 import '../../../domain/models/progress.dart';
 import '../../../domain/models/resume_point.dart';
+import '../../../domain/models/teacher_notes.dart';
 import '../../../utils/clock.dart';
 import '../../../utils/command.dart';
 import '../../../utils/result.dart';
@@ -16,11 +18,13 @@ class LessonViewModel extends ChangeNotifier {
     required LessonRepository lessonRepository,
     required ProgressRepository progressRepository,
     required SessionRepository sessionRepository,
+    required TeacherRepository teacherRepository,
     this.focus,
     Clock clock = DateTime.now,
   })  : _lessonRepository = lessonRepository,
         _progressRepository = progressRepository,
         _sessionRepository = sessionRepository,
+        _teacherRepository = teacherRepository,
         _clock = clock {
     load = Command0(_load)..execute();
   }
@@ -33,6 +37,7 @@ class LessonViewModel extends ChangeNotifier {
   final LessonRepository _lessonRepository;
   final ProgressRepository _progressRepository;
   final SessionRepository _sessionRepository;
+  final TeacherRepository _teacherRepository;
   final Clock _clock;
 
   late final Command0<void> load;
@@ -42,6 +47,12 @@ class LessonViewModel extends ChangeNotifier {
 
   Progress _progress = const Progress.empty('');
   Progress get progress => _progress;
+
+  TeacherNotes? _notes;
+
+  /// The teacher's help for [sectionId]; null when the lesson has no
+  /// teacher notes yet, which hides its "Ask the teacher" buttons.
+  SectionHelp? helpFor(String sectionId) => _notes?.helpFor(sectionId);
 
   Map<String, String> _predictions = const {};
   Set<String> _revealed = const {};
@@ -118,9 +129,15 @@ class LessonViewModel extends ChangeNotifier {
     if (lessonResult case Error(:final error)) return Result.error(error);
     final progressResult = await _progressRepository.getProgress(lessonId);
     if (progressResult case Error(:final error)) return Result.error(error);
+    // No teacher notes (or unreadable ones) only hides the teacher.
+    final notesResult = await _teacherRepository.getNotes(lessonId);
 
     _lesson = (lessonResult as Ok<Lesson>).value;
     _progress = (progressResult as Ok<Progress>).value;
+    _notes = switch (notesResult) {
+      Ok(:final value) => value,
+      Error() => null,
+    };
     notifyListeners();
     return const Result.ok(null);
   }

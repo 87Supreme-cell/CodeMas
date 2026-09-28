@@ -10,6 +10,7 @@ import '../../core/ui/glass_panel.dart';
 import '../../core/ui/load_state_view.dart';
 import '../../core/ui/section_view.dart';
 import '../../core/ui/settings_button.dart';
+import '../../teacher/widgets/help_sheet.dart';
 import '../view_models/lesson_viewmodel.dart';
 
 const Duration _scrollDuration = Duration(milliseconds: 300);
@@ -231,10 +232,7 @@ class _SectionPanel extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: GlassPanel(
-        child: SectionView(
-          section: section,
-          code: _codeCard(section, viewModel),
-        ),
+        child: _sectionWithHelp(section, viewModel),
       ),
     );
   }
@@ -265,16 +263,23 @@ class _OtherLanguages extends StatelessWidget {
               for (final section in sections)
                 Padding(
                   padding: const EdgeInsets.only(top: 12),
-                  child: SectionView(
-                    section: section,
-                    code: _codeCard(section, viewModel),
-                  ),
+                  child: _sectionWithHelp(section, viewModel),
                 ),
             ],
           ),
         ),
       );
 }
+
+/// A section, then "Ask the teacher" when the lesson has help for it.
+Widget _sectionWithHelp(Section section, LessonViewModel viewModel) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionView(section: section, code: _codeCard(section, viewModel)),
+        if (viewModel.helpFor(section.id) case final help?)
+          AskTeacherButton(section: section, help: help),
+      ],
+    );
 
 Widget? _codeCard(Section section, LessonViewModel viewModel) {
   final code = section.code;
