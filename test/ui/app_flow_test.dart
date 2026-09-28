@@ -577,4 +577,32 @@ void main() {
     expect(find.text('Not started'), findsNothing);
     expect(find.text('In progress'), findsOneWidget);
   });
+
+  // Screens now keep their view model while their page stays open; the
+  // landing page must still reflect a language picked since it was built.
+  testWidgets('the landing page follows a language switched in Settings',
+      (tester) async {
+    await tester.pumpWidget(testApp());
+    await tester.pumpAndSettle();
+    await startLearning(tester, CodeLanguage.dart);
+    await tester.tap(find.byKey(const ValueKey('tab-home')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('settings-button')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('settings-language')));
+    await tester.pumpAndSettle();
+    await startLearning(tester, CodeLanguage.csharp);
+    await tester.tap(find.byKey(const ValueKey('tab-home')));
+    await tester.pumpAndSettle();
+
+    Finder chipOn(CodeLanguage language) => find.descendant(
+          of: find.byKey(ValueKey('language-card-${language.name}')),
+          matching: find.text('YOUR LANGUAGE'),
+        );
+    await tester
+        .ensureVisible(find.byKey(const ValueKey('language-card-csharp')));
+    expect(chipOn(CodeLanguage.csharp), findsOneWidget);
+    expect(chipOn(CodeLanguage.dart), findsNothing);
+  });
 }
