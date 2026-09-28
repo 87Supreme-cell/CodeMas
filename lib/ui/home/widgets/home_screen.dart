@@ -1,19 +1,16 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../domain/models/resume_placement.dart';
 import '../../../routing/routes.dart';
 import '../../core/themes/app_palette.dart';
+import '../../core/ui/card_grid.dart';
 import '../../core/ui/glass_panel.dart';
 import '../../core/ui/load_state_view.dart';
 import '../../core/ui/pill_chip.dart';
 import '../../core/ui/settings_button.dart';
 import '../view_models/home_viewmodel.dart';
-
-const double _minCardWidth = 260;
-const double _gridSpacing = 14;
+import 'shortcut_tiles.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({required this.viewModel, super.key});
@@ -37,10 +34,27 @@ class HomeScreen extends StatelessWidget {
       );
 }
 
-class _HomeBody extends StatelessWidget {
+class _HomeBody extends StatefulWidget {
   const _HomeBody({required this.viewModel});
 
   final HomeViewModel viewModel;
+
+  @override
+  State<_HomeBody> createState() => _HomeBodyState();
+}
+
+class _HomeBodyState extends State<_HomeBody> {
+  final _languagesKey = GlobalKey();
+
+  void _showLanguages() {
+    final target = _languagesKey.currentContext;
+    if (target == null) return;
+    Scrollable.ensureVisible(
+      target,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeOut,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -49,11 +63,23 @@ class _HomeBody extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
       children: [
-        if (viewModel.resume case final resume?) ...[
-          _ResumeCard(resume: resume, focusLabel: viewModel.focus?.label),
-          const SizedBox(height: 24),
+        _Hero(languageCount: widget.viewModel.languages.length),
+        const SizedBox(height: 20),
+        if (widget.viewModel.resume case final resume?) ...[
+          _ResumeCard(
+              resume: resume, focusLabel: widget.viewModel.focus?.label),
+          const SizedBox(height: 14),
         ],
+        ShortcutTiles(
+          recentCount: widget.viewModel.recentCount,
+          progress: widget.viewModel.progress,
+          hasLanguage: widget.viewModel.focus != null,
+          onShowLanguages: _showLanguages,
+          onReturn: widget.viewModel.load.execute,
+        ),
+        const SizedBox(height: 32),
         Semantics(
+          key: _languagesKey,
           header: true,
           child: Text(
             'What do you want to learn?',
@@ -67,27 +93,46 @@ class _HomeBody extends StatelessWidget {
           style: textTheme.bodyMedium?.copyWith(color: palette.muted),
         ),
         const SizedBox(height: 16),
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final columns =
-                math.max(1, (constraints.maxWidth / _minCardWidth).floor());
-            final width =
-                (constraints.maxWidth - _gridSpacing * (columns - 1)) / columns;
-            return Wrap(
-              spacing: _gridSpacing,
-              runSpacing: _gridSpacing,
-              children: [
-                for (final item in viewModel.languages)
-                  SizedBox(
-                    width: width,
-                    child: _LanguageCard(
-                      item: item,
-                      isChosen: item.profile.language == viewModel.focus,
-                    ),
-                  ),
-              ],
-            );
-          },
+        CardGrid(
+          children: [
+            for (final item in widget.viewModel.languages)
+              _LanguageCard(
+                item: item,
+                isChosen: item.profile.language == widget.viewModel.focus,
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _Hero extends StatelessWidget {
+  const _Hero({required this.languageCount});
+
+  final int languageCount;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(
+            'Learn to read code the way reviewers do.',
+            style:
+                textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          'Each lesson shows a bad and a good version of the same task. '
+          'Predict what the code prints, reveal the answer, then check '
+          'yourself with a short quiz, in $languageCount languages.',
+          style: textTheme.bodyLarge?.copyWith(color: palette.muted),
         ),
       ],
     );

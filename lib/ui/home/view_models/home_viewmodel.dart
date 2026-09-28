@@ -2,12 +2,15 @@ import 'package:flutter/foundation.dart';
 
 import '../../../data/repositories/language/language_repository.dart';
 import '../../../data/repositories/lesson/lesson_repository.dart';
+import '../../../data/repositories/progress/progress_repository.dart';
 import '../../../data/repositories/session/session_repository.dart';
 import '../../../domain/models/language_profile.dart';
 import '../../../domain/models/lesson.dart';
+import '../../../domain/models/progress_report.dart';
 import '../../../domain/models/resume_placement.dart';
 import '../../../utils/command.dart';
 import '../../../utils/result.dart';
+import '../../core/lesson_progress.dart';
 import '../../core/recent_lessons.dart';
 
 /// A language on the home page, with how many lessons include it.
@@ -17,16 +20,19 @@ class HomeViewModel extends ChangeNotifier {
   HomeViewModel({
     required LanguageRepository languageRepository,
     required LessonRepository lessonRepository,
+    required ProgressRepository progressRepository,
     required SessionRepository sessionRepository,
     this.focus,
   })  : _languageRepository = languageRepository,
         _lessonRepository = lessonRepository,
+        _progressRepository = progressRepository,
         _sessionRepository = sessionRepository {
     load = Command0(_load)..execute();
   }
 
   final LanguageRepository _languageRepository;
   final LessonRepository _lessonRepository;
+  final ProgressRepository _progressRepository;
   final SessionRepository _sessionRepository;
 
   /// The chosen language, if any; it decides which sections count.
@@ -46,6 +52,12 @@ class HomeViewModel extends ChangeNotifier {
 
   /// How many recent lessons the Recent page will list.
   int get recentCount => _recentCount;
+
+  ProgressReport _progress = const ProgressReport([]);
+
+  /// Progress over the lessons for [focus] (every lesson without one).
+  /// Quiz averages aren't needed here, so question counts are left out.
+  ProgressReport get progress => _progress;
 
   Future<Result<void>> _load() async {
     final languagesResult = await _languageRepository.getLanguages();
@@ -67,6 +79,12 @@ class HomeViewModel extends ChangeNotifier {
     final recent = await loadPlacedRecent(_sessionRepository, lessons, focus);
     _resume = recent.firstOrNull?.placed;
     _recentCount = recent.length;
+    _progress = buildProgressReport(
+      lessons: lessons,
+      progress: await loadLessonProgress(_progressRepository, lessons),
+      questionCounts: const {},
+      focus: focus,
+    );
     notifyListeners();
     return const Result.ok(null);
   }

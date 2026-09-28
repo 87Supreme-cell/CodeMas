@@ -1,15 +1,19 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reading_good_code/domain/models/lesson.dart';
+import 'package:reading_good_code/domain/models/progress.dart';
 import 'package:reading_good_code/domain/models/resume_point.dart';
 import 'package:reading_good_code/ui/home/view_models/home_viewmodel.dart';
 
 import '../../testing/fakes.dart';
 
 Future<HomeViewModel> _loaded(FakeSessionRepository session,
-    {CodeLanguage? focus = CodeLanguage.dart, Lesson? lesson}) async {
+    {CodeLanguage? focus = CodeLanguage.dart,
+    Lesson? lesson,
+    FakeProgressRepository? progress}) async {
   final viewModel = HomeViewModel(
     languageRepository: FakeLanguageRepository(),
     lessonRepository: FakeLessonRepository(lesson: lesson),
+    progressRepository: progress ?? FakeProgressRepository(),
     sessionRepository: session,
     focus: focus,
   );
@@ -94,6 +98,7 @@ void main() {
     final viewModel = HomeViewModel(
       languageRepository: FakeLanguageRepository(),
       lessonRepository: FakeLessonRepository(fail: true),
+      progressRepository: FakeProgressRepository(),
       sessionRepository: FakeSessionRepository(),
     );
     await Future<void>.delayed(Duration.zero);
@@ -105,11 +110,32 @@ void main() {
     final viewModel = HomeViewModel(
       languageRepository: FakeLanguageRepository(fail: true),
       lessonRepository: FakeLessonRepository(),
+      progressRepository: FakeProgressRepository(),
       sessionRepository: FakeSessionRepository(),
     );
     await Future<void>.delayed(Duration.zero);
 
     expect(viewModel.load.error, isTrue);
+  });
+
+  test('sums up progress for the chosen language', () async {
+    final progress = FakeProgressRepository()
+      ..saved['sample'] = const Progress.empty('sample')
+          .withSectionViewed('sample.intro')
+          .markCompleted(DateTime.utc(2026));
+
+    final viewModel =
+        await _loaded(FakeSessionRepository(), progress: progress);
+
+    expect(viewModel.progress.lessonsDone, 1);
+    expect(viewModel.progress.rows, hasLength(1));
+    expect(viewModel.progress.hasAnyProgress, isTrue);
+  });
+
+  test('has no progress at first', () async {
+    final viewModel = await _loaded(FakeSessionRepository());
+
+    expect(viewModel.progress.hasAnyProgress, isFalse);
   });
 }
 

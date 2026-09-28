@@ -411,6 +411,63 @@ void main() {
     expect(find.text('What do you want to learn?'), findsOneWidget);
   });
 
+  testWidgets('the landing page explains the app and offers shortcuts',
+      (tester) async {
+    await tester.pumpWidget(testApp());
+    await tester.pumpAndSettle();
+
+    expect(
+        find.text('Learn to read code the way reviewers do.'), findsOneWidget);
+    expect(find.byKey(const ValueKey('tile-resources')), findsOneWidget);
+    expect(find.byKey(const ValueKey('tile-settings')), findsOneWidget);
+    expect(find.byKey(const ValueKey('tile-recent')), findsNothing);
+    expect(find.byKey(const ValueKey('tile-progress')), findsNothing);
+    expect(find.text('What do you want to learn?'), findsOneWidget);
+  });
+
+  testWidgets('landing tiles open Recent and Progress once there is history',
+      (tester) async {
+    final session = FakeSessionRepository(
+      language: CodeLanguage.dart,
+      resume: ResumePoint(
+        lessonId: 'sample',
+        sectionId: 'sample.intro',
+        updatedAt: DateTime.now().toUtc(),
+      ),
+    );
+    final progress = FakeProgressRepository()
+      ..saved['sample'] =
+          const Progress.empty('sample').withSectionViewed('sample.intro');
+    await tester.pumpWidget(testApp(session: session, progress: progress));
+    await tester.pumpAndSettle();
+
+    expect(find.text('1 recent lesson'), findsOneWidget);
+    expect(find.text('0 of 1 lessons done'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('tile-recent')));
+    await tester.pumpAndSettle();
+    expect(find.text('Recent lessons'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('tile-progress')));
+    await tester.pumpAndSettle();
+    expect(find.text('Progress'), findsOneWidget);
+  });
+
+  testWidgets('the Resources tile shows the languages until one is chosen',
+      (tester) async {
+    setScreenSize(tester, const Size(390, 700));
+    await tester.pumpWidget(testApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('tile-resources')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('What do you want to learn?'), findsOneWidget);
+    expect(find.byKey(const ValueKey('language-card-dart')), findsOneWidget);
+  });
+
   testWidgets('the Progress page sums up and filters by language',
       (tester) async {
     tester.binding.platformDispatcher.defaultRouteNameTestValue = '/progress';
