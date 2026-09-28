@@ -43,6 +43,22 @@ void main() {
     expect(resume.sectionCount, 2);
   });
 
+  test('counts the recent lessons it can place', () async {
+    final session = FakeSessionRepository(recent: [
+      _pointAt('sample.intro'),
+      ResumePoint(
+        lessonId: 'gone',
+        sectionId: 'gone.intro',
+        updatedAt: DateTime.utc(2026),
+      ),
+    ]);
+
+    final viewModel = await _loaded(session);
+
+    expect(viewModel.recentCount, 1);
+    expect(session.recent.map((p) => p.lessonId), ['sample']);
+  });
+
   test('has nothing to resume at first', () async {
     final viewModel = await _loaded(FakeSessionRepository());
 
@@ -57,46 +73,6 @@ void main() {
         updatedAt: DateTime.utc(2026),
       ),
     );
-
-    final viewModel = await _loaded(session);
-
-    expect(viewModel.resume, isNull);
-    expect(session.resume, isNull);
-  });
-
-  test('resumes a folded section at the nearest focused one before it',
-      () async {
-    final session = FakeSessionRepository(resume: _pointAt('sample.python'));
-
-    final viewModel = await _loaded(session);
-
-    final resume = viewModel.resume!;
-    expect(resume.sectionId, 'sample.code');
-    expect(resume.sectionNumber, 2);
-    expect(resume.sectionCount, 2);
-    expect(session.resume?.sectionId, 'sample.python');
-  });
-
-  test('resumes a folded first section at the first focused one', () async {
-    final lesson = Lesson(
-      id: 'sample',
-      order: 1,
-      title: 'Sample lesson',
-      summary: 'Python first.',
-      quizId: 'sample',
-      sections: [sampleLesson.sections[2], ...sampleLesson.sections.take(2)],
-    );
-    final session = FakeSessionRepository(resume: _pointAt('sample.python'));
-
-    final viewModel = await _loaded(session, lesson: lesson);
-
-    expect(viewModel.resume?.sectionId, 'sample.intro');
-    expect(viewModel.resume?.sectionNumber, 1);
-    expect(session.resume, isNotNull);
-  });
-
-  test('drops a resume point whose section no longer exists', () async {
-    final session = FakeSessionRepository(resume: _pointAt('sample.gone'));
 
     final viewModel = await _loaded(session);
 

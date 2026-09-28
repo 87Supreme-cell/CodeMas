@@ -5,20 +5,13 @@ import '../../../data/repositories/lesson/lesson_repository.dart';
 import '../../../data/repositories/session/session_repository.dart';
 import '../../../domain/models/language_profile.dart';
 import '../../../domain/models/lesson.dart';
-import '../../../domain/models/resume_point.dart';
+import '../../../domain/models/resume_placement.dart';
 import '../../../utils/command.dart';
 import '../../../utils/result.dart';
+import '../../core/recent_lessons.dart';
 
 /// A language on the home page, with how many lessons include it.
 typedef LanguageCardItem = ({LanguageProfile profile, int lessonCount});
-
-/// Where the learner can pick up again, in their focused sections.
-typedef ResumeItem = ({
-  Lesson lesson,
-  String sectionId,
-  int sectionNumber,
-  int sectionCount,
-});
 
 class HomeViewModel extends ChangeNotifier {
   HomeViewModel({
@@ -44,8 +37,15 @@ class HomeViewModel extends ChangeNotifier {
   List<LanguageCardItem> _languages = const [];
   List<LanguageCardItem> get languages => _languages;
 
-  ResumeItem? _resume;
-  ResumeItem? get resume => _resume;
+  PlacedResume? _resume;
+
+  /// Where to pick up again: the newest recent lesson that still places.
+  PlacedResume? get resume => _resume;
+
+  int _recentCount = 0;
+
+  /// How many recent lessons the Recent page will list.
+  int get recentCount => _recentCount;
 
   Future<Result<void>> _load() async {
     final languagesResult = await _languageRepository.getLanguages();
@@ -64,52 +64,10 @@ class HomeViewModel extends ChangeNotifier {
               .length,
         ),
     ]);
-    _resume = await _findResume(lessons);
+    final recent = await loadPlacedRecent(_sessionRepository, lessons, focus);
+    _resume = recent.firstOrNull?.placed;
+    _recentCount = recent.length;
     notifyListeners();
     return const Result.ok(null);
-  }
-
-  /// The newest recent lesson, placed among the sections the learner
-  /// focuses on. A section folded away for [focus] (e.g. after switching
-  /// language) resumes at the nearest focused section before it, or the
-  /// first one, and the stored point is kept for when the focus changes
-  /// back. A point whose lesson or section no longer exists is dropped, and
-  /// an unreadable list cleared, so the card never leads nowhere.
-  Future<ResumeItem?> _findResume(List<Lesson> lessons) async {
-    final recentResult = await _sessionRepository.getRecent();
-    if (recentResult case Error(:final error)) {
-      debugPrint('Unreadable recent lessons, clearing them: $error');
-      _logFailure(await _sessionRepository.clearRecent(), 'clear them');
-      return null;
-    }
-    final point = (recentResult as Ok<List<ResumePoint>>).value.firstOrNull;
-    if (point == null) return null;
-
-    final lesson = lessons.where((l) => l.id == point.lessonId).firstOrNull;
-    final savedIndex =
-        lesson?.sections.indexWhere((s) => s.id == point.sectionId) ?? -1;
-    if (lesson == null || savedIndex < 0) {
-      _logFailure(await _sessionRepository.removeRecent(point.lessonId),
-          'drop a stale resume point');
-      return null;
-    }
-
-    final focused = lesson.sectionsFor(focus);
-    if (focused.isEmpty) return null;
-    final section = lesson.sections
-        .take(savedIndex + 1)
-        .lastWhere(focused.contains, orElse: () => focused.first);
-    return (
-      lesson: lesson,
-      sectionId: section.id,
-      sectionNumber: focused.indexOf(section) + 1,
-      sectionCount: focused.length,
-    );
-  }
-
-  void _logFailure(Result<void> result, String what) {
-    if (result case Error(:final error)) {
-      debugPrint('Could not $what: $error');
-    }
   }
 }

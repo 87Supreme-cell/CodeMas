@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../domain/models/resume_placement.dart';
 import '../../../routing/routes.dart';
 import '../../core/themes/app_palette.dart';
 import '../../core/ui/glass_panel.dart';
@@ -71,8 +72,7 @@ class _HomeBody extends StatelessWidget {
             final columns =
                 math.max(1, (constraints.maxWidth / _minCardWidth).floor());
             final width =
-                (constraints.maxWidth - _gridSpacing * (columns - 1)) /
-                    columns;
+                (constraints.maxWidth - _gridSpacing * (columns - 1)) / columns;
             return Wrap(
               spacing: _gridSpacing,
               runSpacing: _gridSpacing,
@@ -97,7 +97,7 @@ class _HomeBody extends StatelessWidget {
 class _ResumeCard extends StatelessWidget {
   const _ResumeCard({required this.resume, required this.focusLabel});
 
-  final ResumeItem resume;
+  final PlacedResume resume;
   final String? focusLabel;
 
   @override
