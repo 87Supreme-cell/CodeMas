@@ -6,7 +6,7 @@ import '../../core/themes/app_palette.dart';
 import '../../core/ui/glass_panel.dart';
 import '../../core/ui/load_state_view.dart';
 import '../../core/ui/pill_chip.dart';
-import '../../core/ui/theme_picker.dart';
+import '../../core/ui/tab_app_bar.dart';
 import '../view_models/lesson_list_viewmodel.dart';
 
 class LessonListScreen extends StatelessWidget {
@@ -16,10 +16,7 @@ class LessonListScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(
-          title: const Text('Reading Good Code'),
-          actions: const [ThemePickerButton()],
-        ),
+        appBar: const TabAppBar(title: 'Learn'),
         body: LoadStateView(
           command: viewModel.load,
           onRetry: viewModel.load.execute,
@@ -56,7 +53,7 @@ class _LessonCard extends StatelessWidget {
 
     return GlassPanel(
       inkKey: ValueKey('lesson-card-${lesson.id}'),
-      onTap: () => context.push(Routes.lesson(lesson.id)),
+      onTap: () => context.go(Routes.lesson(lesson.id)),
       padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

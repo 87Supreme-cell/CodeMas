@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:reading_good_code/config/dependencies.dart';
 import 'package:reading_good_code/data/repositories/language/language_repository.dart';
@@ -42,3 +43,10 @@ Widget testApp({
       ],
       child: ReadingGoodCodeApp(router: buildRouter()),
     );
+
+/// Sets the test window to [size] in logical pixels until the test ends.
+void setScreenSize(WidgetTester tester, Size size) {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+}

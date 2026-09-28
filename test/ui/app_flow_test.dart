@@ -63,11 +63,21 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Correct'), findsOneWidget);
     expect(find.text('Airline check-in'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('next-question')),
+      100,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.byKey(const ValueKey('next-question')));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const ValueKey('choice-b')));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('next-question')),
+      100,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.byKey(const ValueKey('next-question')));
     await tester.pumpAndSettle();
 

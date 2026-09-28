@@ -49,7 +49,7 @@ class _LessonBody extends StatelessWidget {
             padding: const EdgeInsets.only(top: 4),
             child: FilledButton.icon(
               key: const ValueKey('start-quiz'),
-              onPressed: () => context.push(Routes.quiz(lesson.id)),
+              onPressed: () => context.go(Routes.quiz(lesson.id)),
               icon: const Icon(Icons.quiz_outlined),
               label: const Text('Take the quiz'),
             ),

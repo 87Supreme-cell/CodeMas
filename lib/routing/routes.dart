@@ -1,9 +1,30 @@
-/// Every route path in the app, in one place.
+import '../domain/models/lesson.dart';
+
+/// Every route path in the app, in one place. `*Segment` values are child
+/// paths, relative to their parent route.
 abstract final class Routes {
   static const String home = '/';
-  static const String lessonPattern = '/lesson/:lessonId';
-  static const String quizPattern = '/lesson/:lessonId/quiz';
+  static const String languageSegment = 'language/:languageId';
+  static const String learn = '/learn';
+  static const String lessonSegment = 'lesson/:lessonId';
+  static const String quizSegment = 'quiz';
+  static const String library = '/library';
+  static const String guideSegment = ':guideId';
+  static const String teacher = '/teacher';
+  static const String extraCredit = '/extra-credit';
+  static const String resources = '/resources';
+  static const String settings = '/settings';
 
-  static String lesson(String lessonId) => '/lesson/$lessonId';
-  static String quiz(String lessonId) => '/lesson/$lessonId/quiz';
+  static String language(CodeLanguage language) =>
+      '/language/${language.name}';
+
+  /// A lesson, optionally scrolled to [sectionId] once it opens.
+  static String lesson(String lessonId, {String? sectionId}) => Uri(
+        path: '$learn/lesson/$lessonId',
+        queryParameters: sectionId == null ? null : {'section': sectionId},
+      ).toString();
+
+  static String quiz(String lessonId) => '$learn/lesson/$lessonId/quiz';
+
+  static String guide(String guideId) => '$library/$guideId';
 }
