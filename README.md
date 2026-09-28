@@ -21,18 +21,25 @@ product, and check themselves with a short quiz. Everything runs offline.
 - **Predict, then reveal.** Each code example asks what it will print before
   showing the real output. Every output is verified in CI, so the app never
   shows a wrong answer.
-- **Bad and good versions side by side.** Four lessons so far, each one task
-  shown across several languages (Python, Dart, Swift, Java, Rust and
-  TypeScript):
+- **Bad and good versions side by side.** Each lesson is one task shown
+  across several languages (Python, Dart, Swift, Java, Rust and TypeScript):
   1. The value might be missing
   2. Names that explain themselves
   3. One function, one job
   4. Fail loudly, with a reason
 - **In the real world.** After a reveal or an answer, a short card shows the
   idea in a real product or process, which makes it easier to remember.
-- **Four switchable themes** with frosted-glass panels, chosen from the palette
-  button and remembered between launches. Code always sits on a solid,
-  high-contrast background, and every theme is tested for WCAG AA contrast.
+- **Pick your language.** The home page lists ten languages. Each one opens
+  a short profile (what it's typically used for, its pros and cons, and its
+  official home) before you start.
+- **Five tabs.** Learn (lessons focused on your language, with the others
+  folded away), Library (reading keys for each language), Teacher and Extra
+  credit (coming next), and Resources (official sites and organisations).
+- **Resume.** The home page offers to pick up exactly where you left off.
+- **Settings.** Theme, language and progress reset, behind the gear icon.
+- **Four switchable themes** with frosted-glass panels, chosen from Settings
+  and remembered between launches. Code always sits on a solid, high-contrast
+  background, and every theme is tested for WCAG AA contrast.
 - **Quizzes** with explanations for every answer and progress saved on the
   device.
 
@@ -41,6 +48,29 @@ product, and check themselves with a short quiz. Everything runs offline.
     <td align="center"><img src="docs/screenshots/real-world-card.png" width="240" alt="An explanation followed by an In the real world card"><br>Real-world card after a reveal</td>
     <td align="center"><img src="docs/screenshots/quiz-answered.png" width="240" alt="An answered quiz question with its real-world example"><br>Answered quiz question</td>
     <td align="center"><img src="docs/screenshots/theme-picker.png" width="240" alt="The theme picker sheet"><br>Theme picker</td>
+  </tr>
+</table>
+
+### Home, profile and Learn tab
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/home-classroom.png" width="200" alt="Home screen in the Classroom theme"><br><b>Classroom</b></td>
+    <td align="center"><img src="docs/screenshots/home-cyberpunk.png" width="200" alt="Home screen in the Cyberpunk theme"><br><b>Cyberpunk</b></td>
+    <td align="center"><img src="docs/screenshots/home-deep-focus.png" width="200" alt="Home screen in the Deep Focus theme"><br><b>Deep Focus</b></td>
+    <td align="center"><img src="docs/screenshots/home-sage-studio.png" width="200" alt="Home screen in the Sage Studio theme"><br><b>Sage Studio</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/profile-classroom.png" width="200" alt="Python profile screen in the Classroom theme"></td>
+    <td align="center"><img src="docs/screenshots/profile-cyberpunk.png" width="200" alt="Python profile screen in the Cyberpunk theme"></td>
+    <td align="center"><img src="docs/screenshots/profile-deep-focus.png" width="200" alt="Python profile screen in the Deep Focus theme"></td>
+    <td align="center"><img src="docs/screenshots/profile-sage-studio.png" width="200" alt="Python profile screen in the Sage Studio theme"></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/learn-classroom.png" width="200" alt="Learn tab in the Classroom theme"></td>
+    <td align="center"><img src="docs/screenshots/learn-cyberpunk.png" width="200" alt="Learn tab in the Cyberpunk theme"></td>
+    <td align="center"><img src="docs/screenshots/learn-deep-focus.png" width="200" alt="Learn tab in the Deep Focus theme"></td>
+    <td align="center"><img src="docs/screenshots/learn-sage-studio.png" width="200" alt="Learn tab in the Sage Studio theme"></td>
   </tr>
 </table>
 
@@ -62,8 +92,11 @@ languages the lessons use (Python, Dart, Swift, Java, Rust, Node) and run:
 dart run tool/verify_snippets.dart
 ```
 
-CI runs all of the above on every push and pull request; see
-[.github/workflows/ci.yml](.github/workflows/ci.yml).
+`dart run tool/check_links.dart` checks every official link still answers
+(needs network; not run in CI).
+
+CI runs all of the above except the link checker on every push and pull
+request; see [.github/workflows/ci.yml](.github/workflows/ci.yml).
 
 ## Project structure
 
