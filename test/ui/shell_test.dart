@@ -55,6 +55,17 @@ void main() {
     expect(bar.selectedIndex, 1); // Learn, after Home
   });
 
+  testWidgets('Home never shows as the selected rail item', (tester) async {
+    setScreenSize(tester, const Size(1200, 900));
+    await tester.pumpWidget(testApp());
+    await tester.pumpAndSettle();
+    await startLearning(tester, CodeLanguage.dart);
+
+    final rail = tester.widget<NavigationRail>(find.byType(NavigationRail));
+    expect(rail.destinations, hasLength(6));
+    expect(rail.selectedIndex, 1); // Learn, after Home
+  });
+
   testWidgets('the Teacher tab says what is coming next', (tester) async {
     await tester.pumpWidget(testApp());
     await tester.pumpAndSettle();

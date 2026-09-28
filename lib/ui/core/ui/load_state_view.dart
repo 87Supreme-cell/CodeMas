@@ -8,7 +8,8 @@ import '../../../utils/command.dart';
 /// A reload (running again after a success) keeps showing [builder], so the
 /// screen doesn't flash a spinner or lose its scroll position; the new data
 /// replaces the old when it arrives. After an error, a retry shows the
-/// spinner again.
+/// spinner again. So a view model must keep its old data until the new
+/// data is ready, rather than clearing it when a reload starts.
 class LoadStateView extends StatefulWidget {
   const LoadStateView({
     required this.command,

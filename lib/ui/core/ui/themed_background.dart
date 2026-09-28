@@ -83,6 +83,9 @@ class _Blob extends StatelessWidget {
 /// nothing extra. The stops follow a Gaussian-blurred disc's edge: about
 /// 84% of full strength one sigma inside the edge, 50% at the edge, 16% one
 /// sigma outside, fading out by three sigma.
+///
+/// It paints well beyond its own box on purpose, as the blur did: the box
+/// is the circle before blurring, and the glow is the soft edge around it.
 class _BlobPainter extends CustomPainter {
   const _BlobPainter(this.color);
 

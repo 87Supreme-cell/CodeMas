@@ -73,4 +73,24 @@ void main() {
     expect(find.text('Retry'), findsOneWidget);
     expect(find.text('Content'), findsNothing);
   });
+
+  // Each navigation builds a fresh view model, so the same LoadStateView
+  // can be handed a new, still-running command. It must not show the new
+  // view model's empty fields as if they were loaded.
+  testWidgets('shows a spinner again when handed a new command',
+      (tester) async {
+    startLoading();
+    await pumpView(tester);
+    pending.complete(const Result.ok(null));
+    await tester.pumpAndSettle();
+    expect(find.text('Content'), findsOneWidget);
+
+    startLoading();
+    await pumpView(tester);
+
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.text('Content'), findsNothing);
+    pending.complete(const Result.ok(null));
+    await tester.pumpAndSettle();
+  });
 }
