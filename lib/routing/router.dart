@@ -4,7 +4,8 @@ import 'package:provider/provider.dart';
 import '../domain/models/lesson.dart';
 import '../ui/coming_next/widgets/coming_next_screen.dart';
 import '../ui/core/view_models/session_viewmodel.dart';
-import '../ui/home/widgets/home_route.dart';
+import '../ui/home/view_models/home_viewmodel.dart';
+import '../ui/home/widgets/home_screen.dart';
 import '../ui/language_profile/view_models/language_profile_viewmodel.dart';
 import '../ui/language_profile/widgets/language_profile_screen.dart';
 import '../ui/lesson/view_models/lesson_viewmodel.dart';
@@ -25,37 +26,40 @@ import '../ui/shell/widgets/app_shell.dart';
 import 'routes.dart';
 
 /// Where to send [location] before a language is chosen: tabs need one, so
-/// they redirect to the home page. Waits for the saved choice to load.
+/// they redirect to the home page. The router is only built once the saved
+/// choice has loaded (see `main.dart`), so [language] is already final here.
 String? languageGate({
-  required bool isLoaded,
   required CodeLanguage? language,
   required String location,
 }) {
   final isOpen = location == Routes.home ||
       location.startsWith(Routes.languagePrefix) ||
       location == Routes.settings;
-  return isLoaded && language == null && !isOpen ? Routes.home : null;
+  return language == null && !isOpen ? Routes.home : null;
 }
 
 /// Builds each screen with a fresh view model wired to the repositories
-/// provided in `config/dependencies.dart`.
+/// provided in `config/dependencies.dart`. Build it only after [session] has
+/// loaded: builders read `session.language` once, and go_router does not
+/// re-run them when [session] notifies at an unchanged location.
 GoRouter buildRouter({required SessionViewModel session}) => GoRouter(
       initialLocation: Routes.home,
       refreshListenable: session,
       redirect: (context, state) => languageGate(
-        isLoaded: session.isLoaded,
         language: session.language,
         location: state.matchedLocation,
       ),
       routes: [
         GoRoute(
           path: Routes.home,
-          // R1: wait for the saved language to load before building the home
-          // page. Otherwise a returning learner's Resume card can be
-          // computed before the saved language loads, giving the wrong
-          // section count and no language label. See `HomeRoute` for why
-          // that waiting can't live in this plain `builder` closure.
-          builder: (context, state) => HomeRoute(session: session),
+          builder: (context, state) => HomeScreen(
+            viewModel: HomeViewModel(
+              languageRepository: context.read(),
+              lessonRepository: context.read(),
+              sessionRepository: context.read(),
+              focus: session.language,
+            ),
+          ),
           routes: [
             GoRoute(
               path: Routes.languageSegment,

@@ -38,24 +38,44 @@ class ReadingGoodCodeApp extends StatefulWidget {
 }
 
 class _ReadingGoodCodeAppState extends State<ReadingGoodCodeApp> {
-  // Built once, from the session above it, so the router can redirect to
-  // the home page until a language is chosen.
-  late final GoRouter _router =
-      buildRouter(session: context.read<SessionViewModel>());
+  // Built once, the first time the saved language has loaded. Route builders
+  // read `session.language` only when they first build a screen, and
+  // go_router doesn't re-run them when the session notifies at the same
+  // location, so building earlier would leave a deep-linked screen (or a web
+  // reload) without the learner's language for good.
+  GoRouter? _router;
 
   @override
   void dispose() {
-    _router.dispose();
+    _router?.dispose();
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) => MaterialApp.router(
-        title: 'Reading Good Code',
-        theme: AppTheme.build(context.watch<ThemeViewModel>().choice),
-        routerConfig: _router,
+  Widget build(BuildContext context) {
+    final session = context.watch<SessionViewModel>();
+    final theme = AppTheme.build(context.watch<ThemeViewModel>().choice);
+    if (!session.isLoaded) {
+      return MaterialApp(
+        title: _title,
+        theme: theme,
         debugShowCheckedModeBanner: false,
-        builder: (context, child) =>
-            ThemedBackground(child: child ?? const SizedBox.shrink()),
+        // `builder` only, no `home`: a Navigator here would consume (and
+        // reject) the deep-linked initial route before the router exists.
+        builder: (context, _) => const ThemedBackground(
+          child: Center(child: CircularProgressIndicator()),
+        ),
       );
+    }
+    return MaterialApp.router(
+      title: _title,
+      theme: theme,
+      routerConfig: _router ??= buildRouter(session: session),
+      debugShowCheckedModeBanner: false,
+      builder: (context, child) =>
+          ThemedBackground(child: child ?? const SizedBox.shrink()),
+    );
+  }
 }
+
+const _title = 'Reading Good Code';

@@ -2,11 +2,14 @@
 // fake repositories: lesson list -> lesson -> predict/reveal -> quiz -> result.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
 import 'package:reading_good_code/domain/models/lesson.dart';
 import 'package:reading_good_code/domain/models/progress.dart';
 import 'package:reading_good_code/domain/models/resume_point.dart';
 import 'package:reading_good_code/domain/models/theme_choice.dart';
 import 'package:reading_good_code/ui/core/themes/app_palette.dart';
+import 'package:reading_good_code/ui/core/view_models/session_viewmodel.dart';
+import 'package:reading_good_code/ui/home/widgets/home_screen.dart';
 
 import '../testing/app.dart';
 import '../testing/fakes.dart';
@@ -288,5 +291,49 @@ void main() {
     expect(progress.saved, isEmpty);
     expect(session.resume, isNull);
     expect(session.language, CodeLanguage.dart);
+  });
+
+  testWidgets('a deep link opens the lesson focused on the saved language',
+      (tester) async {
+    tester.binding.platformDispatcher.defaultRouteNameTestValue =
+        '/learn/lesson/sample';
+    addTearDown(
+        tester.binding.platformDispatcher.clearDefaultRouteNameTestValue);
+    final session = FakeSessionRepository(language: CodeLanguage.dart);
+    await tester.pumpWidget(testApp(session: session));
+    await tester.pumpAndSettle();
+
+    // The Python version is folded away because the focus is Dart.
+    expect(
+      find.byKey(const ValueKey('other-languages'), skipOffstage: false),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a deep link to a tab goes home when no language is saved',
+      (tester) async {
+    tester.binding.platformDispatcher.defaultRouteNameTestValue = '/learn';
+    addTearDown(
+        tester.binding.platformDispatcher.clearDefaultRouteNameTestValue);
+    await tester.pumpWidget(testApp());
+    await tester.pumpAndSettle();
+
+    expect(find.text('What do you want to learn?'), findsOneWidget);
+    expect(find.text('Sample lesson'), findsNothing);
+  });
+
+  testWidgets('choosing a language keeps the home view model', (tester) async {
+    await tester.pumpWidget(testApp());
+    await tester.pumpAndSettle();
+    HomeScreen homeScreen() =>
+        tester.widget<HomeScreen>(find.byType(HomeScreen));
+    final viewModelBefore = homeScreen().viewModel;
+
+    final session =
+        tester.element(find.byType(HomeScreen)).read<SessionViewModel>();
+    await session.choose(CodeLanguage.dart);
+    await tester.pumpAndSettle();
+
+    expect(homeScreen().viewModel, same(viewModelBefore));
   });
 }
