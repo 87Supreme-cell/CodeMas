@@ -5,8 +5,7 @@ import 'package:provider/provider.dart';
 import '../domain/models/lesson.dart';
 import '../ui/coming_next/widgets/coming_next_screen.dart';
 import '../ui/core/view_models/session_viewmodel.dart';
-import '../ui/home/view_models/home_viewmodel.dart';
-import '../ui/home/widgets/home_screen.dart';
+import '../ui/home/widgets/home_route.dart';
 import '../ui/language_profile/view_models/language_profile_viewmodel.dart';
 import '../ui/language_profile/widgets/language_profile_screen.dart';
 import '../ui/lesson/view_models/lesson_viewmodel.dart';
@@ -26,7 +25,7 @@ String? languageGate({
   required String location,
 }) {
   final isOpen = location == Routes.home ||
-      location.startsWith('/language/') ||
+      location.startsWith(Routes.languagePrefix) ||
       location == Routes.settings;
   return isLoaded && language == null && !isOpen ? Routes.home : null;
 }
@@ -47,26 +46,9 @@ GoRouter buildRouter({required SessionViewModel session}) => GoRouter(
           // R1: wait for the saved language to load before building the home
           // page. Otherwise a returning learner's Resume card can be
           // computed before the saved language loads, giving the wrong
-          // section count and no language label.
-          //
-          // GoRouter only re-invokes a route's builder when the matched
-          // route list changes; going from loading to loaded doesn't change
-          // the matched location ("/"), so `refreshListenable` alone won't
-          // re-run this builder. Listening to `session` directly inside the
-          // built widget reacts to that transition regardless.
-          builder: (context, state) => ListenableBuilder(
-            listenable: session,
-            builder: (context, _) => session.isLoaded
-                ? HomeScreen(
-                    viewModel: HomeViewModel(
-                      languageRepository: context.read(),
-                      lessonRepository: context.read(),
-                      sessionRepository: context.read(),
-                      focus: session.language,
-                    ),
-                  )
-                : const Center(child: CircularProgressIndicator()),
-          ),
+          // section count and no language label. See `HomeRoute` for why
+          // that waiting can't live in this plain `builder` closure.
+          builder: (context, state) => HomeRoute(session: session),
           routes: [
             GoRoute(
               path: Routes.languageSegment,

@@ -15,8 +15,12 @@ abstract final class Routes {
   static const String resources = '/resources';
   static const String settings = '/settings';
 
+  /// The path prefix every language page lives under, shared with the
+  /// router's redirect gate so the two never drift apart.
+  static const String languagePrefix = '/language/';
+
   static String language(CodeLanguage language) =>
-      '/language/${language.name}';
+      '$languagePrefix${language.name}';
 
   /// A lesson, optionally scrolled to [sectionId] once it opens.
   static String lesson(String lessonId, {String? sectionId}) => Uri(
