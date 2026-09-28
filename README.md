@@ -37,9 +37,17 @@ offline.
   opens a short profile (what it's typically used for, its pros and cons, and
   its official home) before you start.
 - **Five tabs, plus Home.** Learn (lessons focused on your language, with
-  the others folded away), Library (reading keys for each language), Teacher
-  and Extra credit (coming next), and Resources (official sites and
-  organisations). Home, first in the tab bar, goes back to the landing page.
+  the others folded away), Library (reading keys for each language),
+  Teacher (help and tutor sessions), Extra credit (coming next) and
+  Resources (official sites and organisations). Home, first in the tab
+  bar, goes back to the landing page.
+- **A teacher that works offline.** "Ask the teacher" on a lesson section
+  gives hints, a line-by-line walkthrough, common mistakes and answers to
+  the questions learners ask. After a wrong quiz answer it says why that
+  choice was tempting and which part to reread. The Teacher tab talks you
+  through a lesson with check-in questions. It all comes from notes
+  written for each lesson (`content/teacher/`, see
+  `docs/teacher-notes-guide.md`).
 - **Resume and recent lessons.** The Continue card picks up exactly where you
   left off, and the Recent page lists the last five lessons you opened.
 - **Progress.** Lessons done, sections read and your quiz average, for your
@@ -163,8 +171,8 @@ more palette there and one more `ThemeChoice` value.
 
 - Web runs today. iOS and Android can be added with
   `flutter create --platforms=ios,android .`.
-- Planned: an optional on-device AI teacher that answers only from lesson
-  content and cites the section it used.
+- Planned: an optional AI teacher that answers your own questions from the
+  same teacher notes and cites the section it used.
 
 ## Credits
 
