@@ -9,7 +9,7 @@ import '../../core/ui/code_example_card.dart';
 import '../../core/ui/glass_panel.dart';
 import '../../core/ui/load_state_view.dart';
 import '../../core/ui/section_view.dart';
-import '../../core/ui/theme_picker.dart';
+import '../../core/ui/settings_button.dart';
 import '../view_models/lesson_viewmodel.dart';
 
 const Duration _scrollDuration = Duration(milliseconds: 300);
@@ -33,7 +33,7 @@ class LessonScreen extends StatelessWidget {
             listenable: viewModel,
             builder: (context, _) => Text(viewModel.lesson?.title ?? ''),
           ),
-          actions: const [ThemePickerButton()],
+          actions: const [SettingsButton()],
         ),
         body: LoadStateView(
           command: viewModel.load,

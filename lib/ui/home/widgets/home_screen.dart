@@ -8,7 +8,7 @@ import '../../core/themes/app_palette.dart';
 import '../../core/ui/glass_panel.dart';
 import '../../core/ui/load_state_view.dart';
 import '../../core/ui/pill_chip.dart';
-import '../../core/ui/theme_picker.dart';
+import '../../core/ui/settings_button.dart';
 import '../view_models/home_viewmodel.dart';
 
 const double _minCardWidth = 260;
@@ -23,7 +23,7 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(
           title: const Text('Reading Good Code'),
-          actions: const [ThemePickerButton()],
+          actions: const [SettingsButton()],
         ),
         body: LoadStateView(
           command: viewModel.load,

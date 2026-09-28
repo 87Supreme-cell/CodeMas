@@ -19,6 +19,8 @@ import '../ui/quiz/view_models/quiz_viewmodel.dart';
 import '../ui/quiz/widgets/quiz_screen.dart';
 import '../ui/resources/view_models/resources_viewmodel.dart';
 import '../ui/resources/widgets/resources_screen.dart';
+import '../ui/settings/view_models/settings_viewmodel.dart';
+import '../ui/settings/widgets/settings_screen.dart';
 import '../ui/shell/widgets/app_shell.dart';
 import 'routes.dart';
 
@@ -65,6 +67,15 @@ GoRouter buildRouter({required SessionViewModel session}) => GoRouter(
               ),
             ),
           ],
+        ),
+        GoRoute(
+          path: Routes.settings,
+          builder: (context, state) => SettingsScreen(
+            viewModel: SettingsViewModel(
+              progressRepository: context.read(),
+              sessionRepository: context.read(),
+            ),
+          ),
         ),
         StatefulShellRoute.indexedStack(
           builder: (context, state, shell) =>

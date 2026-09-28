@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../../routing/routes.dart';
 import '../view_models/session_viewmodel.dart';
-import 'theme_picker.dart';
+import 'settings_button.dart';
 
 const double _chipSlotWidth = 160;
 
@@ -30,7 +30,7 @@ class TabAppBar extends StatelessWidget implements PreferredSizeWidget {
           ),
         ),
         title: Text(title),
-        actions: const [ThemePickerButton()],
+        actions: const [SettingsButton()],
       );
 }
 

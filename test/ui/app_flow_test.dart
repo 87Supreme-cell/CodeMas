@@ -3,14 +3,25 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reading_good_code/domain/models/lesson.dart';
+import 'package:reading_good_code/domain/models/progress.dart';
+import 'package:reading_good_code/domain/models/resume_point.dart';
 import 'package:reading_good_code/domain/models/theme_choice.dart';
 import 'package:reading_good_code/ui/core/themes/app_palette.dart';
 
 import '../testing/app.dart';
 import '../testing/fakes.dart';
 
+// `skipOffstage: false`: after pushing the Settings route, the screen
+// underneath (and its gear button) goes offstage, unlike the old
+// theme-picker button, which opened its sheet directly over the current
+// screen. The palette itself is inherited app-wide, so an offstage
+// element reports it exactly the same as an onstage one.
 AppPalette _paletteOnScreen(WidgetTester tester) => AppPalette.of(
-      tester.element(find.byKey(const ValueKey('theme-picker')).first),
+      tester.element(
+        find
+            .byKey(const ValueKey('settings-button'), skipOffstage: false)
+            .first,
+      ),
     );
 
 void main() {
@@ -134,7 +145,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(_paletteOnScreen(tester), same(AppPalette.classroom));
 
-    await tester.tap(find.byKey(const ValueKey('theme-picker')));
+    await tester.tap(find.byKey(const ValueKey('settings-button')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('settings-theme')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('theme-option-cyberpunk')));
     await tester.pumpAndSettle();
@@ -246,5 +259,34 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('link-https://dart.dev/')));
     await tester.pumpAndSettle();
     expect(find.text("Couldn't open https://dart.dev/"), findsOneWidget);
+  });
+
+  testWidgets('Settings resets progress after confirming', (tester) async {
+    final progress = FakeProgressRepository()
+      ..saved['sample'] =
+          const Progress.empty('sample').withSectionViewed('sample.intro');
+    final session = FakeSessionRepository(
+      language: CodeLanguage.dart,
+      resume: ResumePoint(
+        lessonId: 'sample',
+        sectionId: 'sample.intro',
+        updatedAt: DateTime.utc(2026),
+      ),
+    );
+    await tester.pumpWidget(testApp(progress: progress, session: session));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('resume-card')), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('settings-button')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('settings-reset')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('confirm-reset')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Progress reset'), findsOneWidget);
+    expect(progress.saved, isEmpty);
+    expect(session.resume, isNull);
+    expect(session.language, CodeLanguage.dart);
   });
 }

@@ -4,7 +4,7 @@ import '../../core/ui/code_example_card.dart';
 import '../../core/ui/glass_panel.dart';
 import '../../core/ui/load_state_view.dart';
 import '../../core/ui/section_view.dart';
-import '../../core/ui/theme_picker.dart';
+import '../../core/ui/settings_button.dart';
 import '../view_models/guide_viewmodel.dart';
 
 /// A reference guide. Its code is shown with its explanation straight away:
@@ -21,7 +21,7 @@ class GuideScreen extends StatelessWidget {
             listenable: viewModel,
             builder: (context, _) => Text(viewModel.guide?.title ?? ''),
           ),
-          actions: const [ThemePickerButton()],
+          actions: const [SettingsButton()],
         ),
         body: LoadStateView(
           command: viewModel.load,

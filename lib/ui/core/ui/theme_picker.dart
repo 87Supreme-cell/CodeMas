@@ -7,19 +7,6 @@ import '../view_models/theme_viewmodel.dart';
 
 const double _swatchSize = 28;
 
-/// App-bar button that opens the theme picker.
-class ThemePickerButton extends StatelessWidget {
-  const ThemePickerButton({super.key});
-
-  @override
-  Widget build(BuildContext context) => IconButton(
-        key: const ValueKey('theme-picker'),
-        tooltip: 'Change theme',
-        icon: const Icon(Icons.palette_outlined),
-        onPressed: () => showThemePicker(context),
-      );
-}
-
 /// Opens the theme picker as a bottom sheet.
 Future<void> showThemePicker(BuildContext context) =>
     showModalBottomSheet<void>(

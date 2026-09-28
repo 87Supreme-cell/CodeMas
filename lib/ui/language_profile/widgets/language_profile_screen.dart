@@ -8,7 +8,7 @@ import '../../core/links/link_launcher.dart';
 import '../../core/themes/app_palette.dart';
 import '../../core/ui/glass_panel.dart';
 import '../../core/ui/load_state_view.dart';
-import '../../core/ui/theme_picker.dart';
+import '../../core/ui/settings_button.dart';
 import '../../core/view_models/session_viewmodel.dart';
 import '../view_models/language_profile_viewmodel.dart';
 
@@ -24,7 +24,7 @@ class LanguageProfileScreen extends StatelessWidget {
             listenable: viewModel,
             builder: (context, _) => Text(viewModel.profile?.name ?? ''),
           ),
-          actions: const [ThemePickerButton()],
+          actions: const [SettingsButton()],
         ),
         body: LoadStateView(
           command: viewModel.load,

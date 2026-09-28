@@ -6,7 +6,7 @@ import '../../core/themes/app_palette.dart';
 import '../../core/ui/glass_panel.dart';
 import '../../core/ui/load_state_view.dart';
 import '../../core/ui/real_world_card.dart';
-import '../../core/ui/theme_picker.dart';
+import '../../core/ui/settings_button.dart';
 import '../view_models/quiz_viewmodel.dart';
 
 const double _choiceRadius = 16;
@@ -20,7 +20,7 @@ class QuizScreen extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(
           title: const Text('Quiz'),
-          actions: const [ThemePickerButton()],
+          actions: const [SettingsButton()],
         ),
         body: LoadStateView(
           command: viewModel.load,
