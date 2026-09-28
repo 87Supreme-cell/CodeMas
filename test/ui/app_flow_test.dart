@@ -60,6 +60,15 @@ void main() {
     expect(find.text('It prints hi.'), findsOneWidget);
     expect(find.text('Coffee shop app'), findsOneWidget);
 
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('reveal-sample.python')),
+      100,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('reveal-sample.python')));
+    await tester.pumpAndSettle();
+
     // Quiz
     // The lesson list's Scrollable comes first; code cards nest their own.
     await tester.scrollUntilVisible(

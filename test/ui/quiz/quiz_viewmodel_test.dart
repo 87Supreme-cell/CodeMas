@@ -73,7 +73,8 @@ void main() {
     final progress = FakeProgressRepository()
       ..saved['sample'] = const Progress.empty('sample')
           .withSectionViewed('sample.intro')
-          .withSectionViewed('sample.code');
+          .withSectionViewed('sample.code')
+          .withSectionViewed('sample.python');
     final viewModel = await _loadedViewModel(progress);
 
     await _answer(viewModel, ['a', 'b']);

@@ -3,14 +3,21 @@ import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../data/repositories/language/language_repository.dart';
+import '../data/repositories/language/language_repository_local.dart';
 import '../data/repositories/lesson/lesson_repository.dart';
 import '../data/repositories/lesson/lesson_repository_local.dart';
+import '../data/repositories/library/library_repository.dart';
+import '../data/repositories/library/library_repository_local.dart';
 import '../data/repositories/progress/progress_repository.dart';
 import '../data/repositories/progress/progress_repository_local.dart';
+import '../data/repositories/session/session_repository.dart';
+import '../data/repositories/session/session_repository_local.dart';
 import '../data/repositories/theme/theme_repository.dart';
 import '../data/repositories/theme/theme_repository_local.dart';
 import '../data/services/content_service.dart';
 import '../data/services/progress_service.dart';
+import '../data/services/session_service.dart';
 import '../data/services/theme_service.dart';
 import '../ui/core/view_models/theme_viewmodel.dart';
 
@@ -26,6 +33,7 @@ List<SingleChildWidget> providersLocal({
       Provider(create: (_) => ContentService(bundle ?? rootBundle)),
       Provider(create: (_) => ProgressService(preferences)),
       Provider(create: (_) => ThemeService(preferences)),
+      Provider(create: (_) => SessionService(preferences)),
       Provider<LessonRepository>(
         create: (context) =>
             LessonRepositoryLocal(contentService: context.read()),
@@ -37,6 +45,18 @@ List<SingleChildWidget> providersLocal({
       Provider<ThemeRepository>(
         create: (context) =>
             ThemeRepositoryLocal(themeService: context.read()),
+      ),
+      Provider<LanguageRepository>(
+        create: (context) =>
+            LanguageRepositoryLocal(contentService: context.read()),
+      ),
+      Provider<LibraryRepository>(
+        create: (context) =>
+            LibraryRepositoryLocal(contentService: context.read()),
+      ),
+      Provider<SessionRepository>(
+        create: (context) =>
+            SessionRepositoryLocal(sessionService: context.read()),
       ),
       ...appViewModels,
     ];

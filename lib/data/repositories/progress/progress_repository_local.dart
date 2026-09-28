@@ -16,4 +16,7 @@ class ProgressRepositoryLocal implements ProgressRepository {
   @override
   Future<Result<void>> saveProgress(Progress progress) =>
       _progressService.write(progress);
+
+  @override
+  Future<Result<void>> resetAll() => _progressService.clearAll();
 }

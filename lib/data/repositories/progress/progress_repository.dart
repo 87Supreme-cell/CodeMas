@@ -7,4 +7,7 @@ abstract class ProgressRepository {
   Future<Result<Progress>> getProgress(String lessonId);
 
   Future<Result<void>> saveProgress(Progress progress);
+
+  /// Clears every lesson's progress.
+  Future<Result<void>> resetAll();
 }
