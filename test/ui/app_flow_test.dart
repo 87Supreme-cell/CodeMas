@@ -410,4 +410,28 @@ void main() {
 
     expect(find.text('What do you want to learn?'), findsOneWidget);
   });
+
+  testWidgets('the Progress page sums up and filters by language',
+      (tester) async {
+    tester.binding.platformDispatcher.defaultRouteNameTestValue = '/progress';
+    addTearDown(
+        tester.binding.platformDispatcher.clearDefaultRouteNameTestValue);
+    final progress = FakeProgressRepository()
+      ..saved['sample'] = const Progress.empty('sample')
+          .withSectionViewed('sample.intro')
+          .withQuizAttempt(1);
+    await tester.pumpWidget(testApp(
+      session: FakeSessionRepository(language: CodeLanguage.dart),
+      progress: progress,
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('0 of 1'), findsOneWidget);
+    expect(find.text('1 of 2'), findsOneWidget);
+    expect(find.text('50%'), findsOneWidget);
+
+    await tester.tap(find.text('All languages'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 of 3'), findsOneWidget);
+  });
 }

@@ -16,6 +16,8 @@ import '../ui/library/view_models/guide_viewmodel.dart';
 import '../ui/library/view_models/library_viewmodel.dart';
 import '../ui/library/widgets/guide_screen.dart';
 import '../ui/library/widgets/library_screen.dart';
+import '../ui/progress/view_models/progress_viewmodel.dart';
+import '../ui/progress/widgets/progress_screen.dart';
 import '../ui/quiz/view_models/quiz_viewmodel.dart';
 import '../ui/quiz/widgets/quiz_screen.dart';
 import '../ui/recent/view_models/recent_viewmodel.dart';
@@ -93,6 +95,16 @@ GoRouter buildRouter({required SessionViewModel session}) => GoRouter(
               progressRepository: context.read(),
               sessionRepository: context.read(),
               focus: session.language,
+            ),
+          ),
+        ),
+        GoRoute(
+          path: Routes.progress,
+          builder: (context, state) => ProgressScreen(
+            viewModel: ProgressViewModel(
+              lessonRepository: context.read(),
+              progressRepository: context.read(),
+              language: session.language,
             ),
           ),
         ),
