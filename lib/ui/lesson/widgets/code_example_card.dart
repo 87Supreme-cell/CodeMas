@@ -50,7 +50,7 @@ class CodeExampleCard extends StatelessWidget {
       children: [
         Row(
           children: [
-            Text(code.language.name.toUpperCase(), style: labelStyle),
+            Text(code.language.label.toUpperCase(), style: labelStyle),
             const Spacer(),
             Semantics(
               label: isBad ? 'Bad example' : 'Good example',

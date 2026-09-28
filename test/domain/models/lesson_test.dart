@@ -70,7 +70,7 @@ void main() {
     });
 
     test('throws FormatException for an unsupported schemaVersion', () {
-      final json = _validLessonJson()..['schemaVersion'] = 3;
+      final json = _validLessonJson()..['schemaVersion'] = 4;
 
       expect(() => Lesson.fromJson(json), throwsFormatException);
     });
@@ -150,6 +150,95 @@ void main() {
       codeOf(json)['realWorld'] = {...example, 'scenario': ''};
 
       expect(() => Lesson.fromJson(json), throwsFormatException);
+    });
+  });
+
+  group('schemaVersion 3 languages', () {
+    Map<String, Object?> withCSharp(int version) {
+      final json = _validLessonJson()..['schemaVersion'] = version;
+      (_section(json, 2)['code']! as Map<String, Object?>)['language'] =
+          'csharp';
+      return json;
+    }
+
+    test('reads C# at schemaVersion 3', () {
+      final lesson = Lesson.fromJson(withCSharp(3));
+
+      expect(lesson.sections[2].code!.language, CodeLanguage.csharp);
+      expect(CodeLanguage.csharp.label, 'C#');
+    });
+
+    test('rejects C# before schemaVersion 3', () {
+      expect(() => Lesson.fromJson(withCSharp(2)), throwsFormatException);
+    });
+  });
+
+  group('focus', () {
+    const lesson = Lesson(
+      id: 'l',
+      order: 1,
+      title: 'T',
+      summary: 'S',
+      quizId: 'l',
+      sections: [
+        Section(id: 'l.intro', kind: SectionKind.text, title: 'I', body: 'B'),
+        Section(
+          id: 'l.bad',
+          kind: SectionKind.code,
+          title: 'Bad',
+          body: 'B',
+          code: CodeExample(
+            language: CodeLanguage.python,
+            variant: CodeVariant.bad,
+            source: 'x',
+            expectedOutput: null,
+            explanation: 'E',
+          ),
+        ),
+        Section(
+          id: 'l.dart',
+          kind: SectionKind.code,
+          title: 'Dart',
+          body: 'B',
+          code: CodeExample(
+            language: CodeLanguage.dart,
+            variant: CodeVariant.good,
+            source: 'x',
+            expectedOutput: null,
+            explanation: 'E',
+          ),
+        ),
+        Section(
+          id: 'l.rust',
+          kind: SectionKind.code,
+          title: 'Rust',
+          body: 'B',
+          code: CodeExample(
+            language: CodeLanguage.rust,
+            variant: CodeVariant.good,
+            source: 'x',
+            expectedOutput: null,
+            explanation: 'E',
+          ),
+        ),
+      ],
+    );
+
+    test('languages lists every language with code in the lesson', () {
+      expect(lesson.languages,
+          {CodeLanguage.python, CodeLanguage.dart, CodeLanguage.rust});
+    });
+
+    test('sectionsFor keeps bad versions and the focus language only', () {
+      expect(lesson.sectionsFor(CodeLanguage.dart).map((s) => s.id),
+          ['l.intro', 'l.bad', 'l.dart']);
+      expect(lesson.otherLanguageSections(CodeLanguage.dart).map((s) => s.id),
+          ['l.rust']);
+    });
+
+    test('with no focus, nothing is folded away', () {
+      expect(lesson.sectionsFor(null), hasLength(4));
+      expect(lesson.otherLanguageSections(null), isEmpty);
     });
   });
 }

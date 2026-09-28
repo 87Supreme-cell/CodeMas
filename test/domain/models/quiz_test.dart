@@ -86,7 +86,8 @@ void main() {
     };
 
     test('is absent when not given', () {
-      expect(Quiz.fromJson(_validQuizJson()).questions.single.realWorld, isNull);
+      expect(
+          Quiz.fromJson(_validQuizJson()).questions.single.realWorld, isNull);
     });
 
     test('parses on a question in schemaVersion 2', () {
@@ -105,8 +106,8 @@ void main() {
       expect(() => Quiz.fromJson(json), throwsFormatException);
     });
 
-    test('throws FormatException for schemaVersion 3', () {
-      final json = _validQuizJson()..['schemaVersion'] = 3;
+    test('throws FormatException for an unsupported schemaVersion', () {
+      final json = _validQuizJson()..['schemaVersion'] = 4;
 
       expect(() => Quiz.fromJson(json), throwsFormatException);
     });
