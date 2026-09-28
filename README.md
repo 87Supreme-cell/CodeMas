@@ -21,9 +21,13 @@ product, and check themselves with a short quiz. Everything runs offline.
 - **Predict, then reveal.** Each code example asks what it will print before
   showing the real output. Every output is verified in CI, so the app never
   shows a wrong answer.
-- **Bad and good versions side by side.** The first lesson shows the same
-  "the value might be missing" task in Python, Dart, Swift, Java, Rust and
-  TypeScript.
+- **Bad and good versions side by side.** Four lessons so far, each one task
+  shown across several languages (Python, Dart, Swift, Java, Rust and
+  TypeScript):
+  1. The value might be missing
+  2. Names that explain themselves
+  3. One function, one job
+  4. Fail loudly, with a reason
 - **In the real world.** After a reveal or an answer, a short card shows the
   idea in a real product or process, which makes it easier to remember.
 - **Four switchable themes** with frosted-glass panels, chosen from the palette

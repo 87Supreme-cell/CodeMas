@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 2,
+  "id": "small-functions",
+  "lessonId": "small-functions",
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "Why is it hard to test the discount in the bad process function?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Discounts can't be tested"
+        },
+        {
+          "id": "b",
+          "text": "The discount only runs as part of checking, totalling and printing a receipt"
+        },
+        {
+          "id": "c",
+          "text": "It uses a dictionary"
+        },
+        {
+          "id": "d",
+          "text": "It rounds to two places"
+        }
+      ],
+      "correctChoiceId": "b",
+      "explanation": "The discount is tangled up with the other jobs, so every test has to build a full order and read printed output.",
+      "realWorld": {
+        "setting": "Insurance quote tool",
+        "scenario": "Testing one pricing rule means filling in a whole quote form, because the rule lives inside the form handler. After the rule moves into its own function, each test is one line.",
+        "takeaway": "A job you can call on its own is a job you can test on its own."
+      }
+    },
+    {
+      "id": "q2",
+      "prompt": "In the good version, which function prints?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "subtotal"
+        },
+        {
+          "id": "b",
+          "text": "apply_member_discount"
+        },
+        {
+          "id": "c",
+          "text": "format_receipt"
+        },
+        {
+          "id": "d",
+          "text": "None of them: only the last line of the program prints"
+        }
+      ],
+      "correctChoiceId": "d",
+      "explanation": "format_receipt returns a string. Keeping printing out of the functions means they return values you can check, reuse or send somewhere else.",
+      "realWorld": {
+        "setting": "Receipt emails",
+        "scenario": "Because format_receipt returns text instead of printing it, the same function fills the printed receipt, the email and the in-app history.",
+        "takeaway": "Return values; let the caller decide where they go."
+      }
+    },
+    {
+      "id": "q3",
+      "prompt": "Why does the Rust version store prices as whole cents?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Rust has no decimals"
+        },
+        {
+          "id": "b",
+          "text": "Whole numbers avoid floating-point rounding errors with money"
+        },
+        {
+          "id": "c",
+          "text": "Cents are faster to print"
+        },
+        {
+          "id": "d",
+          "text": "It is required by u32"
+        }
+      ],
+      "correctChoiceId": "b",
+      "explanation": "Floating-point numbers can't store most decimal fractions exactly. Whole cents add up exactly every time.",
+      "realWorld": {
+        "setting": "Bank statement",
+        "scenario": "A statement that adds 0.1 and 0.2 as floating-point numbers can show 0.30000000000000004. Counting in cents keeps every line exact.",
+        "takeaway": "For money, count whole units."
+      }
+    },
+    {
+      "id": "q4",
+      "prompt": "Which is the strongest sign that a function should be split?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "It has more than one parameter"
+        },
+        {
+          "id": "b",
+          "text": "Its honest name would need the word \"and\""
+        },
+        {
+          "id": "c",
+          "text": "It returns a value"
+        },
+        {
+          "id": "d",
+          "text": "It uses a loop"
+        }
+      ],
+      "correctChoiceId": "b",
+      "explanation": "If you need \"and\" to describe it truthfully, it is doing more than one job.",
+      "realWorld": {
+        "setting": "Signup form",
+        "scenario": "validateAndSaveAndEmailUser fails halfway and leaves a saved user with no welcome email. Three small functions make each step, and each failure, visible.",
+        "takeaway": "One job per function means one reason for each failure."
+      }
+    },
+    {
+      "id": "q5",
+      "prompt": "What does every good version print?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Receipt for Ada Lopez, Total: 10.00"
+        },
+        {
+          "id": "b",
+          "text": "Receipt for Ada Lopez, Total: 9.00"
+        },
+        {
+          "id": "c",
+          "text": "Total: 9.00 only"
+        },
+        {
+          "id": "d",
+          "text": "Error: empty order"
+        }
+      ],
+      "correctChoiceId": "b",
+      "explanation": "2 × 2.50 + 5.00 is 10.00, and a 10% member discount gives 9.00, printed after the customer's name.",
+      "realWorld": {
+        "setting": "Market stall card reader",
+        "scenario": "The card reader and the stall's online shop both use the same small pricing functions, so a member pays 9.00 in either place.",
+        "takeaway": "Shared small functions keep every channel in agreement."
+      }
+    }
+  ]
+}

@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 2,
+  "id": "handling-errors",
+  "lessonId": "handling-errors",
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "What is the main problem with returning -1 when parsing fails?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "-1 is too small"
+        },
+        {
+          "id": "b",
+          "text": "It looks like a real value, so callers can store it without noticing, and the reason is lost"
+        },
+        {
+          "id": "c",
+          "text": "Java doesn't allow negative ints"
+        },
+        {
+          "id": "d",
+          "text": "It makes parsing slower"
+        }
+      ],
+      "correctChoiceId": "b",
+      "explanation": "A sentinel value has the same type as a real answer, so nothing forces the caller to check it, and it says nothing about why it failed.",
+      "realWorld": {
+        "setting": "Shipping calculator",
+        "scenario": "A weight parser returns -1 on bad input. The price formula multiplies by it, and a few parcels are charged a negative shipping fee.",
+        "takeaway": "Fake values travel further than you expect."
+      }
+    },
+    {
+      "id": "q2",
+      "prompt": "In the Python version, why catch InvalidAgeError instead of Exception?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Exception is slower to catch"
+        },
+        {
+          "id": "b",
+          "text": "Catching only the expected error lets real bugs still crash loudly"
+        },
+        {
+          "id": "c",
+          "text": "Python doesn't allow catching Exception"
+        },
+        {
+          "id": "d",
+          "text": "It prints nicer messages"
+        }
+      ],
+      "correctChoiceId": "b",
+      "explanation": "A broad catch treats a typo or a bug like bad input. A narrow catch handles the case you expected and nothing else.",
+      "realWorld": {
+        "setting": "Photo upload service",
+        "scenario": "A broad catch around image resizing also hides a disk-full error, so uploads look successful but no files are saved. Catching only the image error lets the disk alert fire.",
+        "takeaway": "Catch what you expect; let the surprises be seen."
+      }
+    },
+    {
+      "id": "q3",
+      "prompt": "What does the ? do in Rust's parse_age?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Marks the value as optional"
+        },
+        {
+          "id": "b",
+          "text": "Returns the error to the caller straight away if parsing failed"
+        },
+        {
+          "id": "c",
+          "text": "Ignores the error"
+        },
+        {
+          "id": "d",
+          "text": "Prints the error"
+        }
+      ],
+      "correctChoiceId": "b",
+      "explanation": "? unwraps an Ok value, or returns the Err from the function right there, so errors pass up without extra code.",
+      "realWorld": {
+        "setting": "File sync tool",
+        "scenario": "Each step of a sync (read, compare, upload) returns a Result and ends with ?. The first failure stops the sync and reports exactly which step went wrong.",
+        "takeaway": "? keeps the happy path short without hiding the unhappy one."
+      }
+    },
+    {
+      "id": "q4",
+      "prompt": "What happens in Dart if you add a new AgeResult subclass but don't update the switch?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Nothing, the switch ignores it"
+        },
+        {
+          "id": "b",
+          "text": "The code won't compile until the switch handles it"
+        },
+        {
+          "id": "c",
+          "text": "It crashes at runtime"
+        },
+        {
+          "id": "d",
+          "text": "Dart picks the first case"
+        }
+      ],
+      "correctChoiceId": "b",
+      "explanation": "A sealed class tells the compiler every subclass it has, so it can check that every switch covers them all.",
+      "realWorld": {
+        "setting": "Food ordering app",
+        "scenario": "The team adds a Paused outcome for restaurants that stop taking orders. The compiler lists every screen that needs a message for it before the release goes out.",
+        "takeaway": "The compiler finds the screens you would have forgotten."
+      }
+    },
+    {
+      "id": "q5",
+      "prompt": "What do the good versions print for the input -5?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Age: -5"
+        },
+        {
+          "id": "b",
+          "text": "Can't use that age: '-5' is not a whole number"
+        },
+        {
+          "id": "c",
+          "text": "Can't use that age: -5 is not a realistic age"
+        },
+        {
+          "id": "d",
+          "text": "Nothing"
+        }
+      ],
+      "correctChoiceId": "c",
+      "explanation": "-5 is a whole number, so it parses, but it fails the range check and the reason says exactly that.",
+      "realWorld": {
+        "setting": "Clinic appointment form",
+        "scenario": "A mistyped date of birth gives an impossible age. The form says why it was rejected, and the receptionist fixes it while the patient is still at the desk.",
+        "takeaway": "A precise reason makes the fix obvious."
+      }
+    }
+  ]
+}

@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 2,
+  "id": "naming",
+  "lessonId": "naming",
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "What is wrong with calling calc(prices, True)?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "It is too slow"
+        },
+        {
+          "id": "b",
+          "text": "Nobody reading the call can tell what True switches on"
+        },
+        {
+          "id": "c",
+          "text": "Python doesn't allow booleans as arguments"
+        },
+        {
+          "id": "d",
+          "text": "prices should be a tuple"
+        }
+      ],
+      "correctChoiceId": "b",
+      "explanation": "A bare True says nothing at the call site. include_vat=True, or a named variable in Java, says exactly what it does.",
+      "realWorld": {
+        "setting": "Email marketing tool",
+        "scenario": "send(campaign, True, False) goes out to the whole list because the author swapped two flags. Named arguments would have made the mistake visible.",
+        "takeaway": "Unnamed flags are easy to swap and hard to spot."
+      }
+    },
+    {
+      "id": "q2",
+      "prompt": "Why replace 1.2 with VAT_RATE = 0.20?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Constants run faster"
+        },
+        {
+          "id": "b",
+          "text": "It gives the number a meaning and keeps it in one place"
+        },
+        {
+          "id": "c",
+          "text": "Python requires constants to be in capitals"
+        },
+        {
+          "id": "d",
+          "text": "It makes the result more precise"
+        }
+      ],
+      "correctChoiceId": "b",
+      "explanation": "A magic number hides its reason. A named constant tells you what it is and means a change happens in one place.",
+      "realWorld": {
+        "setting": "Payroll system",
+        "scenario": "A pension contribution rate appears as 0.05 in eleven places. When the rate changes, one copy is missed and some staff are paid the wrong amount.",
+        "takeaway": "One named value means one place to change."
+      }
+    },
+    {
+      "id": "q3",
+      "prompt": "When is a very short name like price fine?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Never, every name should be long"
+        },
+        {
+          "id": "b",
+          "text": "When it lives for one line, like inside a fold"
+        },
+        {
+          "id": "c",
+          "text": "Only in Python"
+        },
+        {
+          "id": "d",
+          "text": "When the function is public"
+        }
+      ],
+      "correctChoiceId": "b",
+      "explanation": "A name only needs to be as long as its scope needs. A one-line lambda has all its context right there.",
+      "realWorld": {
+        "setting": "Data dashboard",
+        "scenario": "rows.map((r) => r.total) is easy to read because r is gone by the end of the line. The same r used across a 60-line function is not.",
+        "takeaway": "The wider a name travels, the more it needs to say."
+      }
+    },
+    {
+      "id": "q4",
+      "prompt": "What does every good version print?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Total: 10.00"
+        },
+        {
+          "id": "b",
+          "text": "Total: 12.00"
+        },
+        {
+          "id": "c",
+          "text": "Total: 1.20"
+        },
+        {
+          "id": "d",
+          "text": "Total: 12.0"
+        }
+      ],
+      "correctChoiceId": "b",
+      "explanation": "4.50 + 3.25 + 2.25 is 10.00, and adding 20% VAT gives 12.00, formatted to two decimal places.",
+      "realWorld": {
+        "setting": "Coffee shop till",
+        "scenario": "A till written in Dart and a web shop written in Python both show 12.00 for the same basket, because they share one clearly named rule.",
+        "takeaway": "Clear names make the same rule easy to write the same way twice."
+      }
+    }
+  ]
+}

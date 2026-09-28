@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 2,
+  "id": "small-functions",
+  "order": 3,
+  "title": "One function, one job",
+  "summary": "See how splitting one do-everything function into small named steps makes code easier to read, test and reuse.",
+  "sections": [
+    {
+      "id": "small-functions.intro",
+      "kind": "text",
+      "title": "Read it like a sentence",
+      "body": "A function that does one job can be named after that job, tested on its own and reused elsewhere. A function that does four jobs can only be read top to bottom, every time.\n\nThe task: total up an order, give members a discount and print a receipt."
+    },
+    {
+      "id": "small-functions.python-bad",
+      "kind": "code",
+      "title": "Python: the bad version",
+      "body": "Count how many different jobs this one function does.",
+      "code": {
+        "language": "python",
+        "variant": "bad",
+        "source": "def process(order):\n    if not order[\"items\"]:\n        print(\"Error: empty order\")\n        return\n    total = 0\n    for item in order[\"items\"]:\n        total += item[\"price\"] * item[\"qty\"]\n    if order[\"member\"]:\n        total = total * 0.9\n    print(\"Receipt for \" + order[\"name\"])\n    print(\"Total: \" + str(round(total, 2)))\n",
+        "expectedOutput": null,
+        "explanation": "It checks, adds up, applies a discount and prints, all in one place. You can't test the discount without printing a receipt, the website can't reuse the total, and process tells you nothing about what it does.",
+        "realWorld": {
+          "setting": "Café loyalty scheme",
+          "scenario": "The café wants to show the member price on its menu screen. The discount rule is buried inside the receipt printer, so someone copies it, and later the two copies disagree.",
+          "takeaway": "Logic trapped inside a big function gets copied instead of reused."
+        }
+      }
+    },
+    {
+      "id": "small-functions.python-good",
+      "kind": "code",
+      "title": "Python: the good version",
+      "body": "Predict both printed lines before you reveal them.",
+      "code": {
+        "language": "python",
+        "variant": "good",
+        "source": "from dataclasses import dataclass\n\nMEMBER_DISCOUNT = 0.10\n\n\n@dataclass(frozen=True)\nclass LineItem:\n    price: float\n    quantity: int\n\n\ndef subtotal(items: list[LineItem]) -> float:\n    return sum(item.price * item.quantity for item in items)\n\n\ndef apply_member_discount(amount: float, is_member: bool) -> float:\n    return amount * (1 - MEMBER_DISCOUNT) if is_member else amount\n\n\ndef format_receipt(customer: str, total: float) -> str:\n    return f\"Receipt for {customer}\\nTotal: {total:.2f}\"\n\n\nitems = [LineItem(price=2.50, quantity=2), LineItem(price=5.00, quantity=1)]\ntotal = apply_member_discount(subtotal(items), is_member=True)\nprint(format_receipt(\"Ada Lopez\", total))\n",
+        "expectedOutput": "Receipt for Ada Lopez\nTotal: 9.00\n",
+        "explanation": "Each function does one job and is named after it. Only the last line prints, so the other three can be tested with plain values. The call apply_member_discount(subtotal(items), is_member=True) reads like the rule itself.",
+        "realWorld": {
+          "setting": "Grocery delivery app",
+          "scenario": "The same subtotal and apply_member_discount functions power the basket screen, the receipt email and the refund tool, so a price rule changes in one place for all three.",
+          "takeaway": "Small functions get reused; big ones get copied."
+        }
+      }
+    },
+    {
+      "id": "small-functions.swift",
+      "kind": "code",
+      "title": "Swift",
+      "body": "Swift labels make each call read as a phrase.",
+      "code": {
+        "language": "swift",
+        "variant": "good",
+        "source": "import Foundation\n\nstruct LineItem {\n    let price: Double\n    let quantity: Int\n}\n\nlet memberDiscount = 0.10\n\nfunc subtotal(of items: [LineItem]) -> Double {\n    items.reduce(0) { sum, item in sum + item.price * Double(item.quantity) }\n}\n\nfunc applyMemberDiscount(to amount: Double, isMember: Bool) -> Double {\n    isMember ? amount * (1 - memberDiscount) : amount\n}\n\nfunc formatReceipt(for customer: String, total: Double) -> String {\n    \"Receipt for \\(customer)\\nTotal: \\(String(format: \"%.2f\", total))\"\n}\n\nlet items = [LineItem(price: 2.50, quantity: 2), LineItem(price: 5.00, quantity: 1)]\nlet total = applyMemberDiscount(to: subtotal(of: items), isMember: true)\nprint(formatReceipt(for: \"Ada Lopez\", total: total))\n",
+        "expectedOutput": "Receipt for Ada Lopez\nTotal: 9.00\n",
+        "explanation": "Argument labels like subtotal(of:) and applyMemberDiscount(to:) turn each call into a readable phrase. Every function returns a value and none of them print, so each one is simple to test.",
+        "realWorld": {
+          "setting": "Cinema ticket app",
+          "scenario": "An iPhone app shows the member price on the seat map and again on the checkout screen. Both call the same applyMemberDiscount, so the two screens can never disagree.",
+          "takeaway": "One small function gives one answer everywhere it's used."
+        }
+      }
+    },
+    {
+      "id": "small-functions.rust",
+      "kind": "code",
+      "title": "Rust",
+      "body": "This version counts in cents, which avoids rounding surprises.",
+      "code": {
+        "language": "rust",
+        "variant": "good",
+        "source": "struct LineItem {\n    price_cents: u32,\n    quantity: u32,\n}\n\nconst MEMBER_DISCOUNT_PERCENT: u32 = 10;\n\nfn subtotal_cents(items: &[LineItem]) -> u32 {\n    items.iter().map(|item| item.price_cents * item.quantity).sum()\n}\n\nfn apply_member_discount(amount_cents: u32, is_member: bool) -> u32 {\n    if is_member {\n        amount_cents * (100 - MEMBER_DISCOUNT_PERCENT) / 100\n    } else {\n        amount_cents\n    }\n}\n\nfn format_receipt(customer: &str, total_cents: u32) -> String {\n    format!(\"Receipt for {}\\nTotal: {}.{:02}\", customer, total_cents / 100, total_cents % 100)\n}\n\nfn main() {\n    let items = [\n        LineItem { price_cents: 250, quantity: 2 },\n        LineItem { price_cents: 500, quantity: 1 },\n    ];\n    let is_member = true;\n    let total = apply_member_discount(subtotal_cents(&items), is_member);\n    println!(\"{}\", format_receipt(\"Ada Lopez\", total));\n}\n",
+        "expectedOutput": "Receipt for Ada Lopez\nTotal: 9.00\n",
+        "explanation": "Same four small steps, with money held as whole cents so no floating-point error can creep in. &[LineItem] borrows the items without copying them, and main only wires the steps together.",
+        "realWorld": {
+          "setting": "Payment processing",
+          "scenario": "A payments service keeps every amount in whole cents and has one small function per rule. Auditors can check the discount rule by reading a four-line function instead of a 200-line one.",
+          "takeaway": "Small functions are small enough to check with your eyes."
+        }
+      }
+    },
+    {
+      "id": "small-functions.reading-key",
+      "kind": "checklist",
+      "title": "Reading key: spot a function doing too much",
+      "body": "Any of these is a sign the function wants to be split.",
+      "items": [
+        "Its honest name needs \"and\": check_and_total_and_print",
+        "You can't test one part without running all the others",
+        "It mixes deciding (maths, rules) with doing (printing, saving, sending)",
+        "Blank lines split its body into chapters, and each chapter could be a function",
+        "Good small functions read like the rule: apply_member_discount(subtotal(items), is_member)"
+      ]
+    }
+  ],
+  "quizId": "small-functions"
+}

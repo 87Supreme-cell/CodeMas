@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 2,
+  "id": "handling-errors",
+  "order": 4,
+  "title": "Fail loudly, with a reason",
+  "summary": "See how good code reports what went wrong and why, instead of hiding failures behind a fake value.",
+  "sections": [
+    {
+      "id": "handling-errors.intro",
+      "kind": "text",
+      "title": "Missing is not the same as broken",
+      "body": "The first lesson was about a value that might not exist. This one is about an action that might fail, and why it failed.\n\nThe task: read an age typed by a person. It might not be a number at all, or it might be a number that no person could be."
+    },
+    {
+      "id": "handling-errors.java-bad",
+      "kind": "code",
+      "title": "Java: the bad version",
+      "body": "What does the caller learn when this goes wrong?",
+      "code": {
+        "language": "java",
+        "variant": "bad",
+        "source": "static int parseAge(String input) {\n    try {\n        return Integer.parseInt(input);\n    } catch (Exception e) {\n        return -1;\n    }\n}\n",
+        "expectedOutput": null,
+        "explanation": "-1 is a fake age that looks like a real int, so a caller who forgets to check stores it. The reason is thrown away, catch (Exception e) hides unrelated bugs too, and -5 typed by a person passes straight through.",
+        "realWorld": {
+          "setting": "Gym membership signup",
+          "scenario": "A signup form stores -1 as the age whenever parsing fails. Months later, a report of members by age group has a strange \"under 0\" group, and nobody knows which inputs caused it.",
+          "takeaway": "A fake value spreads quietly; a clear error gets fixed."
+        }
+      }
+    },
+    {
+      "id": "handling-errors.python-good",
+      "kind": "code",
+      "title": "Python",
+      "body": "Predict all three lines before you reveal the output.",
+      "code": {
+        "language": "python",
+        "variant": "good",
+        "source": "class InvalidAgeError(ValueError):\n    \"\"\"Raised when an age can't be read or is out of range.\"\"\"\n\n\ndef parse_age(text: str) -> int:\n    try:\n        age = int(text)\n    except ValueError as error:\n        raise InvalidAgeError(f\"'{text}' is not a whole number\") from error\n    if not 0 <= age <= 150:\n        raise InvalidAgeError(f\"{age} is not a realistic age\")\n    return age\n\n\nfor text in [\"34\", \"abc\", \"-5\"]:\n    try:\n        print(f\"Age: {parse_age(text)}\")\n    except InvalidAgeError as error:\n        print(f\"Can't use that age: {error}\")\n",
+        "expectedOutput": "Age: 34\nCan't use that age: 'abc' is not a whole number\nCan't use that age: -5 is not a realistic age\n",
+        "explanation": "A named error class says what kind of failure this is, the message says why, and from error keeps the original cause for debugging. The caller catches only InvalidAgeError, so real bugs still surface.",
+        "realWorld": {
+          "setting": "Online pharmacy",
+          "scenario": "A prescription form rejects an age of 250 with \"250 is not a realistic age\", so the customer fixes the typo straight away instead of support finding it days later.",
+          "takeaway": "A specific error with a reason lets the person closest to the problem fix it."
+        }
+      }
+    },
+    {
+      "id": "handling-errors.rust",
+      "kind": "code",
+      "title": "Rust",
+      "body": "Rust puts success and failure into the return type.",
+      "code": {
+        "language": "rust",
+        "variant": "good",
+        "source": "enum AgeError {\n    NotANumber(String),\n    OutOfRange(i64),\n}\n\nfn parse_age(text: &str) -> Result<u8, AgeError> {\n    let age: i64 = text\n        .parse()\n        .map_err(|_| AgeError::NotANumber(text.to_string()))?;\n    if !(0..=150).contains(&age) {\n        return Err(AgeError::OutOfRange(age));\n    }\n    Ok(age as u8)\n}\n\nfn main() {\n    for text in [\"34\", \"abc\", \"-5\"] {\n        match parse_age(text) {\n            Ok(age) => println!(\"Age: {}\", age),\n            Err(AgeError::NotANumber(t)) => {\n                println!(\"Can't use that age: '{}' is not a whole number\", t)\n            }\n            Err(AgeError::OutOfRange(n)) => {\n                println!(\"Can't use that age: {} is not a realistic age\", n)\n            }\n        }\n    }\n}\n",
+        "expectedOutput": "Age: 34\nCan't use that age: 'abc' is not a whole number\nCan't use that age: -5 is not a realistic age\n",
+        "explanation": "Result<u8, AgeError> is either Ok with an age or Err with a reason, and match must handle every case. The ? passes a parse failure straight back to the caller, and the enum lists every way this can fail.",
+        "realWorld": {
+          "setting": "Smart thermostat",
+          "scenario": "Firmware reads a temperature from a sensor. A Result forces the code to decide what happens when the reading is garbled, so the heating holds its last good setting instead of acting on nonsense.",
+          "takeaway": "When failure is in the type, every caller has to plan for it."
+        }
+      }
+    },
+    {
+      "id": "handling-errors.dart",
+      "kind": "code",
+      "title": "Dart",
+      "body": "A sealed class lists every outcome, and switch must cover them all.",
+      "code": {
+        "language": "dart",
+        "variant": "good",
+        "source": "sealed class AgeResult {\n  const AgeResult();\n}\n\nclass ValidAge extends AgeResult {\n  const ValidAge(this.age);\n  final int age;\n}\n\nclass InvalidAge extends AgeResult {\n  const InvalidAge(this.reason);\n  final String reason;\n}\n\nAgeResult parseAge(String text) {\n  final age = int.tryParse(text);\n  if (age == null) return InvalidAge(\"'$text' is not a whole number\");\n  if (age < 0 || age > 150) return InvalidAge('$age is not a realistic age');\n  return ValidAge(age);\n}\n\nvoid main() {\n  for (final text in ['34', 'abc', '-5']) {\n    final message = switch (parseAge(text)) {\n      ValidAge(:final age) => 'Age: $age',\n      InvalidAge(:final reason) => \"Can't use that age: $reason\",\n    };\n    print(message);\n  }\n}\n",
+        "expectedOutput": "Age: 34\nCan't use that age: 'abc' is not a whole number\nCan't use that age: -5 is not a realistic age\n",
+        "explanation": "sealed means ValidAge and InvalidAge are the only outcomes, so a switch that forgets one won't compile. This app loads its lessons the same way: its content service returns an ok or an error result instead of throwing.",
+        "realWorld": {
+          "setting": "Train ticket app",
+          "scenario": "A Flutter app's journey search returns Found, NoTrains or Offline. Because the result is sealed, adding a new Strike outcome makes the compiler point at every screen that must show it.",
+          "takeaway": "A sealed result turns \"forgot a case\" into a compile error."
+        }
+      }
+    },
+    {
+      "id": "handling-errors.typescript",
+      "kind": "code",
+      "title": "TypeScript",
+      "body": "TypeScript uses a union that says ok: true or ok: false.",
+      "code": {
+        "language": "typescript",
+        "variant": "good",
+        "source": "type AgeResult =\n  | { readonly ok: true; readonly age: number }\n  | { readonly ok: false; readonly reason: string };\n\nfunction parseAge(text: string): AgeResult {\n  const age = Number(text);\n  if (text.trim() === \"\" || !Number.isInteger(age)) {\n    return { ok: false, reason: `'${text}' is not a whole number` };\n  }\n  if (age < 0 || age > 150) {\n    return { ok: false, reason: `${age} is not a realistic age` };\n  }\n  return { ok: true, age };\n}\n\nfor (const text of [\"34\", \"abc\", \"-5\"]) {\n  const result = parseAge(text);\n  if (result.ok) {\n    console.log(`Age: ${result.age}`);\n  } else {\n    console.log(`Can't use that age: ${result.reason}`);\n  }\n}\n",
+        "expectedOutput": "Age: 34\nCan't use that age: 'abc' is not a whole number\nCan't use that age: -5 is not a realistic age\n",
+        "explanation": "The ok field tells TypeScript which shape it has, so result.age can only be read after checking result.ok. The failure carries a reason instead of a fake number.",
+        "realWorld": {
+          "setting": "Event ticket checkout",
+          "scenario": "A checkout page validates a promo code and gets back { ok: false, reason: \"Code expired on 1 May\" }. The page shows that reason word for word instead of a generic \"Something went wrong\".",
+          "takeaway": "Carry the reason all the way to the person who can act on it."
+        }
+      }
+    },
+    {
+      "id": "handling-errors.reading-key",
+      "kind": "checklist",
+      "title": "Reading key: how each language reports failure",
+      "body": "Spot these and you can follow the unhappy path in any of these languages.",
+      "items": [
+        "Python: raise a specific error class; catch only that class with except InvalidAgeError",
+        "Rust: Result<T, E> is Ok or Err; ? passes the error up to the caller",
+        "Dart: a sealed class lists every outcome; switch must cover them all",
+        "TypeScript: a union with ok: true or ok: false; check ok before reading the value",
+        "Warning signs: return -1, return \"\", catch (Exception e), except: pass"
+      ]
+    }
+  ],
+  "quizId": "handling-errors"
+}
