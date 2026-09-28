@@ -22,13 +22,46 @@ class LessonListScreen extends StatelessWidget {
           onRetry: viewModel.load.execute,
           builder: (context) => ListenableBuilder(
             listenable: viewModel,
-            builder: (context, _) => ListView.separated(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-              itemCount: viewModel.items.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 14),
-              itemBuilder: (context, index) =>
-                  _LessonCard(item: viewModel.items[index], number: index + 1),
-            ),
+            builder: (context, _) {
+              if (viewModel.items.isEmpty) {
+                return ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+                  children: [
+                    GlassPanel(
+                      padding: const EdgeInsets.all(20),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'No ${viewModel.focus?.label ?? ''} lessons yet',
+                            style: Theme.of(context).textTheme.titleLarge,
+                          ),
+                          const SizedBox(height: 8),
+                          const Text(
+                            "They're on the way. Meanwhile, try the Library, "
+                            'or pick another language.',
+                          ),
+                          const SizedBox(height: 12),
+                          OutlinedButton(
+                            onPressed: () => context.go(Routes.home),
+                            child: const Text('Pick another language'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                );
+              }
+              return ListView.separated(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+                itemCount: viewModel.items.length,
+                separatorBuilder: (_, __) => const SizedBox(height: 14),
+                itemBuilder: (context, index) => _LessonCard(
+                  item: viewModel.items[index],
+                  number: index + 1,
+                ),
+              );
+            },
           ),
         ),
       );

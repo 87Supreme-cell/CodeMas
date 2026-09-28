@@ -14,6 +14,7 @@ class LessonListViewModel extends ChangeNotifier {
   LessonListViewModel({
     required LessonRepository lessonRepository,
     required ProgressRepository progressRepository,
+    this.focus,
   })  : _lessonRepository = lessonRepository,
         _progressRepository = progressRepository {
     load = Command0(_load)..execute();
@@ -21,6 +22,9 @@ class LessonListViewModel extends ChangeNotifier {
 
   final LessonRepository _lessonRepository;
   final ProgressRepository _progressRepository;
+
+  /// Lists only lessons that include this language; all of them when null.
+  final CodeLanguage? focus;
 
   late final Command0<void> load;
 
@@ -33,7 +37,7 @@ class LessonListViewModel extends ChangeNotifier {
     final lessons = (lessonsResult as Ok<List<Lesson>>).value;
 
     final items = <LessonListItem>[];
-    for (final lesson in lessons) {
+    for (final lesson in lessons.where(_isFocused)) {
       // Unreadable progress shows as "not started" rather than hiding the
       // lesson; the lesson screen reports the error when opened.
       final progress = switch (await _progressRepository.getProgress(lesson.id)) {
@@ -46,4 +50,7 @@ class LessonListViewModel extends ChangeNotifier {
     notifyListeners();
     return const Result.ok(null);
   }
+
+  bool _isFocused(Lesson lesson) =>
+      focus == null || lesson.languages.contains(focus);
 }

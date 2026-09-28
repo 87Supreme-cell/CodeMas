@@ -1,13 +1,23 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:reading_good_code/domain/models/lesson.dart';
 import 'package:reading_good_code/ui/lesson/view_models/lesson_viewmodel.dart';
 
 import '../../testing/fakes.dart';
 
-Future<LessonViewModel> _loaded(FakeProgressRepository progress) async {
+final _now = DateTime.utc(2026, 9, 27);
+
+Future<LessonViewModel> _loaded(
+  FakeProgressRepository progress, {
+  FakeSessionRepository? session,
+  CodeLanguage? focus = CodeLanguage.dart,
+}) async {
   final viewModel = LessonViewModel(
     lessonId: 'sample',
     lessonRepository: FakeLessonRepository(),
     progressRepository: progress,
+    sessionRepository: session ?? FakeSessionRepository(),
+    focus: focus,
+    clock: () => _now,
   );
   await Future<void>.delayed(Duration.zero);
   return viewModel;
@@ -19,6 +29,22 @@ void main() {
 
     expect(viewModel.load.completed, isTrue);
     expect(viewModel.lesson!.id, 'sample');
+  });
+
+  test('folds good versions in other languages', () async {
+    final viewModel = await _loaded(FakeProgressRepository());
+
+    expect(viewModel.leadingSections.map((s) => s.id),
+        ['sample.intro', 'sample.code']);
+    expect(viewModel.otherLanguageSections.map((s) => s.id), ['sample.python']);
+    expect(viewModel.trailingSections, isEmpty);
+  });
+
+  test('folds nothing without a chosen language', () async {
+    final viewModel = await _loaded(FakeProgressRepository(), focus: null);
+
+    expect(viewModel.otherLanguageSections, isEmpty);
+    expect(viewModel.leadingSections, hasLength(3));
   });
 
   test('reveal shows the output and records the section as viewed', () async {
@@ -44,11 +70,44 @@ void main() {
     final progress = FakeProgressRepository();
     final viewModel = await _loaded(progress);
 
-    await viewModel.markSectionViewed.execute('sample.intro');
-    progress.failSaves = true;
-    await viewModel.markSectionViewed.execute('sample.intro');
+    await viewModel.markSectionViewed('sample.intro');
+    await viewModel.markSectionViewed('sample.intro');
 
-    expect(viewModel.markSectionViewed.completed, isTrue);
+    expect(progress.saveCalls, 1);
+  });
+
+  test('records sections built in the same frame instead of dropping them',
+      () async {
+    final progress = FakeProgressRepository();
+    final viewModel = await _loaded(progress);
+
+    await Future.wait([
+      viewModel.markSectionViewed('sample.intro'),
+      viewModel.markSectionViewed('sample.code'),
+    ]);
+
+    expect(progress.saved['sample']!.sectionsViewed,
+        {'sample.intro', 'sample.code'});
+  });
+
+  test('saves the latest focused section as the resume point', () async {
+    final session = FakeSessionRepository();
+    final viewModel = await _loaded(FakeProgressRepository(), session: session);
+
+    await viewModel.markSectionViewed('sample.intro');
+
+    expect(session.resume?.lessonId, 'sample');
+    expect(session.resume?.sectionId, 'sample.intro');
+    expect(session.resume?.updatedAt, _now);
+  });
+
+  test('never resumes to a folded section', () async {
+    final session = FakeSessionRepository();
+    final viewModel = await _loaded(FakeProgressRepository(), session: session);
+
+    await viewModel.markSectionViewed('sample.python');
+
+    expect(session.resume, isNull);
   });
 
   test('load reports an error for an unknown lesson', () async {
@@ -56,6 +115,7 @@ void main() {
       lessonId: 'nope',
       lessonRepository: FakeLessonRepository(),
       progressRepository: FakeProgressRepository(),
+      sessionRepository: FakeSessionRepository(),
     );
     await Future<void>.delayed(Duration.zero);
 

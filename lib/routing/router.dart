@@ -73,16 +73,20 @@ GoRouter buildRouter({required SessionViewModel session}) => GoRouter(
                     viewModel: LessonListViewModel(
                       lessonRepository: context.read(),
                       progressRepository: context.read(),
+                      focus: session.language,
                     ),
                   ),
                   routes: [
                     GoRoute(
                       path: Routes.lessonSegment,
                       builder: (context, state) => LessonScreen(
+                        initialSectionId: state.uri.queryParameters['section'],
                         viewModel: LessonViewModel(
                           lessonId: state.pathParameters['lessonId']!,
                           lessonRepository: context.read(),
                           progressRepository: context.read(),
+                          sessionRepository: context.read(),
+                          focus: session.language,
                         ),
                       ),
                       routes: [
@@ -93,6 +97,7 @@ GoRouter buildRouter({required SessionViewModel session}) => GoRouter(
                               lessonId: state.pathParameters['lessonId']!,
                               lessonRepository: context.read(),
                               progressRepository: context.read(),
+                              focus: session.language,
                             ),
                           ),
                         ),

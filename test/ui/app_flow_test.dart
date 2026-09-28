@@ -29,6 +29,8 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('lesson-card-sample')));
     await tester.pumpAndSettle();
 
+    expect(find.byKey(const ValueKey('reveal-sample.python')), findsNothing);
+
     // Predict, then reveal; the real-world example only appears after.
     expect(find.byKey(const ValueKey('real-world-sample.code')), findsNothing);
     await tester.enterText(
@@ -41,14 +43,14 @@ void main() {
     expect(find.text('It prints hi.'), findsOneWidget);
     expect(find.text('Coffee shop app'), findsOneWidget);
 
+    // The good version in Python is folded, not shown inline.
     await tester.scrollUntilVisible(
-      find.byKey(const ValueKey('reveal-sample.python')),
+      find.byKey(const ValueKey('other-languages')),
       100,
       scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('reveal-sample.python')));
-    await tester.pumpAndSettle();
+    expect(find.text('See it in other languages (1)'), findsOneWidget);
 
     // Quiz
     // The lesson list's Scrollable comes first; code cards nest their own.
@@ -179,5 +181,36 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('What do you want to learn?'), findsOneWidget);
+  });
+
+  testWidgets('a returning learner can resume where they left off',
+      (tester) async {
+    final session = FakeSessionRepository();
+    final progress = FakeProgressRepository();
+    await tester.pumpWidget(testApp(session: session, progress: progress));
+    await tester.pumpAndSettle();
+    await startLearning(tester, CodeLanguage.dart);
+    await tester.tap(find.byKey(const ValueKey('lesson-card-sample')));
+    await tester.pumpAndSettle();
+    expect(session.resume?.sectionId, 'sample.intro');
+
+    // Relaunch with the same saved data.
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpWidget(testApp(session: session, progress: progress));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Dart · section 1 of 2'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('resume-card')));
+    await tester.pumpAndSettle();
+    expect(find.text('Intro'), findsOneWidget);
+  });
+
+  testWidgets('Learn says so when the language has no lessons yet',
+      (tester) async {
+    await tester.pumpWidget(testApp());
+    await tester.pumpAndSettle();
+    await startLearning(tester, CodeLanguage.csharp);
+
+    expect(find.text('No C# lessons yet'), findsOneWidget);
   });
 }

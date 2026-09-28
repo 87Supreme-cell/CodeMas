@@ -5,10 +5,9 @@ import '../../../data/repositories/progress/progress_repository.dart';
 import '../../../domain/models/lesson.dart';
 import '../../../domain/models/progress.dart';
 import '../../../domain/models/quiz.dart';
+import '../../../utils/clock.dart';
 import '../../../utils/command.dart';
 import '../../../utils/result.dart';
-
-typedef Clock = DateTime Function();
 
 /// Runs one attempt at a lesson's quiz. Grading uses only the answer key
 /// (`correctChoiceId`); nothing else can mark an answer right or wrong.
@@ -17,6 +16,7 @@ class QuizViewModel extends ChangeNotifier {
     required this.lessonId,
     required LessonRepository lessonRepository,
     required ProgressRepository progressRepository,
+    this.focus,
     Clock clock = DateTime.now,
   })  : _lessonRepository = lessonRepository,
         _progressRepository = progressRepository,
@@ -26,6 +26,11 @@ class QuizViewModel extends ChangeNotifier {
   }
 
   final String lessonId;
+
+  /// The chosen language; good versions in others don't count toward
+  /// completion.
+  final CodeLanguage? focus;
+
   final LessonRepository _lessonRepository;
   final ProgressRepository _progressRepository;
   final Clock _clock;
@@ -116,7 +121,8 @@ class QuizViewModel extends ChangeNotifier {
     if (progressResult case Error(:final error)) return Result.error(error);
 
     var progress = (progressResult as Ok<Progress>).value.withQuizAttempt(score);
-    final allSectionsViewed = lesson.sections
+    final allSectionsViewed = lesson
+        .sectionsFor(focus)
         .every((s) => progress.sectionsViewed.contains(s.id));
     if (passed && allSectionsViewed) {
       progress = progress.markCompleted(_clock());

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:reading_good_code/domain/models/lesson.dart';
 import 'package:reading_good_code/domain/models/progress.dart';
 import 'package:reading_good_code/ui/quiz/view_models/quiz_viewmodel.dart';
 
@@ -11,6 +12,7 @@ Future<QuizViewModel> _loadedViewModel(FakeProgressRepository progress) async {
     lessonId: 'sample',
     lessonRepository: FakeLessonRepository(),
     progressRepository: progress,
+    focus: CodeLanguage.dart,
     clock: () => _now,
   );
   await Future<void>.delayed(Duration.zero);
@@ -73,13 +75,30 @@ void main() {
     final progress = FakeProgressRepository()
       ..saved['sample'] = const Progress.empty('sample')
           .withSectionViewed('sample.intro')
-          .withSectionViewed('sample.code')
-          .withSectionViewed('sample.python');
+          .withSectionViewed('sample.code');
     final viewModel = await _loadedViewModel(progress);
 
     await _answer(viewModel, ['a', 'b']);
 
     expect(progress.saved['sample']!.completedAt, _now);
+  });
+
+  test('without a focus, completion needs every section', () async {
+    final progress = FakeProgressRepository()
+      ..saved['sample'] = const Progress.empty('sample')
+          .withSectionViewed('sample.intro')
+          .withSectionViewed('sample.code');
+    final viewModel = QuizViewModel(
+      lessonId: 'sample',
+      lessonRepository: FakeLessonRepository(),
+      progressRepository: progress,
+      clock: () => _now,
+    );
+    await Future<void>.delayed(Duration.zero);
+
+    await _answer(viewModel, ['a', 'b']);
+
+    expect(progress.saved['sample']!.completedAt, isNull);
   });
 
   test('reports a save failure instead of hiding it', () async {
