@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 3,
+  "id": "csharp",
+  "name": "C#",
+  "tagline": "Microsoft's versatile language for games, apps and cloud services.",
+  "usedFor": [
+    "Games with Unity",
+    "Web APIs and cloud services (ASP.NET Core)",
+    "Windows desktop apps",
+    "Cross-platform apps (.NET MAUI)"
+  ],
+  "pros": [
+    "Modern features with strong typing",
+    "Excellent tooling in Visual Studio and Rider",
+    "Runs on Windows, macOS and Linux with .NET"
+  ],
+  "cons": [
+    "Closely tied to the .NET ecosystem",
+    "Some older libraries still only work on Windows",
+    "A large framework to learn around the language"
+  ],
+  "links": [
+    { "label": "C# (Microsoft Learn)", "url": "https://learn.microsoft.com/en-us/dotnet/csharp/", "kind": "official-site" },
+    { "label": ".NET Foundation", "url": "https://dotnetfoundation.org/", "kind": "organization" },
+    { "label": "A tour of C#", "url": "https://learn.microsoft.com/en-us/dotnet/csharp/tour-of-csharp/", "kind": "docs" }
+  ]
+}

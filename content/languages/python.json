@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 3,
+  "id": "python",
+  "name": "Python",
+  "tagline": "Readable, batteries-included and used everywhere from scripts to data science.",
+  "usedFor": [
+    "Data analysis and machine learning",
+    "Automation scripts and command-line tools",
+    "Web back ends (Django, FastAPI)",
+    "Teaching programming"
+  ],
+  "pros": [
+    "Reads almost like plain English",
+    "A huge standard library and package ecosystem",
+    "Fast to write and to try ideas in"
+  ],
+  "cons": [
+    "Slower than compiled languages for heavy computation",
+    "Type hints are optional, so some errors only appear when code runs",
+    "Packaging and environments can be confusing"
+  ],
+  "links": [
+    { "label": "Python", "url": "https://www.python.org/", "kind": "official-site" },
+    { "label": "Python Software Foundation", "url": "https://www.python.org/psf-landing/", "kind": "organization" },
+    { "label": "Python documentation", "url": "https://docs.python.org/3/", "kind": "docs" }
+  ]
+}

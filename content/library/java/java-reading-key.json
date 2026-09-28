@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 3,
+  "id": "java-reading-key",
+  "languageId": "java",
+  "title": "Reading Java at a glance",
+  "summary": "The shapes you'll see in almost every Java file, and how to read them.",
+  "sections": [
+    {
+      "id": "java-reading-key.overview",
+      "kind": "text",
+      "title": "How Java looks",
+      "body": "Java wraps everything in classes. Types come before names, and every statement ends with a semicolon.\n\nModern Java adds records for plain data and streams for working through collections."
+    },
+    {
+      "id": "java-reading-key.shape",
+      "kind": "code",
+      "title": "A typical file",
+      "body": "A record and a method that filters a list with a stream.",
+      "code": {
+        "language": "java",
+        "variant": "good",
+        "source": "import java.util.List;\n\npublic record Book(String title, int pages) {\n\n    static List<Book> longBooks(List<Book> books, int minPages) {\n        return books.stream()\n                .filter(book -> book.pages() >= minPages)\n                .toList();\n    }\n}\n",
+        "expectedOutput": null,
+        "explanation": "A record is an unchangeable data class with its fields in the header. The stream reads top to bottom: take the books, keep the long ones, collect a list."
+      }
+    },
+    {
+      "id": "java-reading-key.syntax",
+      "kind": "checklist",
+      "title": "Reading key",
+      "body": "Spot these and most Java reads itself.",
+      "items": [
+        "public, private and static say who can see a member and whether it needs an object",
+        "record Book(String title, int pages) is a data class with an accessor per field",
+        "List<Book> is a list that holds only books",
+        "book -> ... is a lambda: a small unnamed function",
+        ".stream().filter(...).toList() processes a collection step by step",
+        "Optional<T> marks a value that might be missing"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 3,
+  "id": "dart-reading-key",
+  "languageId": "dart",
+  "title": "Reading Dart at a glance",
+  "summary": "The shapes you'll see in almost every Dart file, and how to read them.",
+  "sections": [
+    {
+      "id": "dart-reading-key.overview",
+      "kind": "text",
+      "title": "How Dart looks",
+      "body": "Dart looks like Java or TypeScript: braces, semicolons and types before names. A ? after a type means the value might be null.\n\nFlutter code is mostly nested widget constructors; read them from the outside in."
+    },
+    {
+      "id": "dart-reading-key.shape",
+      "kind": "code",
+      "title": "A typical file",
+      "body": "A small data class and a function that filters a list.",
+      "code": {
+        "language": "dart",
+        "variant": "good",
+        "source": "class Book {\n  const Book({required this.title, required this.pages});\n\n  final String title;\n  final int pages;\n}\n\nList<Book> longBooks(List<Book> books, {int minPages = 300}) =>\n    books.where((book) => book.pages >= minPages).toList();\n",
+        "expectedOutput": null,
+        "explanation": "final fields can't change, required named parameters must be passed by name, and => returns a single expression."
+      }
+    },
+    {
+      "id": "dart-reading-key.syntax",
+      "kind": "checklist",
+      "title": "Reading key",
+      "body": "Spot these and most Dart reads itself.",
+      "items": [
+        "Type before name: String title, List<Book> books",
+        "String? can be null; String can't",
+        "final is set once; const is fixed before the program runs",
+        "{required this.title} is a named parameter the caller must pass",
+        "=> expr is shorthand for { return expr; }",
+        "_name is private to its file"
+      ]
+    }
+  ]
+}

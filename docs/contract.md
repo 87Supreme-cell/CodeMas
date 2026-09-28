@@ -1,6 +1,6 @@
 # Data contract
 
-The app's three data models. Content files in `content/` must match these
+The app's data models. Content files in `content/` must match these
 shapes exactly; `test/content/contract_test.dart` enforces it.
 
 **Do not add, remove, or rename a field without the project owner's approval.**
@@ -8,12 +8,13 @@ Bump `schemaVersion` when a change is approved.
 
 ## Versions
 
-The app reads `schemaVersion` 1 and 2.
+The app reads `schemaVersion` 1 to 3.
 
 | Version | Change |
 |---|---|
 | 1 | Original lesson and quiz shapes |
 | 2 | Adds optional `realWorld` to CodeExample and Question (approved 2026-09-27) |
+| 3 | Adds language profiles, library guides and the csharp, html and json code languages (approved 2026-09-27) |
 
 ## Lesson
 
@@ -44,7 +45,7 @@ File: `content/lessons/<id>.json`
 
 | Field | Type | Rules |
 |---|---|---|
-| `language` | `"dart"` \| `"python"` \| `"swift"` \| `"java"` \| `"rust"` \| `"typescript"` \| `"sql"` | |
+| `language` | `"dart"` \| `"python"` \| `"swift"` \| `"java"` \| `"rust"` \| `"typescript"` \| `"sql"` \| `"csharp"` \| `"html"` \| `"json"` | csharp, html and json need schemaVersion ≥ 3 |
 | `variant` | `"bad"` \| `"good"` | |
 | `source` | string | the exact program; CI runs it when `expectedOutput` is set |
 | `expectedOutput` | string? | exact stdout; `null` for fragments that can't run alone |
@@ -91,6 +92,40 @@ File: `content/quizzes/<id>.json`
 | `id` | string | non-empty |
 | `text` | string | non-empty |
 
+## Language profile
+
+File: `content/languages/<id>.json`
+
+| Field | Type | Rules |
+|---|---|---|
+| `schemaVersion` | int | `3` |
+| `id` | string | one of the CodeExample language ids; equals the file name |
+| `name` | string | display name, e.g. "C#" |
+| `tagline` | string | non-empty, one line |
+| `usedFor` | string[] | 3 to 5 entries |
+| `pros` | string[] | 3 to 4 entries |
+| `cons` | string[] | 3 to 4 entries |
+| `links` | Link[] | at least one with `kind` `official-site` |
+
+Link: `label` (non-empty), `url` (must start with `https://`), `kind`
+(`official-site` \| `organization` \| `docs`).
+
+## Library guide
+
+File: `content/library/<languageId>/<id>.json`
+
+| Field | Type | Rules |
+|---|---|---|
+| `schemaVersion` | int | `3` |
+| `id` | string | kebab-case, equals the file name, unique across guides |
+| `languageId` | string | matches a language profile and the folder name |
+| `title` | string | non-empty |
+| `summary` | string | non-empty, one sentence |
+| `sections` | Section[] | at least one; the same Section shape as lessons, ids `<guideId>.<slug>` |
+
+Each `content/library/<languageId>/` folder must be listed under `assets`
+in `pubspec.yaml`, because Flutter asset folders aren't recursive.
+
 ## Progress
 
 Stored on the device only (never in `content/`), one record per lesson.
@@ -104,3 +139,8 @@ Stored on the device only (never in `content/`), one record per lesson.
 | `completedAt` | DateTime? | ISO-8601 UTC; set the first time every section is viewed and the quiz is passed |
 
 A quiz is passed when `quizBestScore` ≥ 80% of the question count, rounded up.
+
+## Session
+
+Stored on the device only: the chosen language (a language id) and a resume
+point (`lessonId`, `sectionId`, `updatedAt` as ISO-8601 UTC).

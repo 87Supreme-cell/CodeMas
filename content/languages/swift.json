@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 3,
+  "id": "swift",
+  "name": "Swift",
+  "tagline": "Apple's safe, fast language for iPhone, iPad and Mac apps.",
+  "usedFor": [
+    "iPhone and iPad apps",
+    "Mac, Apple Watch and Apple TV apps",
+    "Server-side code (Vapor)"
+  ],
+  "pros": [
+    "Optionals make missing values safe",
+    "Fast, compiled performance",
+    "Clean, expressive syntax"
+  ],
+  "cons": [
+    "Mostly used on Apple's platforms",
+    "Past language changes have broken older code",
+    "Building for Apple needs a Mac and Xcode"
+  ],
+  "links": [
+    { "label": "Swift.org", "url": "https://www.swift.org/", "kind": "official-site" },
+    { "label": "Apple Developer: Swift", "url": "https://developer.apple.com/swift/", "kind": "organization" },
+    { "label": "The Swift Programming Language", "url": "https://docs.swift.org/swift-book/", "kind": "docs" }
+  ]
+}

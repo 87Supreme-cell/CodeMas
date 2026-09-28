@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 3,
+  "id": "swift-reading-key",
+  "languageId": "swift",
+  "title": "Reading Swift at a glance",
+  "summary": "The shapes you'll see in almost every Swift file, and how to read them.",
+  "sections": [
+    {
+      "id": "swift-reading-key.overview",
+      "kind": "text",
+      "title": "How Swift looks",
+      "body": "Swift puts the type after the name, like title: String. let makes a constant and var a variable.\n\nOptionals, written with ?, mark values that might be missing, and if let or guard let unwrap them."
+    },
+    {
+      "id": "swift-reading-key.shape",
+      "kind": "code",
+      "title": "A typical file",
+      "body": "A small value type and a function that filters an array.",
+      "code": {
+        "language": "swift",
+        "variant": "good",
+        "source": "struct Book {\n    let title: String\n    let pages: Int\n}\n\nfunc longBooks(_ books: [Book], minPages: Int = 300) -> [Book] {\n    books.filter { $0.pages >= minPages }\n}\n",
+        "expectedOutput": null,
+        "explanation": "struct is a value type, let fields can't change, and [Book] is an array of books. $0 is the first argument of the closure."
+      }
+    },
+    {
+      "id": "swift-reading-key.syntax",
+      "kind": "checklist",
+      "title": "Reading key",
+      "body": "Spot these and most Swift reads itself.",
+      "items": [
+        "let is a constant; var can change",
+        "name: Type puts the type after the name",
+        "Type? might be nil; unwrap it with if let or guard let",
+        "[Book] is an array; [String: Int] is a dictionary",
+        "{ $0.pages > 100 } is a closure; $0 is its first argument",
+        "Argument labels like minPages: are part of how a call reads"
+      ]
+    }
+  ]
+}

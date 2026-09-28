@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 3,
+  "id": "rust",
+  "name": "Rust",
+  "tagline": "Memory-safe systems programming without a garbage collector.",
+  "usedFor": [
+    "Systems tools and command-line programs",
+    "Browsers, operating systems and embedded devices",
+    "WebAssembly and high-performance services"
+  ],
+  "pros": [
+    "The compiler prevents whole classes of memory bugs",
+    "As fast as C and C++",
+    "Excellent tooling with Cargo"
+  ],
+  "cons": [
+    "A steep learning curve (ownership and lifetimes)",
+    "Slower compile times",
+    "Fewer libraries than older languages in some areas"
+  ],
+  "links": [
+    { "label": "Rust", "url": "https://www.rust-lang.org/", "kind": "official-site" },
+    { "label": "Rust Foundation", "url": "https://foundation.rust-lang.org/", "kind": "organization" },
+    { "label": "The Rust Programming Language", "url": "https://doc.rust-lang.org/book/", "kind": "docs" }
+  ]
+}

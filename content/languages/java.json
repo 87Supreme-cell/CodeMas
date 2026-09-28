@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 3,
+  "id": "java",
+  "name": "Java",
+  "tagline": "A long-lived workhorse for large back-end systems and Android.",
+  "usedFor": [
+    "Enterprise back ends and banking systems",
+    "Android apps",
+    "Big data tools (Hadoop, Kafka)"
+  ],
+  "pros": [
+    "Mature, fast and very stable",
+    "Strong typing and excellent tooling",
+    "A huge ecosystem and job market"
+  ],
+  "cons": [
+    "More verbose than newer languages",
+    "Startup time and memory use can be high",
+    "Older codebases can be heavy with boilerplate"
+  ],
+  "links": [
+    { "label": "dev.java", "url": "https://dev.java/", "kind": "official-site" },
+    { "label": "OpenJDK", "url": "https://openjdk.org/", "kind": "organization" },
+    { "label": "Java documentation (Oracle)", "url": "https://docs.oracle.com/en/java/", "kind": "docs" }
+  ]
+}

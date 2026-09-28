@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 3,
+  "id": "sql",
+  "name": "SQL",
+  "tagline": "The standard language for asking questions of databases.",
+  "usedFor": [
+    "Querying and reporting on business data",
+    "Storing app data in databases like PostgreSQL and SQLite",
+    "Data analysis and dashboards"
+  ],
+  "pros": [
+    "Describes what you want, not how to get it",
+    "Works across nearly every relational database",
+    "Decades of tools and know-how"
+  ],
+  "cons": [
+    "Each database has its own dialect and extras",
+    "Complex queries can be hard to read",
+    "Easy to write slow queries without realising"
+  ],
+  "links": [
+    { "label": "ISO/IEC 9075: the SQL standard", "url": "https://www.iso.org/standard/76583.html", "kind": "official-site" },
+    { "label": "PostgreSQL SQL reference", "url": "https://www.postgresql.org/docs/current/sql.html", "kind": "docs" },
+    { "label": "SQLite SQL reference", "url": "https://www.sqlite.org/lang.html", "kind": "docs" }
+  ]
+}

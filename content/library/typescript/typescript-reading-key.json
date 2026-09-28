@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 3,
+  "id": "typescript-reading-key",
+  "languageId": "typescript",
+  "title": "Reading TypeScript at a glance",
+  "summary": "The shapes you'll see in almost every TypeScript file, and how to read them.",
+  "sections": [
+    {
+      "id": "typescript-reading-key.overview",
+      "kind": "text",
+      "title": "How TypeScript looks",
+      "body": "TypeScript is JavaScript with type annotations after names, like title: string. The types disappear when the code is compiled to JavaScript.\n\nA | between types means either one, and undefined or null in a type means the value might be missing."
+    },
+    {
+      "id": "typescript-reading-key.shape",
+      "kind": "code",
+      "title": "A typical file",
+      "body": "A type and an exported function that filters an array.",
+      "code": {
+        "language": "typescript",
+        "variant": "good",
+        "source": "type Book = {\n  readonly title: string;\n  readonly pages: number;\n};\n\nexport function longBooks(books: readonly Book[], minPages = 300): Book[] {\n  return books.filter((book) => book.pages >= minPages);\n}\n",
+        "expectedOutput": null,
+        "explanation": "type names a shape, readonly stops changes, and the arrow function passed to filter keeps books with enough pages. export makes the function usable from other files."
+      }
+    },
+    {
+      "id": "typescript-reading-key.syntax",
+      "kind": "checklist",
+      "title": "Reading key",
+      "body": "Spot these and most TypeScript reads itself.",
+      "items": [
+        "name: Type puts the type after the name",
+        "A | B means a value of either type",
+        "const can't be reassigned; let can",
+        "(x) => x + 1 is an arrow function",
+        "?. stops early if a value is null or undefined",
+        "import and export share code between files"
+      ]
+    }
+  ]
+}

@@ -5,7 +5,9 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:reading_good_code/domain/models/language_profile.dart';
 import 'package:reading_good_code/domain/models/lesson.dart';
+import 'package:reading_good_code/domain/models/library_guide.dart';
 import 'package:reading_good_code/domain/models/quiz.dart';
 
 Map<String, Map<String, Object?>> _readDirectory(String path) => {
@@ -14,6 +16,18 @@ Map<String, Map<String, Object?>> _readDirectory(String path) => {
           .whereType<File>()
           .where((f) => f.path.endsWith('.json')))
         file.uri.pathSegments.last.replaceAll('.json', ''):
+            jsonDecode(file.readAsStringSync()) as Map<String, Object?>,
+    };
+
+/// Guide files keyed by "<folder>/<file name>", since guides live in one
+/// folder per language.
+Map<String, Map<String, Object?>> _readGuides() => {
+      for (final file in Directory('content/library')
+          .listSync(recursive: true)
+          .whereType<File>()
+          .where((f) => f.path.endsWith('.json')))
+        '${file.parent.uri.pathSegments.where((s) => s.isNotEmpty).last}/'
+                '${file.uri.pathSegments.last.replaceAll('.json', '')}':
             jsonDecode(file.readAsStringSync()) as Map<String, Object?>,
     };
 
@@ -71,6 +85,63 @@ void main() {
       for (final json in quizJson.values) {
         final ids = Quiz.fromJson(json).questions.map((q) => q.id).toList();
         expect(ids.toSet(), hasLength(ids.length));
+      }
+    });
+  });
+
+  group('languages', () {
+    final profiles = {
+      for (final entry in _readDirectory('content/languages').entries)
+        entry.key: LanguageProfile.fromJson(entry.value),
+    };
+
+    test('every code language has a profile named after it', () {
+      expect(profiles.keys.toSet(),
+          CodeLanguage.values.map((l) => l.name).toSet());
+      for (final MapEntry(key: fileName, value: profile) in profiles.entries) {
+        expect(profile.language.name, fileName);
+      }
+    });
+  });
+
+  group('library', () {
+    final guideJson = _readGuides();
+    final guides = {
+      for (final entry in guideJson.entries)
+        entry.key: LibraryGuide.fromJson(entry.value),
+    };
+
+    test('each guide id equals its file name and its folder is its language',
+        () {
+      for (final MapEntry(key: path, value: guide) in guides.entries) {
+        final [folder, fileName] = path.split('/');
+        expect(guide.id, fileName);
+        expect(guide.language.name, folder);
+      }
+    });
+
+    test('guide ids are unique', () {
+      final ids = guides.values.map((g) => g.id).toList();
+      expect(ids.toSet(), hasLength(ids.length));
+    });
+
+    test('section ids are unique across lessons and guides', () {
+      final ids = [
+        for (final json in lessonJson.values)
+          for (final section in Lesson.fromJson(json).sections) section.id,
+        for (final guide in guides.values)
+          for (final section in guide.sections) section.id,
+      ];
+      expect(ids.toSet(), hasLength(ids.length));
+    });
+
+    test('every library folder is listed as an asset in pubspec.yaml', () {
+      // Flutter asset folders aren't recursive, so each needs its own entry.
+      final pubspec = File('pubspec.yaml').readAsStringSync();
+      for (final folder
+          in Directory('content/library').listSync().whereType<Directory>()) {
+        final name = folder.uri.pathSegments.where((s) => s.isNotEmpty).last;
+        expect(pubspec, contains('- content/library/$name/'));
       }
     });
   });

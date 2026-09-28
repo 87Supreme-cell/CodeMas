@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 3,
+  "id": "json",
+  "name": "JSON",
+  "tagline": "The plain-text format apps use to exchange data.",
+  "usedFor": [
+    "Data sent between apps and web APIs",
+    "Configuration files",
+    "Content files, like this app's lessons"
+  ],
+  "pros": [
+    "Easy for people and programs to read",
+    "Supported by every major language",
+    "A small set of rules"
+  ],
+  "cons": [
+    "No comments allowed",
+    "No dates or other rich types built in",
+    "One missing comma breaks the whole file"
+  ],
+  "links": [
+    { "label": "JSON.org", "url": "https://www.json.org/", "kind": "official-site" },
+    { "label": "Ecma International: ECMA-404", "url": "https://ecma-international.org/publications-and-standards/standards/ecma-404/", "kind": "organization" },
+    { "label": "RFC 8259 (IETF)", "url": "https://www.rfc-editor.org/rfc/rfc8259", "kind": "docs" }
+  ]
+}

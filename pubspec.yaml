@@ -23,6 +23,13 @@ flutter:
   assets:
     - content/lessons/
     - content/quizzes/
+    - content/languages/
+    - content/library/dart/
+    - content/library/java/
+    - content/library/python/
+    - content/library/rust/
+    - content/library/swift/
+    - content/library/typescript/
     - assets/fonts/OFL.txt
   fonts:
     - family: JetBrainsMono

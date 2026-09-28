@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 3,
+  "id": "typescript",
+  "name": "TypeScript",
+  "tagline": "JavaScript with types, so mistakes show up before the code runs.",
+  "usedFor": [
+    "Web front ends (React, Angular, Vue)",
+    "Node.js servers and tools",
+    "Browser extensions and desktop apps (Electron)"
+  ],
+  "pros": [
+    "Catches many bugs before the code runs",
+    "Runs anywhere JavaScript runs",
+    "Great editor support: autocomplete and safe renames"
+  ],
+  "cons": [
+    "Needs a build step to turn it into JavaScript",
+    "Types can be bypassed with any",
+    "The type system can get complex"
+  ],
+  "links": [
+    { "label": "TypeScript", "url": "https://www.typescriptlang.org/", "kind": "official-site" },
+    { "label": "TypeScript on GitHub (Microsoft)", "url": "https://github.com/microsoft/TypeScript", "kind": "organization" },
+    { "label": "The TypeScript Handbook", "url": "https://www.typescriptlang.org/docs/handbook/intro.html", "kind": "docs" }
+  ]
+}

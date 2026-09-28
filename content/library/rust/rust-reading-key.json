@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 3,
+  "id": "rust-reading-key",
+  "languageId": "rust",
+  "title": "Reading Rust at a glance",
+  "summary": "The shapes you'll see in almost every Rust file, and how to read them.",
+  "sections": [
+    {
+      "id": "rust-reading-key.overview",
+      "kind": "text",
+      "title": "How Rust looks",
+      "body": "Rust looks like C with extra markers for ownership. & borrows a value without taking it, and mut marks the few things that can change.\n\nFunctions that can fail return Result, and values that might be missing are Option."
+    },
+    {
+      "id": "rust-reading-key.shape",
+      "kind": "code",
+      "title": "A typical file",
+      "body": "A struct and a function that borrows a slice and filters it.",
+      "code": {
+        "language": "rust",
+        "variant": "good",
+        "source": "pub struct Book {\n    pub title: String,\n    pub pages: u32,\n}\n\npub fn long_books(books: &[Book], min_pages: u32) -> Vec<&Book> {\n    books.iter().filter(|book| book.pages >= min_pages).collect()\n}\n",
+        "expectedOutput": null,
+        "explanation": "&[Book] borrows a slice of books, Vec<&Book> returns references to the long ones, and the last expression without a semicolon is the return value."
+      }
+    },
+    {
+      "id": "rust-reading-key.syntax",
+      "kind": "checklist",
+      "title": "Reading key",
+      "body": "Spot these and most Rust reads itself.",
+      "items": [
+        "let can't change; let mut can",
+        "& borrows a value; &mut borrows it so it can be changed",
+        "Option<T> is Some(value) or None; Result<T, E> is Ok or Err",
+        "? returns an error to the caller early",
+        "|x| x + 1 is a closure",
+        "The last expression without a semicolon is the return value"
+      ]
+    }
+  ]
+}

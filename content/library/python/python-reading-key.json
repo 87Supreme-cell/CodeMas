@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 3,
+  "id": "python-reading-key",
+  "languageId": "python",
+  "title": "Reading Python at a glance",
+  "summary": "The shapes you'll see in almost every Python file, and how to read them.",
+  "sections": [
+    {
+      "id": "python-reading-key.overview",
+      "kind": "text",
+      "title": "How a Python file is laid out",
+      "body": "Python uses indentation instead of braces: everything indented under a line ending in a colon belongs to it.\n\nMost files follow the same order: imports, constants, classes and functions, then the code that runs."
+    },
+    {
+      "id": "python-reading-key.shape",
+      "kind": "code",
+      "title": "A typical file",
+      "body": "Read it top to bottom, the way Python does.",
+      "code": {
+        "language": "python",
+        "variant": "good",
+        "source": "from dataclasses import dataclass\n\nMAX_ITEMS = 50\n\n\n@dataclass(frozen=True)\nclass Book:\n    title: str\n    pages: int\n\n\ndef long_books(books: list[Book], min_pages: int = 300) -> list[Book]:\n    return [book for book in books if book.pages >= min_pages]\n",
+        "expectedOutput": null,
+        "explanation": "Imports first, then a constant in capitals, a frozen dataclass, and a function with type hints. The list comprehension reads as \"each book in books, if it has enough pages\"."
+      }
+    },
+    {
+      "id": "python-reading-key.syntax",
+      "kind": "checklist",
+      "title": "Reading key",
+      "body": "Spot these and most Python reads itself.",
+      "items": [
+        "def name(...) -> Type: declares a function and what it returns",
+        "x: int after a name is a type hint; tools like mypy check it, Python doesn't",
+        "[x for x in items if ...] builds a new list from an old one",
+        "Indentation, not braces, shows what belongs to a block",
+        "None means no value; check it with is None",
+        "UPPER_CASE names are constants by convention"
+      ]
+    }
+  ]
+}

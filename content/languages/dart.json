@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 3,
+  "id": "dart",
+  "name": "Dart",
+  "tagline": "The language behind Flutter, including this app.",
+  "usedFor": [
+    "Cross-platform apps with Flutter",
+    "Web apps compiled to JavaScript or WebAssembly",
+    "Command-line tools and servers"
+  ],
+  "pros": [
+    "Sound null safety catches missing values before the code runs",
+    "Hot reload makes UI work fast",
+    "One codebase for phone, web and desktop"
+  ],
+  "cons": [
+    "Used mostly with Flutter; a smaller ecosystem elsewhere",
+    "Fewer jobs than Java or Python",
+    "A younger package ecosystem"
+  ],
+  "links": [
+    { "label": "Dart", "url": "https://dart.dev/", "kind": "official-site" },
+    { "label": "Dart on GitHub (Google)", "url": "https://github.com/dart-lang", "kind": "organization" },
+    { "label": "Dart language tour", "url": "https://dart.dev/language", "kind": "docs" }
+  ]
+}

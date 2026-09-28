@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 3,
+  "id": "html",
+  "name": "HTML",
+  "tagline": "The structure of every web page.",
+  "usedFor": [
+    "Web pages and web apps",
+    "Emails",
+    "Documentation sites"
+  ],
+  "pros": [
+    "Every browser understands it",
+    "Simple to start: text plus tags",
+    "Semantic tags help accessibility and search"
+  ],
+  "cons": [
+    "Describes structure only; styling and behaviour need CSS and JavaScript",
+    "Browsers forgive mistakes, which hides them",
+    "Accessibility takes deliberate care"
+  ],
+  "links": [
+    { "label": "HTML Living Standard (WHATWG)", "url": "https://html.spec.whatwg.org/", "kind": "official-site" },
+    { "label": "WHATWG", "url": "https://whatwg.org/", "kind": "organization" },
+    { "label": "W3C", "url": "https://www.w3.org/", "kind": "organization" },
+    { "label": "MDN: HTML", "url": "https://developer.mozilla.org/en-US/docs/Web/HTML", "kind": "docs" }
+  ]
+}
