@@ -88,10 +88,12 @@ per lesson.
 | Method | Behaviour |
 |---|---|
 | `getRecent()` | The list, newest first |
-| `getResumePoint()` | The first entry, or null. Kept so existing callers don't change |
 | `saveResumePoint(point)` | Removes any entry for `point.lessonId`, puts `point` first, trims to 5 |
 | `removeRecent(lessonId)` | Drops one entry (a lesson or section that no longer exists) |
 | `clearRecent()` | Empties the list; replaces `clearResumePoint()` (used by Settings reset) |
+
+`getResumePoint()` is removed: its only caller, the home page, now reads
+`getRecent()`.
 
 Migration: when `session.recent` is absent and the old `session.resume`
 key holds a valid point, the list is seeded with it, written, and the old
