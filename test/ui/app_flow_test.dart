@@ -228,4 +228,23 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('final is set once'), findsOneWidget);
   });
+
+  testWidgets('Resources opens official links, and says so if one fails',
+      (tester) async {
+    final links = FakeLinkLauncher();
+    await tester.pumpWidget(testApp(links: links));
+    await tester.pumpAndSettle();
+    await startLearning(tester, CodeLanguage.dart);
+    await tester.tap(find.byKey(const ValueKey('tab-resources')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('link-https://dart.dev/')));
+    await tester.pumpAndSettle();
+    expect(links.opened, ['https://dart.dev/']);
+
+    links.succeed = false;
+    await tester.tap(find.byKey(const ValueKey('link-https://dart.dev/')));
+    await tester.pumpAndSettle();
+    expect(find.text("Couldn't open https://dart.dev/"), findsOneWidget);
+  });
 }

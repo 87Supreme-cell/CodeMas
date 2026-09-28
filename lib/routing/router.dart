@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -18,6 +17,8 @@ import '../ui/library/widgets/guide_screen.dart';
 import '../ui/library/widgets/library_screen.dart';
 import '../ui/quiz/view_models/quiz_viewmodel.dart';
 import '../ui/quiz/widgets/quiz_screen.dart';
+import '../ui/resources/view_models/resources_viewmodel.dart';
+import '../ui/resources/widgets/resources_screen.dart';
 import '../ui/shell/widgets/app_shell.dart';
 import 'routes.dart';
 
@@ -155,11 +156,11 @@ GoRouter buildRouter({required SessionViewModel session}) => GoRouter(
               routes: [
                 GoRoute(
                   path: Routes.resources,
-                  builder: (context, state) => const ComingNextScreen(
-                    title: 'Resources',
-                    icon: Icons.public_outlined,
-                    headline: 'Official homes of every language',
-                    points: ['Links to official sites and organisations'],
+                  builder: (context, state) => ResourcesScreen(
+                    viewModel: ResourcesViewModel(
+                      languageRepository: context.read(),
+                      focus: session.language,
+                    ),
                   ),
                 ),
               ],
