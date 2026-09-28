@@ -36,9 +36,10 @@ offline.
 - **Pick your language.** The landing page lists ten languages. Each one
   opens a short profile (what it's typically used for, its pros and cons, and
   its official home) before you start.
-- **Five tabs.** Learn (lessons focused on your language, with the others
-  folded away), Library (reading keys for each language), Teacher and Extra
-  credit (coming next), and Resources (official sites and organisations).
+- **Five tabs, plus Home.** Learn (lessons focused on your language, with
+  the others folded away), Library (reading keys for each language), Teacher
+  and Extra credit (coming next), and Resources (official sites and
+  organisations). Home, first in the tab bar, goes back to the landing page.
 - **Resume and recent lessons.** The Continue card picks up exactly where you
   left off, and the Recent page lists the last five lessons you opened.
 - **Progress.** Lessons done, sections read and your quiz average, for your
@@ -55,7 +56,7 @@ offline.
   <tr>
     <td align="center"><img src="docs/screenshots/real-world-card.png" width="240" alt="An explanation followed by an In the real world card"><br>Real-world card after a reveal</td>
     <td align="center"><img src="docs/screenshots/quiz-answered.png" width="240" alt="An answered quiz question with its real-world example"><br>Answered quiz question</td>
-    <td align="center"><img src="docs/screenshots/theme-picker.png" width="240" alt="The theme picker sheet"><br>Theme picker</td>
+    <td align="center"><img src="docs/screenshots/theme-picker.png" width="240" alt="The Settings screen with the theme picker"><br>Settings and themes</td>
   </tr>
 </table>
 
