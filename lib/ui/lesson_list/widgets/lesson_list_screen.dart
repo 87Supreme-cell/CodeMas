@@ -6,6 +6,7 @@ import '../../core/themes/app_palette.dart';
 import '../../core/ui/glass_panel.dart';
 import '../../core/ui/load_state_view.dart';
 import '../../core/ui/pill_chip.dart';
+import '../../core/ui/reload_when_revisited.dart';
 import '../../core/ui/tab_app_bar.dart';
 import '../view_models/lesson_list_viewmodel.dart';
 
@@ -14,57 +15,61 @@ class LessonListScreen extends StatelessWidget {
 
   final LessonListViewModel viewModel;
 
+  // Reloads when a lesson opened from here closes, to show new progress.
   @override
-  Widget build(BuildContext context) => Scaffold(
-        appBar: TabAppBar(
-          title: 'Learn',
-          onSettingsReturn: viewModel.load.execute,
-        ),
-        body: LoadStateView(
-          command: viewModel.load,
-          onRetry: viewModel.load.execute,
-          builder: (context) => ListenableBuilder(
-            listenable: viewModel,
-            builder: (context, _) {
-              if (viewModel.items.isEmpty) {
-                return ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-                  children: [
-                    GlassPanel(
-                      padding: const EdgeInsets.all(20),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'No ${viewModel.focus?.label ?? ''} lessons yet',
-                            style: Theme.of(context).textTheme.titleLarge,
-                          ),
-                          const SizedBox(height: 8),
-                          const Text(
-                            "They're on the way. Meanwhile, try the Library, "
-                            'or pick another language.',
-                          ),
-                          const SizedBox(height: 12),
-                          OutlinedButton(
-                            onPressed: () => context.go(Routes.home),
-                            child: const Text('Pick another language'),
-                          ),
-                        ],
+  Widget build(BuildContext context) => ReloadWhenRevisited(
+        onRevisit: viewModel.load.execute,
+        child: Scaffold(
+          appBar: TabAppBar(
+            title: 'Learn',
+            onSettingsReturn: viewModel.load.execute,
+          ),
+          body: LoadStateView(
+            command: viewModel.load,
+            onRetry: viewModel.load.execute,
+            builder: (context) => ListenableBuilder(
+              listenable: viewModel,
+              builder: (context, _) {
+                if (viewModel.items.isEmpty) {
+                  return ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+                    children: [
+                      GlassPanel(
+                        padding: const EdgeInsets.all(20),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'No ${viewModel.focus?.label ?? ''} lessons yet',
+                              style: Theme.of(context).textTheme.titleLarge,
+                            ),
+                            const SizedBox(height: 8),
+                            const Text(
+                              "They're on the way. Meanwhile, try the Library, "
+                              'or pick another language.',
+                            ),
+                            const SizedBox(height: 12),
+                            OutlinedButton(
+                              onPressed: () => context.go(Routes.home),
+                              child: const Text('Pick another language'),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  );
+                }
+                return ListView.separated(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+                  itemCount: viewModel.items.length,
+                  separatorBuilder: (_, __) => const SizedBox(height: 14),
+                  itemBuilder: (context, index) => _LessonCard(
+                    item: viewModel.items[index],
+                    number: index + 1,
+                  ),
                 );
-              }
-              return ListView.separated(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-                itemCount: viewModel.items.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 14),
-                itemBuilder: (context, index) => _LessonCard(
-                  item: viewModel.items[index],
-                  number: index + 1,
-                ),
-              );
-            },
+              },
+            ),
           ),
         ),
       );

@@ -559,4 +559,22 @@ void main() {
             .pixels,
         offsetBefore);
   });
+
+  // The Learn list is kept while a lesson is open over it, so it has to
+  // reload when the lesson closes to show what the learner just read.
+  testWidgets('the Learn list shows new progress after closing a lesson',
+      (tester) async {
+    await tester.pumpWidget(testApp());
+    await tester.pumpAndSettle();
+    await startLearning(tester, CodeLanguage.dart);
+    expect(find.text('Not started'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('lesson-card-sample')));
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    expect(find.text('Not started'), findsNothing);
+    expect(find.text('In progress'), findsOneWidget);
+  });
 }
