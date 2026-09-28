@@ -8,6 +8,7 @@ import '../../core/ui/load_state_view.dart';
 import '../../core/ui/real_world_card.dart';
 import '../../core/ui/settings_button.dart';
 import '../view_models/quiz_viewmodel.dart';
+import 'quiz_coaching_sheet.dart';
 
 const double _choiceRadius = 16;
 
@@ -20,7 +21,10 @@ class QuizScreen extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(
           title: const Text('Quiz'),
-          actions: const [SettingsButton()],
+          actions: [
+            _AskTeacherAction(viewModel: viewModel),
+            const SettingsButton(),
+          ],
         ),
         body: LoadStateView(
           command: viewModel.load,
@@ -32,6 +36,35 @@ class QuizScreen extends StatelessWidget {
                 : _QuestionView(viewModel: viewModel),
           ),
         ),
+      );
+}
+
+/// The quiz's "Ask the teacher". It only coaches a question once it has
+/// been answered, so it never gives the answer away.
+class _AskTeacherAction extends StatelessWidget {
+  const _AskTeacherAction({required this.viewModel});
+
+  final QuizViewModel viewModel;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: viewModel,
+        builder: (context, _) {
+          if (!viewModel.hasTeacherNotes || viewModel.isFinished) {
+            return const SizedBox.shrink();
+          }
+          final canAsk =
+              viewModel.isAnswered && viewModel.currentCoaching.isNotEmpty;
+          return IconButton(
+            key: const ValueKey('ask-teacher-quiz'),
+            tooltip: canAsk
+                ? 'Ask the teacher'
+                : 'Answer first, then ask the teacher',
+            icon: const Icon(Icons.forum_outlined),
+            onPressed:
+                canAsk ? () => showQuizCoaching(context, viewModel) : null,
+          );
+        },
       );
 }
 
@@ -69,8 +102,8 @@ class _QuestionView extends StatelessWidget {
               const SizedBox(height: 8),
               Text(
                 question.prompt,
-                style: textTheme.titleLarge
-                    ?.copyWith(fontWeight: FontWeight.w700),
+                style:
+                    textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 16),
               for (final (index, choice) in question.choices.indexed)
@@ -106,6 +139,15 @@ class _QuestionView extends StatelessWidget {
                     example: example,
                   ),
                 ],
+                if (viewModel.selectedCoaching case final coaching?) ...[
+                  const SizedBox(height: 12),
+                  TemptingNote(
+                    coaching: coaching,
+                    sectionTitle: viewModel.sectionTitle(coaching.reread),
+                    onReread: () => rereadSection(
+                        context, viewModel.lessonId, coaching.reread),
+                  ),
+                ],
               ],
             ],
           ),
@@ -122,7 +164,8 @@ class _QuestionView extends StatelessWidget {
     );
   }
 
-  _ChoiceState _choiceState(Question question, Choice choice, String? selected) {
+  _ChoiceState _choiceState(
+      Question question, Choice choice, String? selected) {
     if (selected == null) return _ChoiceState.open;
     if (question.isCorrect(choice.id)) return _ChoiceState.correct;
     if (choice.id == selected) return _ChoiceState.wrong;

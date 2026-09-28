@@ -2,12 +2,17 @@ import 'package:flutter/foundation.dart';
 
 import '../../../data/repositories/lesson/lesson_repository.dart';
 import '../../../data/repositories/progress/progress_repository.dart';
+import '../../../data/repositories/teacher/teacher_repository.dart';
 import '../../../domain/models/lesson.dart';
 import '../../../domain/models/progress.dart';
 import '../../../domain/models/quiz.dart';
+import '../../../domain/models/teacher_notes.dart';
 import '../../../utils/clock.dart';
 import '../../../utils/command.dart';
 import '../../../utils/result.dart';
+
+/// A wrong choice of the current question, with the teacher's note on it.
+typedef CoachedChoice = ({Choice choice, ChoiceCoaching coaching});
 
 /// Runs one attempt at a lesson's quiz. Grading uses only the answer key
 /// (`correctChoiceId`); nothing else can mark an answer right or wrong.
@@ -16,10 +21,12 @@ class QuizViewModel extends ChangeNotifier {
     required this.lessonId,
     required LessonRepository lessonRepository,
     required ProgressRepository progressRepository,
+    required TeacherRepository teacherRepository,
     this.focus,
     Clock clock = DateTime.now,
   })  : _lessonRepository = lessonRepository,
         _progressRepository = progressRepository,
+        _teacherRepository = teacherRepository,
         _clock = clock {
     load = Command0(_load)..execute();
     submit = Command0(_submit);
@@ -33,6 +40,7 @@ class QuizViewModel extends ChangeNotifier {
 
   final LessonRepository _lessonRepository;
   final ProgressRepository _progressRepository;
+  final TeacherRepository _teacherRepository;
   final Clock _clock;
 
   late final Command0<void> load;
@@ -41,6 +49,45 @@ class QuizViewModel extends ChangeNotifier {
   Lesson? _lesson;
   Quiz? _quiz;
   Quiz? get quiz => _quiz;
+
+  TeacherNotes? _notes;
+
+  /// Whether the lesson has teacher notes; without them the quiz shows no
+  /// teacher at all.
+  bool get hasTeacherNotes => _notes != null;
+
+  /// Why the picked choice was tempting, when it was wrong and the lesson
+  /// has notes.
+  ChoiceCoaching? get selectedCoaching {
+    final question = currentQuestion;
+    final selected = selectedChoiceId;
+    if (question == null || selected == null || question.isCorrect(selected)) {
+      return null;
+    }
+    return _notes?.coachingFor(question.id)?.forChoice(selected);
+  }
+
+  /// Every wrong choice of the current question that has coaching, in
+  /// choice order.
+  List<CoachedChoice> get currentCoaching {
+    final question = currentQuestion;
+    final coaching = question == null ? null : _notes?.coachingFor(question.id);
+    if (question == null || coaching == null) return const [];
+    return List<CoachedChoice>.unmodifiable([
+      for (final choice in question.choices)
+        if (coaching.forChoice(choice.id) case final note?
+            when !question.isCorrect(choice.id))
+          (choice: choice, coaching: note),
+    ]);
+  }
+
+  /// The title of [sectionId] in this lesson, for "Reread this part".
+  String? sectionTitle(String sectionId) {
+    for (final section in _lesson?.sections ?? const <Section>[]) {
+      if (section.id == sectionId) return section.title;
+    }
+    return null;
+  }
 
   int _index = 0;
   int get questionIndex => _index;
@@ -106,9 +153,15 @@ class QuizViewModel extends ChangeNotifier {
 
     final quizResult = await _lessonRepository.getQuiz(lesson.quizId);
     if (quizResult case Error(:final error)) return Result.error(error);
+    // No teacher notes (or unreadable ones) only hides the teacher.
+    final notesResult = await _teacherRepository.getNotes(lessonId);
 
     _lesson = lesson;
     _quiz = (quizResult as Ok<Quiz>).value;
+    _notes = switch (notesResult) {
+      Ok(:final value) => value,
+      Error() => null,
+    };
     notifyListeners();
     return const Result.ok(null);
   }
@@ -120,7 +173,8 @@ class QuizViewModel extends ChangeNotifier {
     final progressResult = await _progressRepository.getProgress(lessonId);
     if (progressResult case Error(:final error)) return Result.error(error);
 
-    var progress = (progressResult as Ok<Progress>).value.withQuizAttempt(score);
+    var progress =
+        (progressResult as Ok<Progress>).value.withQuizAttempt(score);
     final allSectionsViewed = lesson
         .sectionsFor(focus)
         .every((s) => progress.sectionsViewed.contains(s.id));

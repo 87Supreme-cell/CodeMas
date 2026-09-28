@@ -193,6 +193,7 @@ GoRouter buildRouter({required SessionViewModel session}) => GoRouter(
                               lessonId: state.pathParameters['lessonId']!,
                               lessonRepository: context.read(),
                               progressRepository: context.read(),
+                              teacherRepository: context.read(),
                               focus: session.language,
                             ),
                             builder: (context, viewModel) => QuizScreen(

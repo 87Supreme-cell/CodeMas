@@ -7,11 +7,15 @@ import '../../testing/fakes.dart';
 
 final _now = DateTime.utc(2026, 1, 1);
 
-Future<QuizViewModel> _loadedViewModel(FakeProgressRepository progress) async {
+Future<QuizViewModel> _loadedViewModel(
+  FakeProgressRepository progress, {
+  FakeTeacherRepository? teacher,
+}) async {
   final viewModel = QuizViewModel(
     lessonId: 'sample',
     lessonRepository: FakeLessonRepository(),
     progressRepository: progress,
+    teacherRepository: teacher ?? FakeTeacherRepository(),
     focus: CodeLanguage.dart,
     clock: () => _now,
   );
@@ -92,6 +96,7 @@ void main() {
       lessonId: 'sample',
       lessonRepository: FakeLessonRepository(),
       progressRepository: progress,
+      teacherRepository: FakeTeacherRepository(),
       clock: () => _now,
     );
     await Future<void>.delayed(Duration.zero);
@@ -126,9 +131,48 @@ void main() {
       lessonId: 'sample',
       lessonRepository: FakeLessonRepository(fail: true),
       progressRepository: FakeProgressRepository(),
+      teacherRepository: FakeTeacherRepository(),
     );
     await Future<void>.delayed(Duration.zero);
 
     expect(viewModel.load.error, isTrue);
+  });
+
+  test('coaches a wrong answer and names the section to reread', () async {
+    final viewModel = await _loadedViewModel(FakeProgressRepository());
+    expect(viewModel.hasTeacherNotes, isTrue);
+    expect(viewModel.selectedCoaching, isNull);
+
+    viewModel.selectChoice('b');
+
+    final coaching = viewModel.selectedCoaching!;
+    expect(coaching.tempting, 'Wrong sounds like it could be a trick.');
+    expect(viewModel.sectionTitle(coaching.reread), 'Some code');
+  });
+
+  test(
+      'a right answer gets no tempting note, but the teacher can still '
+      'explain the wrong choices', () async {
+    final viewModel = await _loadedViewModel(FakeProgressRepository());
+
+    viewModel.selectChoice('a');
+
+    expect(viewModel.selectedCoaching, isNull);
+    expect(viewModel.currentCoaching.map((c) => c.choice.id), ['b']);
+    expect(viewModel.currentCoaching.single.coaching.reread, 'sample.code');
+  });
+
+  test('without teacher notes the quiz has no teacher', () async {
+    final viewModel = await _loadedViewModel(
+      FakeProgressRepository(),
+      teacher: FakeTeacherRepository(notes: const {}),
+    );
+
+    viewModel.selectChoice('b');
+
+    expect(viewModel.load.completed, isTrue);
+    expect(viewModel.hasTeacherNotes, isFalse);
+    expect(viewModel.selectedCoaching, isNull);
+    expect(viewModel.currentCoaching, isEmpty);
   });
 }
