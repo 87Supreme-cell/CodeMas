@@ -19,7 +19,7 @@ Map<String, Map<String, Object?>> _readDirectory(String path) => {
             jsonDecode(file.readAsStringSync()) as Map<String, Object?>,
     };
 
-/// Guide files keyed by "<folder>/<file name>", since guides live in one
+/// Guide files keyed by `<folder>/<file name>`, since guides live in one
 /// folder per language.
 Map<String, Map<String, Object?>> _readGuides() => {
       for (final file in Directory('content/library')
