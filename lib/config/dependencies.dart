@@ -19,6 +19,7 @@ import '../data/services/content_service.dart';
 import '../data/services/progress_service.dart';
 import '../data/services/session_service.dart';
 import '../data/services/theme_service.dart';
+import '../ui/core/links/link_launcher.dart';
 import '../ui/core/view_models/session_viewmodel.dart';
 import '../ui/core/view_models/theme_viewmodel.dart';
 
@@ -59,6 +60,7 @@ List<SingleChildWidget> providersLocal({
         create: (context) =>
             SessionRepositoryLocal(sessionService: context.read()),
       ),
+      Provider<LinkLauncher>(create: (_) => const UrlLinkLauncher()),
       ...appViewModels,
     ];
 

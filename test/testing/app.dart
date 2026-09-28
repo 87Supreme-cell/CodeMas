@@ -9,6 +9,7 @@ import 'package:reading_good_code/data/repositories/session/session_repository.d
 import 'package:reading_good_code/data/repositories/theme/theme_repository.dart';
 import 'package:reading_good_code/main.dart';
 import 'package:reading_good_code/routing/router.dart';
+import 'package:reading_good_code/ui/core/links/link_launcher.dart';
 
 import 'fakes.dart';
 
@@ -21,6 +22,7 @@ Widget testApp({
   FakeSessionRepository? session,
   FakeLanguageRepository? languages,
   FakeLibraryRepository? library,
+  FakeLinkLauncher? links,
 }) =>
     MultiProvider(
       providers: [
@@ -35,6 +37,7 @@ Widget testApp({
             value: languages ?? FakeLanguageRepository()),
         Provider<LibraryRepository>.value(
             value: library ?? FakeLibraryRepository()),
+        Provider<LinkLauncher>.value(value: links ?? FakeLinkLauncher()),
         ...appViewModels,
       ],
       child: ReadingGoodCodeApp(router: buildRouter()),

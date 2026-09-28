@@ -12,6 +12,7 @@ import 'package:reading_good_code/domain/models/quiz.dart';
 import 'package:reading_good_code/domain/models/real_world_example.dart';
 import 'package:reading_good_code/domain/models/resume_point.dart';
 import 'package:reading_good_code/domain/models/theme_choice.dart';
+import 'package:reading_good_code/ui/core/links/link_launcher.dart';
 import 'package:reading_good_code/utils/result.dart';
 
 const sampleLesson = Lesson(
@@ -268,5 +269,16 @@ class FakeSessionRepository implements SessionRepository {
   Future<Result<void>> clearResumePoint() async {
     resume = null;
     return const Result.ok(null);
+  }
+}
+
+class FakeLinkLauncher implements LinkLauncher {
+  final List<String> opened = [];
+  bool succeed = true;
+
+  @override
+  Future<bool> open(String url) async {
+    opened.add(url);
+    return succeed;
   }
 }
