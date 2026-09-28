@@ -9,6 +9,7 @@ import 'config/dependencies.dart';
 import 'routing/router.dart';
 import 'ui/core/themes/app_theme.dart';
 import 'ui/core/ui/themed_background.dart';
+import 'ui/core/view_models/session_viewmodel.dart';
 import 'ui/core/view_models/theme_viewmodel.dart';
 
 Future<void> main() async {
@@ -24,21 +25,35 @@ Future<void> main() async {
   runApp(
     MultiProvider(
       providers: providersLocal(preferences: preferences),
-      child: ReadingGoodCodeApp(router: buildRouter()),
+      child: const ReadingGoodCodeApp(),
     ),
   );
 }
 
-class ReadingGoodCodeApp extends StatelessWidget {
-  const ReadingGoodCodeApp({required this.router, super.key});
+class ReadingGoodCodeApp extends StatefulWidget {
+  const ReadingGoodCodeApp({super.key});
 
-  final GoRouter router;
+  @override
+  State<ReadingGoodCodeApp> createState() => _ReadingGoodCodeAppState();
+}
+
+class _ReadingGoodCodeAppState extends State<ReadingGoodCodeApp> {
+  // Built once, from the session above it, so the router can redirect to
+  // the home page until a language is chosen.
+  late final GoRouter _router =
+      buildRouter(session: context.read<SessionViewModel>());
+
+  @override
+  void dispose() {
+    _router.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) => MaterialApp.router(
         title: 'Reading Good Code',
         theme: AppTheme.build(context.watch<ThemeViewModel>().choice),
-        routerConfig: router,
+        routerConfig: _router,
         debugShowCheckedModeBanner: false,
         builder: (context, child) =>
             ThemedBackground(child: child ?? const SizedBox.shrink()),

@@ -8,8 +8,8 @@ import 'package:reading_good_code/data/repositories/library/library_repository.d
 import 'package:reading_good_code/data/repositories/progress/progress_repository.dart';
 import 'package:reading_good_code/data/repositories/session/session_repository.dart';
 import 'package:reading_good_code/data/repositories/theme/theme_repository.dart';
+import 'package:reading_good_code/domain/models/lesson.dart';
 import 'package:reading_good_code/main.dart';
-import 'package:reading_good_code/routing/router.dart';
 import 'package:reading_good_code/ui/core/links/link_launcher.dart';
 
 import 'fakes.dart';
@@ -41,7 +41,7 @@ Widget testApp({
         Provider<LinkLauncher>.value(value: links ?? FakeLinkLauncher()),
         ...appViewModels,
       ],
-      child: ReadingGoodCodeApp(router: buildRouter()),
+      child: const ReadingGoodCodeApp(),
     );
 
 /// Sets the test window to [size] in logical pixels until the test ends.
@@ -49,4 +49,18 @@ void setScreenSize(WidgetTester tester, Size size) {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
+}
+
+/// From the home page: pick [language], then confirm on its profile page.
+Future<void> startLearning(WidgetTester tester, CodeLanguage language) async {
+  final card = find.byKey(ValueKey('language-card-${language.name}'));
+  await tester.ensureVisible(card);
+  await tester.pumpAndSettle();
+  await tester.tap(card);
+  await tester.pumpAndSettle();
+  final start = find.byKey(const ValueKey('start-learning'));
+  await tester.ensureVisible(start);
+  await tester.pumpAndSettle();
+  await tester.tap(start);
+  await tester.pumpAndSettle();
 }

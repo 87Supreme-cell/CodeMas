@@ -2,6 +2,7 @@
 // fake repositories: lesson list -> lesson -> predict/reveal -> quiz -> result.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:reading_good_code/domain/models/lesson.dart';
 import 'package:reading_good_code/domain/models/theme_choice.dart';
 import 'package:reading_good_code/ui/core/themes/app_palette.dart';
 
@@ -20,6 +21,7 @@ void main() {
       testApp(lessons: FakeLessonRepository(), progress: progress),
     );
     await tester.pumpAndSettle();
+    await startLearning(tester, CodeLanguage.dart);
 
     // Lesson list
     expect(find.text('Sample lesson'), findsOneWidget);
@@ -101,7 +103,7 @@ void main() {
     await tester.tap(find.text('Retry'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Sample lesson'), findsOneWidget);
+    expect(find.text('What do you want to learn?'), findsOneWidget);
   });
 
   testWidgets('opens on the saved theme', (tester) async {
@@ -137,5 +139,45 @@ void main() {
 
     expect(_paletteOnScreen(tester), same(AppPalette.cyberpunk));
     expect(theme.saved, ThemeChoice.cyberpunk);
+  });
+
+  testWidgets('first launch: pick a language, confirm, and land on Learn',
+      (tester) async {
+    final session = FakeSessionRepository();
+    await tester.pumpWidget(testApp(session: session));
+    await tester.pumpAndSettle();
+
+    expect(find.text('What do you want to learn?'), findsOneWidget);
+    expect(find.text('1 lesson'), findsOneWidget);
+    expect(find.text('Lessons coming soon'), findsOneWidget);
+    expect(find.byKey(const ValueKey('resume-card')), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('language-card-dart')));
+    await tester.pumpAndSettle();
+    expect(find.text('Dart at a glance'), findsOneWidget);
+    expect(find.text('Typically used for'), findsOneWidget);
+    expect(find.text('Flutter apps'), findsOneWidget);
+
+    final start = find.byKey(const ValueKey('start-learning'));
+    await tester.ensureVisible(start);
+    await tester.tap(start);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Sample lesson'), findsOneWidget);
+    expect(session.language, CodeLanguage.dart);
+  });
+
+  testWidgets('Pick another goes back to the home page', (tester) async {
+    await tester.pumpWidget(testApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('language-card-csharp')));
+    await tester.pumpAndSettle();
+
+    final back = find.byKey(const ValueKey('pick-another'));
+    await tester.ensureVisible(back);
+    await tester.tap(back);
+    await tester.pumpAndSettle();
+
+    expect(find.text('What do you want to learn?'), findsOneWidget);
   });
 }
