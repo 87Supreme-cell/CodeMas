@@ -67,6 +67,21 @@ extension type const JsonFields(Map<String, Object?> _json) {
     return List.unmodifiable(value.cast<String>());
   }
 
+  /// A required list of [minLength] to [maxLength] non-empty strings.
+  List<String> strings(String key, {int minLength = 1, int? maxLength}) {
+    final value = _json[key];
+    final isValid = value is List &&
+        value.length >= minLength &&
+        (maxLength == null || value.length <= maxLength) &&
+        value.every((item) => item is String && item.isNotEmpty);
+    if (!isValid) {
+      final count =
+          maxLength == null ? 'at least $minLength' : '$minLength to $maxLength';
+      throw FormatException('"$key" must hold $count non-empty strings', value);
+    }
+    return List.unmodifiable(value.cast<String>());
+  }
+
   T oneOf<T extends Enum>(String key, List<T> values) {
     final name = string(key);
     for (final value in values) {
