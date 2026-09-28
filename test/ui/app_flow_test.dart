@@ -528,4 +528,35 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('What do you want to learn?'), findsOneWidget);
   });
+
+  // go_router re-runs a route's builder when the stack changes; building a
+  // fresh view model there swapped the landing page's contents on every
+  // return from Settings, which lost the scroll position.
+  testWidgets('returning from Settings keeps the landing page and its scroll',
+      (tester) async {
+    await tester.pumpWidget(testApp());
+    await tester.pumpAndSettle();
+    HomeScreen homeScreen() =>
+        tester.widget<HomeScreen>(find.byType(HomeScreen));
+    final viewModelBefore = homeScreen().viewModel;
+    final scrollable = find.byType(Scrollable).first;
+    await tester.drag(scrollable, const Offset(0, -300));
+    await tester.pumpAndSettle();
+    final offsetBefore =
+        tester.state<ScrollableState>(scrollable).position.pixels;
+    expect(offsetBefore, greaterThan(0));
+
+    await tester.tap(find.byKey(const ValueKey('settings-button')));
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    expect(homeScreen().viewModel, same(viewModelBefore));
+    expect(
+        tester
+            .state<ScrollableState>(find.byType(Scrollable).first)
+            .position
+            .pixels,
+        offsetBefore);
+  });
 }

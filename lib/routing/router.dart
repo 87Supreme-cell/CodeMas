@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../domain/models/lesson.dart';
 import '../ui/coming_next/widgets/coming_next_screen.dart';
+import '../ui/core/view_model_scope.dart';
 import '../ui/core/view_models/session_viewmodel.dart';
 import '../ui/home/view_models/home_viewmodel.dart';
 import '../ui/home/widgets/home_screen.dart';
@@ -58,22 +59,28 @@ GoRouter buildRouter({required SessionViewModel session}) => GoRouter(
       routes: [
         GoRoute(
           path: Routes.home,
-          builder: (context, state) => HomeScreen(
-            viewModel: HomeViewModel(
+          builder: (context, state) => ViewModelScope(
+            create: (context) => HomeViewModel(
               languageRepository: context.read(),
               lessonRepository: context.read(),
               progressRepository: context.read(),
               sessionRepository: context.read(),
               focus: session.language,
             ),
+            builder: (context, viewModel) => HomeScreen(
+              viewModel: viewModel,
+            ),
           ),
           routes: [
             GoRoute(
               path: Routes.languageSegment,
-              builder: (context, state) => LanguageProfileScreen(
-                viewModel: LanguageProfileViewModel(
+              builder: (context, state) => ViewModelScope(
+                create: (context) => LanguageProfileViewModel(
                   languageId: state.pathParameters['languageId']!,
                   languageRepository: context.read(),
+                ),
+                builder: (context, viewModel) => LanguageProfileScreen(
+                  viewModel: viewModel,
                 ),
               ),
             ),
@@ -81,31 +88,40 @@ GoRouter buildRouter({required SessionViewModel session}) => GoRouter(
         ),
         GoRoute(
           path: Routes.settings,
-          builder: (context, state) => SettingsScreen(
-            viewModel: SettingsViewModel(
+          builder: (context, state) => ViewModelScope(
+            create: (context) => SettingsViewModel(
               progressRepository: context.read(),
               sessionRepository: context.read(),
+            ),
+            builder: (context, viewModel) => SettingsScreen(
+              viewModel: viewModel,
             ),
           ),
         ),
         GoRoute(
           path: Routes.recent,
-          builder: (context, state) => RecentScreen(
-            viewModel: RecentViewModel(
+          builder: (context, state) => ViewModelScope(
+            create: (context) => RecentViewModel(
               lessonRepository: context.read(),
               progressRepository: context.read(),
               sessionRepository: context.read(),
               focus: session.language,
             ),
+            builder: (context, viewModel) => RecentScreen(
+              viewModel: viewModel,
+            ),
           ),
         ),
         GoRoute(
           path: Routes.progress,
-          builder: (context, state) => ProgressScreen(
-            viewModel: ProgressViewModel(
+          builder: (context, state) => ViewModelScope(
+            create: (context) => ProgressViewModel(
               lessonRepository: context.read(),
               progressRepository: context.read(),
               language: session.language,
+            ),
+            builder: (context, viewModel) => ProgressScreen(
+              viewModel: viewModel,
             ),
           ),
         ),
@@ -116,35 +132,45 @@ GoRouter buildRouter({required SessionViewModel session}) => GoRouter(
               routes: [
                 GoRoute(
                   path: Routes.learn,
-                  builder: (context, state) => LessonListScreen(
-                    viewModel: LessonListViewModel(
+                  builder: (context, state) => ViewModelScope(
+                    create: (context) => LessonListViewModel(
                       lessonRepository: context.read(),
                       progressRepository: context.read(),
                       focus: session.language,
+                    ),
+                    builder: (context, viewModel) => LessonListScreen(
+                      viewModel: viewModel,
                     ),
                   ),
                   routes: [
                     GoRoute(
                       path: Routes.lessonSegment,
-                      builder: (context, state) => LessonScreen(
-                        initialSectionId: state.uri.queryParameters['section'],
-                        viewModel: LessonViewModel(
+                      builder: (context, state) => ViewModelScope(
+                        create: (context) => LessonViewModel(
                           lessonId: state.pathParameters['lessonId']!,
                           lessonRepository: context.read(),
                           progressRepository: context.read(),
                           sessionRepository: context.read(),
                           focus: session.language,
                         ),
+                        builder: (context, viewModel) => LessonScreen(
+                          initialSectionId:
+                              state.uri.queryParameters['section'],
+                          viewModel: viewModel,
+                        ),
                       ),
                       routes: [
                         GoRoute(
                           path: Routes.quizSegment,
-                          builder: (context, state) => QuizScreen(
-                            viewModel: QuizViewModel(
+                          builder: (context, state) => ViewModelScope(
+                            create: (context) => QuizViewModel(
                               lessonId: state.pathParameters['lessonId']!,
                               lessonRepository: context.read(),
                               progressRepository: context.read(),
                               focus: session.language,
+                            ),
+                            builder: (context, viewModel) => QuizScreen(
+                              viewModel: viewModel,
                             ),
                           ),
                         ),
@@ -158,19 +184,25 @@ GoRouter buildRouter({required SessionViewModel session}) => GoRouter(
               routes: [
                 GoRoute(
                   path: Routes.library,
-                  builder: (context, state) => LibraryScreen(
-                    viewModel: LibraryViewModel(
+                  builder: (context, state) => ViewModelScope(
+                    create: (context) => LibraryViewModel(
                       libraryRepository: context.read(),
                       focus: session.language,
+                    ),
+                    builder: (context, viewModel) => LibraryScreen(
+                      viewModel: viewModel,
                     ),
                   ),
                   routes: [
                     GoRoute(
                       path: Routes.guideSegment,
-                      builder: (context, state) => GuideScreen(
-                        viewModel: GuideViewModel(
+                      builder: (context, state) => ViewModelScope(
+                        create: (context) => GuideViewModel(
                           guideId: state.pathParameters['guideId']!,
                           libraryRepository: context.read(),
+                        ),
+                        builder: (context, viewModel) => GuideScreen(
+                          viewModel: viewModel,
                         ),
                       ),
                     ),
@@ -198,10 +230,13 @@ GoRouter buildRouter({required SessionViewModel session}) => GoRouter(
               routes: [
                 GoRoute(
                   path: Routes.resources,
-                  builder: (context, state) => ResourcesScreen(
-                    viewModel: ResourcesViewModel(
+                  builder: (context, state) => ViewModelScope(
+                    create: (context) => ResourcesViewModel(
                       languageRepository: context.read(),
                       focus: session.language,
+                    ),
+                    builder: (context, viewModel) => ResourcesScreen(
+                      viewModel: viewModel,
                     ),
                   ),
                 ),
