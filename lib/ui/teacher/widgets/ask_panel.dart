@@ -74,7 +74,7 @@ class _AskPanelState extends State<AskPanel> {
                     onCite: widget.onCite,
                   ),
                 const SizedBox(height: 8),
-                if (viewModel.isFull)
+                if (viewModel.isFull && !viewModel.isAnswering)
                   _FullRow(onStartOver: viewModel.startOver)
                 else
                   _InputRow(

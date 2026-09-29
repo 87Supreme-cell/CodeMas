@@ -102,6 +102,35 @@ void main() {
     expect(find.text('(Stopped)'), findsOneWidget);
   });
 
+  testWidgets('Stop stays while the 10th answer arrives; then the chat is full',
+      (tester) async {
+    final repository = FakeAiTeacherRepository()..holdReply = true;
+    await _pump(tester, repository);
+    for (var i = 1; i <= AskViewModel.maxQuestions; i++) {
+      await tester.enterText(find.byKey(const ValueKey('ask-input')), 'Q$i');
+      await tester.ensureVisible(find.byKey(const ValueKey('ask-send')));
+      await tester.tap(find.byKey(const ValueKey('ask-send')));
+      await tester.pump();
+      await tester.pump();
+      if (i < AskViewModel.maxQuestions) {
+        repository.held!.add(const ReplyText('A'));
+        await repository.held!.close();
+        await tester.pumpAndSettle();
+      }
+    }
+    repository.held!.add(const ReplyText('Last'));
+    await tester.pump();
+
+    expect(find.byKey(const ValueKey('ask-stop')), findsOneWidget);
+    expect(find.byKey(const ValueKey('ask-start-over')), findsNothing);
+
+    await tester.ensureVisible(find.byKey(const ValueKey('ask-stop')));
+    await tester.tap(find.byKey(const ValueKey('ask-stop')));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('ask-start-over')), findsOneWidget);
+    expect(find.byKey(const ValueKey('ask-stop')), findsNothing);
+  });
+
   testWidgets('without a provider it offers Settings instead', (tester) async {
     final (_, opened) =
         await _pump(tester, FakeAiTeacherRepository(provider: null));

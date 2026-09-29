@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reading_good_code/domain/models/lesson.dart';
+import 'package:reading_good_code/domain/models/teacher_notes.dart';
 import 'package:reading_good_code/ui/lesson/view_models/lesson_viewmodel.dart';
 
 import '../../testing/fakes.dart';
@@ -167,5 +168,51 @@ void main() {
 
     expect(viewModel.load.completed, isTrue);
     expect(viewModel.helpFor('sample.code'), isNull);
+  });
+
+  test('the round stays hidden from the AI teacher until it is answered',
+      () async {
+    final notes = TeacherNotes(
+      lessonId: 'spot',
+      sections: const [
+        SectionHelp(
+          sectionId: 'spot.quotes',
+          hints: [],
+          walkthrough: [],
+          mistakes: [],
+          questions: [],
+        ),
+      ],
+      quiz: const [],
+      session: sampleTeacherNotes.session,
+    );
+    final ai = FakeAiTeacherRepository();
+    final viewModel = LessonViewModel(
+      lessonId: 'spot',
+      lessonRepository: FakeLessonRepository(lesson: sampleRoundLesson),
+      progressRepository: FakeProgressRepository(),
+      sessionRepository: FakeSessionRepository(),
+      teacherRepository: FakeTeacherRepository(notes: {'spot': notes}),
+      aiTeacherRepository: ai,
+      clock: () => _now,
+    );
+    addTearDown(viewModel.dispose);
+    await Future<void>.delayed(Duration.zero);
+    final round = sampleRoundLesson.sections[1];
+
+    Future<void> askOnce() async {
+      final ask = viewModel.askFor(round)!();
+      addTearDown(ask.dispose);
+      await ask.ask('Where is it?');
+      await pumpEventQueue();
+    }
+
+    await askOnce();
+    expect(ai.grounded.last.roundAnswered, isFalse);
+
+    viewModel.tapLine(round, 2);
+    await askOnce();
+    expect(ai.grounded.last.roundAnswered, isTrue);
+    expect(ai.grounded.last.section.id, 'spot.quotes');
   });
 }

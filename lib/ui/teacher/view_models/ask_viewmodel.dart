@@ -63,6 +63,10 @@ class AskViewModel extends ChangeNotifier {
   bool _answering = false;
   bool _disposed = false;
 
+  /// Goes up with every ask and every Stop, so an ask still waiting for its
+  /// grounding can tell it has been overtaken.
+  int _generation = 0;
+
   AiProvider? get provider => _repository.activeProvider;
 
   bool get isSetUp => provider != null;
@@ -85,9 +89,18 @@ class AskViewModel extends ChangeNotifier {
     _exchanges =
         List.unmodifiable([..._exchanges, ChatExchange(question: text)]);
     _answering = true;
+    final generation = ++_generation;
     notifyListeners();
-    final grounding = _grounding ??= await _repository.ground(_context);
-    if (_disposed || !_answering) return;
+    final Grounding grounding;
+    try {
+      grounding = _grounding ??= await _repository.ground(_context);
+    } on Object catch (error) {
+      if (_isCurrent(generation)) {
+        _fail(BadResponse('could not prepare the lesson: $error'));
+      }
+      return;
+    }
+    if (!_isCurrent(generation)) return;
     _reply = _repository.ask(grounding: grounding, turns: turns).listen(
           _onEvent,
           onDone: _finish,
@@ -95,6 +108,9 @@ class AskViewModel extends ChangeNotifier {
               _fail(BadResponse('an unexpected error: $error')),
         );
   }
+
+  bool _isCurrent(int generation) =>
+      !_disposed && _answering && generation == _generation;
 
   /// Earlier questions with complete answers, oldest first.
   List<ChatTurn> _history() => [
@@ -131,6 +147,7 @@ class AskViewModel extends ChangeNotifier {
 
   void stop() {
     if (!_answering) return;
+    _generation++;
     _reply?.cancel();
     _reply = null;
     _answering = false;

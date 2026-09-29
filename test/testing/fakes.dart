@@ -754,8 +754,22 @@ class FakeAiTeacherRepository implements AiTeacherRepository {
   @override
   AiProvider? get activeProvider => provider;
 
+  /// When set, ground() waits for it before answering.
+  Completer<void>? holdGround;
+
+  /// When set, ground() throws it.
+  Object? groundError;
+
+  /// The context given to each ground() call.
+  final List<AskContext> grounded = [];
+
   @override
-  Future<Grounding> ground(AskContext context) async => buildGrounding(context);
+  Future<Grounding> ground(AskContext context) async {
+    grounded.add(context);
+    if (holdGround case final hold?) await hold.future;
+    if (groundError case final error?) throw error;
+    return buildGrounding(context);
+  }
 
   @override
   Stream<ReplyEvent> ask({

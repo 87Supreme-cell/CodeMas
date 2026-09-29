@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reading_good_code/domain/ai_teacher/grounding.dart';
 import 'package:reading_good_code/domain/models/chat.dart';
@@ -102,5 +104,40 @@ void main() {
     final viewModel = _viewModel(FakeAiTeacherRepository(provider: null));
     expect(viewModel.isSetUp, isFalse);
     expect(viewModel.canAsk, isFalse);
+  });
+
+  test('Stop while grounding, then asking again, sends only the new question',
+      () async {
+    final repository = FakeAiTeacherRepository()..holdGround = Completer();
+    final viewModel = _viewModel(repository);
+    final first = viewModel.ask('One');
+    viewModel.stop();
+    final second = viewModel.ask('Two');
+    repository.holdGround!.complete();
+    await first;
+    await second;
+    await pumpEventQueue();
+
+    expect(repository.asked, hasLength(1));
+    expect(repository.asked.single.map((t) => t.text), ['Two']);
+    expect(viewModel.exchanges.map((e) => e.question), ['One', 'Two']);
+    expect(viewModel.exchanges.first.stopped, isTrue);
+    expect(
+        viewModel.exchanges.last.answer, 'Check for it first [[sample.code]].');
+    expect(viewModel.exchanges.last.finished, isTrue);
+    expect(viewModel.isAnswering, isFalse);
+  });
+
+  test('grounding that throws becomes an error and ends answering', () async {
+    final repository = FakeAiTeacherRepository()
+      ..groundError = StateError('boom');
+    final viewModel = _viewModel(repository);
+    await viewModel.ask('One');
+    await pumpEventQueue();
+
+    expect(viewModel.exchanges.single.error, isA<BadResponse>());
+    expect(viewModel.exchanges.single.finished, isTrue);
+    expect(viewModel.isAnswering, isFalse);
+    expect(repository.asked, isEmpty);
   });
 }
