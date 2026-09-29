@@ -34,19 +34,81 @@ Uri endpoint(String baseUrl, String path) =>
 /// A streamed reply goes through [fromEvent] (null means "nothing to show");
 /// a plain JSON reply, from a server or proxy that ignores `stream`, goes through
 /// [fromWholeBody]. Never throws.
+///
+/// [buildRequest] gets an abort trigger to put on the request. It completes
+/// when the listener cancels (Stop) or the reply times out, so the HTTP
+/// request is dropped too, even before its first byte.
 Stream<ReplyEvent> replyStream({
+  required http.Client client,
+  required http.BaseRequest Function(Future<void> abortTrigger) buildRequest,
+  required bool isLocal,
+  required ReplyEvent? Function(SseEvent event) fromEvent,
+  required String? Function(Object? json) fromWholeBody,
+  Duration idleTimeout = replyIdleTimeout,
+}) {
+  final abort = Completer<void>();
+  void abortRequest() {
+    if (!abort.isCompleted) abort.complete();
+  }
+
+  return abortOnCancel(
+    _replyEvents(
+      client: client,
+      buildRequest: () => buildRequest(abort.future),
+      isLocal: isLocal,
+      fromEvent: fromEvent,
+      fromWholeBody: fromWholeBody,
+      idleTimeout: idleTimeout,
+      onTimeout: abortRequest,
+    ),
+    abortRequest,
+  );
+}
+
+/// [events], calling [abort] as soon as its listener cancels. An `async*`
+/// body only sees a cancel at its next `yield`, which is too late while it
+/// waits for a server's first byte.
+Stream<T> abortOnCancel<T>(Stream<T> events, void Function() abort) {
+  StreamSubscription<T>? subscription;
+  var isDone = false;
+  late final StreamController<T> controller;
+  controller = StreamController<T>(
+    onListen: () {
+      subscription = events.listen(
+        controller.add,
+        onError: controller.addError,
+        onDone: () {
+          isDone = true;
+          controller.close();
+        },
+      );
+    },
+    onPause: () => subscription?.pause(),
+    onResume: () => subscription?.resume(),
+    onCancel: () {
+      if (isDone) return;
+      abort();
+      // Not awaited: the body only finishes once the aborted request fails.
+      unawaited(subscription?.cancel());
+    },
+  );
+  return controller.stream;
+}
+
+Stream<ReplyEvent> _replyEvents({
   required http.Client client,
   required http.BaseRequest Function() buildRequest,
   required bool isLocal,
   required ReplyEvent? Function(SseEvent event) fromEvent,
   required String? Function(Object? json) fromWholeBody,
-  Duration idleTimeout = replyIdleTimeout,
+  required Duration idleTimeout,
+  required void Function() onTimeout,
 }) async* {
   late http.BaseRequest request;
   try {
     request = buildRequest();
   } on FormatException {
-    yield const ReplyFailed(BadResponse('invalid server address'));
+    yield const ReplyFailed(BadAddress());
     return;
   }
 
@@ -72,6 +134,7 @@ Stream<ReplyEvent> replyStream({
       if (reply is ReplyFailed) return;
     }
   } on TimeoutException {
+    onTimeout();
     yield const ReplyFailed(TimedOut());
   } on http.ClientException {
     yield ReplyFailed(Unreachable(isLocal: isLocal));
@@ -91,7 +154,7 @@ Future<Result<Object?>> getJson({
   try {
     uri = buildUri();
   } on FormatException {
-    return const Result.error(BadResponse('invalid server address'));
+    return const Result.error(BadAddress());
   }
 
   try {

@@ -21,6 +21,11 @@ void main() {
     expect(text, contains('OLLAMA_ORIGINS'));
   });
 
+  test('a bad server address says to check it', () {
+    expect(aiErrorText(const BadAddress(), sampleProvider),
+        "The server address for Ollama isn't valid. Check it in Settings.");
+  });
+
   test('every error has words, even with no provider', () {
     for (final error in const <AiError>[
       NotSetUp(),
@@ -30,6 +35,7 @@ void main() {
       RateLimited(),
       Unreachable(isLocal: false),
       TimedOut(),
+      BadAddress(),
       BadResponse('x'),
     ]) {
       expect(aiErrorText(error, null), isNotEmpty);

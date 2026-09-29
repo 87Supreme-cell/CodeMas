@@ -21,6 +21,8 @@ String aiErrorText(AiError error, AiProvider? provider) {
         if (tip != null) tip,
       ].join(' '),
     Unreachable() => "Can't reach $name. Check your internet connection.",
+    BadAddress() =>
+      "The server address for $name isn't valid. Check it in Settings.",
     TimedOut() =>
       'The model took too long to answer. Try again, or try a smaller model.',
     BadResponse() => '$name sent a reply the app could not read.',

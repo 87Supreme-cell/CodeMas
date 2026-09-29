@@ -52,8 +52,12 @@ class AnthropicClient implements ChatClient {
   }) {
     return replyStream(
       client: _http,
-      buildRequest: () {
-        final request = http.Request('POST', endpoint(_baseUrl, '/v1/messages'))
+      buildRequest: (abortTrigger) {
+        final request = http.AbortableRequest(
+          'POST',
+          endpoint(_baseUrl, '/v1/messages'),
+          abortTrigger: abortTrigger,
+        )
           ..headers.addAll(_headers)
           ..body = jsonEncode({
             'model': _model,

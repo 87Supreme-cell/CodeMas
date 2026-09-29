@@ -166,9 +166,7 @@ void main() {
     expect((result as Error<List<String>>).error, isA<KeyRejected>());
   });
 
-  test(
-      'streamReply with malformed baseUrl yields BadResponse with invalid server address',
-      () async {
+  test('streamReply with malformed baseUrl yields BadAddress', () async {
     final mock = MockClient.streaming((_, __) async => _sse([]));
     final client = OpenAiCompatibleClient(
       httpClient: mock,
@@ -181,14 +179,11 @@ void main() {
     expect(events, hasLength(1));
     expect(
       events.single,
-      _failedWith(isA<BadResponse>()
-          .having((e) => e.detail, 'detail', 'invalid server address')),
+      _failedWith(isA<BadAddress>()),
     );
   });
 
-  test(
-      'listModels with malformed baseUrl returns error with invalid server address',
-      () async {
+  test('listModels with malformed baseUrl returns BadAddress', () async {
     final mock = MockClient((_) async => http.Response('{}', 200));
     final client = OpenAiCompatibleClient(
       httpClient: mock,
@@ -200,8 +195,7 @@ void main() {
     final result = await client.listModels();
     expect(
       (result as Error<List<String>>).error,
-      isA<BadResponse>()
-          .having((e) => e.detail, 'detail', 'invalid server address'),
+      isA<BadAddress>(),
     );
   });
 
@@ -226,5 +220,96 @@ void main() {
       (result as Error<List<String>>).error,
       isA<BadResponse>().having((e) => e.detail, 'detail', 'unreadable reply'),
     );
+  });
+
+  group('token limit fields', () {
+    Future<Map<String, Object?>> sentBody({required bool isOpenAi}) async {
+      late Map<String, Object?> body;
+      final mock = MockClient.streaming((_, bodyStream) async {
+        body = jsonDecode(await bodyStream.bytesToString())
+            as Map<String, Object?>;
+        return _sse(['[DONE]']);
+      });
+      await _reply(OpenAiCompatibleClient(
+        httpClient: mock,
+        baseUrl: 'https://api.openai.com/v1',
+        model: 'gpt-5-mini',
+        apiKey: 'sk-test',
+        isLocal: false,
+        isOpenAi: isOpenAi,
+      ));
+      return body;
+    }
+
+    test('OpenAI gets max_completion_tokens and low reasoning effort',
+        () async {
+      final body = await sentBody(isOpenAi: true);
+      expect(body['max_completion_tokens'], 1024);
+      expect(body['reasoning_effort'], 'low');
+      expect(body.containsKey('max_tokens'), isFalse);
+    });
+
+    test('other servers get max_tokens', () async {
+      final body = await sentBody(isOpenAi: false);
+      expect(body['max_tokens'], 1024);
+      expect(body.containsKey('max_completion_tokens'), isFalse);
+      expect(body.containsKey('reasoning_effort'), isFalse);
+    });
+  });
+
+  group('aborting the request', () {
+    test('cancelling before the first byte completes the abort trigger',
+        () async {
+      final sent = Completer<http.BaseRequest>();
+      final never = Completer<http.StreamedResponse>();
+      final mock = MockClient.streaming((request, _) {
+        sent.complete(request);
+        return never.future;
+      });
+      final subscription = _client(mock)
+          .streamReply(system: 'Rules', turns: _turns)
+          .listen((_) {});
+      final request = await sent.future;
+      final trigger = (request as http.Abortable).abortTrigger!;
+      var aborted = false;
+      unawaited(trigger.then((_) => aborted = true));
+
+      await subscription.cancel();
+      await pumpEventQueue();
+
+      expect(aborted, isTrue);
+    });
+
+    test('a timeout completes the abort trigger', () async {
+      final sent = Completer<http.BaseRequest>();
+      final never = Completer<http.StreamedResponse>();
+      final mock = MockClient.streaming((request, _) {
+        sent.complete(request);
+        return never.future;
+      });
+      final events =
+          _reply(_client(mock, idleTimeout: const Duration(milliseconds: 50)));
+      final trigger = ((await sent.future) as http.Abortable).abortTrigger!;
+      var aborted = false;
+      unawaited(trigger.then((_) => aborted = true));
+
+      expect((await events).single, _failedWith(isA<TimedOut>()));
+      await pumpEventQueue();
+      expect(aborted, isTrue);
+    });
+
+    test('a finished reply does not abort', () async {
+      late http.BaseRequest sent;
+      final mock = MockClient.streaming((request, _) async {
+        sent = request;
+        return _sse(['{"choices":[{"delta":{"content":"Hi"}}]}', '[DONE]']);
+      });
+      await _reply(_client(mock));
+      var aborted = false;
+      unawaited(
+          (sent as http.Abortable).abortTrigger!.then((_) => aborted = true));
+      await pumpEventQueue();
+      expect(aborted, isFalse);
+    });
   });
 }

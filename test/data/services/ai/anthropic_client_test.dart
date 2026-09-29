@@ -132,8 +132,7 @@ void main() {
         ['claude-haiku-4-5', 'claude-sonnet-5']);
   });
 
-  test(
-      'a bad baseUrl makes streamReply yield exactly one ReplyFailed(BadResponse) with detail "invalid server address"',
+  test('a bad baseUrl makes streamReply yield exactly one BadAddress',
       () async {
     final mock = MockClient((request) async {
       throw Exception('should not be called');
@@ -149,13 +148,7 @@ void main() {
     expect(events, hasLength(1));
     expect(
       events.single,
-      isA<ReplyFailed>()
-          .having((e) => e.error, 'error', isA<BadResponse>())
-          .having(
-            (e) => (e.error as BadResponse).detail,
-            'detail',
-            'invalid server address',
-          ),
+      isA<ReplyFailed>().having((e) => e.error, 'error', isA<BadAddress>()),
     );
   });
 }

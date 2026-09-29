@@ -17,12 +17,14 @@ class OpenAiCompatibleClient implements ChatClient {
     required String model,
     required bool isLocal,
     String? apiKey,
+    bool isOpenAi = false,
     Duration idleTimeout = replyIdleTimeout,
   })  : _http = httpClient,
         _baseUrl = baseUrl,
         _model = model,
         _isLocal = isLocal,
         _apiKey = apiKey,
+        _isOpenAi = isOpenAi,
         _idleTimeout = idleTimeout;
 
   final http.Client _http;
@@ -30,6 +32,10 @@ class OpenAiCompatibleClient implements ChatClient {
   final String _model;
   final bool _isLocal;
   final String? _apiKey;
+
+  /// OpenAI's own API, whose GPT-5 models reject `max_tokens`: it gets
+  /// `max_completion_tokens` and low reasoning effort instead.
+  final bool _isOpenAi;
   final Duration _idleTimeout;
 
   Map<String, String> get _headers => {
@@ -45,20 +51,27 @@ class OpenAiCompatibleClient implements ChatClient {
   }) {
     return replyStream(
       client: _http,
-      buildRequest: () {
-        final request =
-            http.Request('POST', endpoint(_baseUrl, '/chat/completions'))
-              ..headers.addAll(_headers)
-              ..body = jsonEncode({
-                'model': _model,
-                'stream': true,
-                'max_tokens': answerMaxTokens,
-                'messages': [
-                  {'role': 'system', 'content': system},
-                  for (final turn in turns)
-                    {'role': turn.role.name, 'content': turn.text},
-                ],
-              });
+      buildRequest: (abortTrigger) {
+        final request = http.AbortableRequest(
+          'POST',
+          endpoint(_baseUrl, '/chat/completions'),
+          abortTrigger: abortTrigger,
+        )
+          ..headers.addAll(_headers)
+          ..body = jsonEncode({
+            'model': _model,
+            'stream': true,
+            if (_isOpenAi) ...{
+              'max_completion_tokens': answerMaxTokens,
+              'reasoning_effort': 'low',
+            } else
+              'max_tokens': answerMaxTokens,
+            'messages': [
+              {'role': 'system', 'content': system},
+              for (final turn in turns)
+                {'role': turn.role.name, 'content': turn.text},
+            ],
+          });
         return request;
       },
       isLocal: _isLocal,

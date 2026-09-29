@@ -66,6 +66,11 @@ final class Unreachable extends AiError {
   final bool isLocal;
 }
 
+/// The provider's server address isn't a valid URL.
+final class BadAddress extends AiError {
+  const BadAddress();
+}
+
 /// No data for too long.
 final class TimedOut extends AiError {
   const TimedOut();

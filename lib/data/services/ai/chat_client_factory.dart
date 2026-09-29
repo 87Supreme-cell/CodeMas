@@ -28,6 +28,11 @@ class ChatClientFactory {
             model: provider.model,
             apiKey: apiKey,
             isLocal: provider.isLocal,
+            isOpenAi: _isOpenAi(provider),
           ),
       };
+
+  static bool _isOpenAi(AiProvider provider) =>
+      provider.presetId == ProviderPresetId.openAi ||
+      Uri.tryParse(provider.baseUrl.trim())?.host == 'api.openai.com';
 }
