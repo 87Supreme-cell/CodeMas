@@ -147,13 +147,13 @@
       "mistakes": [
         {
           "mistake": "Assuming the duplicate id breaks the form's submission.",
-          "why": "The two inputs have different name attributes, so the form still submits two separate values. The duplicate id only breaks anything that looks up an element by that id, such as a label's for attribute or a script."
+          "why": "The two inputs have different name attributes, so the form still submits two separate values. The duplicate id only breaks anything that looks the input up by that id: a script, a link to #email, or the browser's autofill. It doesn't affect tapping these labels, since each one wraps its own input instead of using for."
         }
       ],
       "questions": [
         {
           "question": "What is an id actually for?",
-          "answer": "It names exactly one element on the page, so a link, a label's for attribute, or a script can find that one element and no other."
+          "answer": "It names exactly one element on the page, so a script, a link, or a label using for can find that one element and no other. These labels wrap their inputs directly, so tapping them isn't affected by the duplicate id here."
         },
         {
           "question": "Isn't name enough to tell the two boxes apart?",
@@ -195,7 +195,7 @@
       "questions": [
         {
           "question": "Does onclick work here?",
-          "answer": "With a mouse, yes: clicking the div runs addToBasket(). The trouble is for everyone who doesn't use a mouse."
+          "answer": "With a mouse, yes: clicking the div runs addToBasket(). The trouble is for anyone who can't point and click it: it never gets keyboard focus, and a screen reader doesn't announce it as a button."
         },
         {
           "question": "What does a real button give you for free?",
