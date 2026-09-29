@@ -656,6 +656,9 @@ class FakeAiProviderRepository implements AiProviderRepository {
   Result<void> testResult = const Result.ok(null);
   Result<List<String>> modelsResult = const Result.ok(['model-a', 'model-b']);
 
+  /// Scripts [save]; defaults to succeeding, like before this field existed.
+  Result<void> saveResult = const Result.ok(null);
+
   /// The key each Test connection or Fetch models call was given.
   final List<String?> keysUsed = [];
 
@@ -677,13 +680,14 @@ class FakeAiProviderRepository implements AiProviderRepository {
 
   @override
   Future<Result<void>> save(AiProvider provider, {String? key}) async {
+    if (saveResult case Error()) return saveResult;
     final exists = _providers.any((p) => p.id == provider.id);
     _providers = exists
         ? [for (final p in _providers) p.id == provider.id ? provider : p]
         : [..._providers, provider];
     if (key != null && key.isNotEmpty) _keys = {..._keys, provider.id: key};
     _activeId ??= provider.id;
-    return const Result.ok(null);
+    return saveResult;
   }
 
   @override

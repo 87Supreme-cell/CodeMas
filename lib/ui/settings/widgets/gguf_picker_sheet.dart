@@ -154,6 +154,8 @@ class _GgufPickerSheetState extends State<GgufPickerSheet> {
           onPressed: _vm.save.running ? null : _save,
           child: const Text('Save'),
         ),
+        if (_vm.save.result case Error(:final error))
+          Text("Couldn't save: $error", key: const ValueKey('gguf-save-error')),
       ];
 
   String _loadError(Exception error) => switch (error) {

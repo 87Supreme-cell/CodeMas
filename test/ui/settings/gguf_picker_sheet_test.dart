@@ -56,4 +56,21 @@ void main() {
         tester.widget<Text>(find.byKey(const ValueKey('gguf-error')));
     expect(errorText.data, contains('No Hugging Face repo'));
   });
+
+  testWidgets('a failed save shows why', (tester) async {
+    final providers = FakeAiProviderRepository()
+      ..saveResult = Result.error(Exception('disk full'));
+    await _pump(tester,
+        GgufPickerViewModel(gguf: FakeGgufRepository(), providers: providers));
+    await _load(tester, 'o/m');
+
+    await tester.ensureVisible(find.byKey(const ValueKey('gguf-save')));
+    await tester.tap(find.byKey(const ValueKey('gguf-save')));
+    await tester.pumpAndSettle();
+
+    expect(providers.providers, isEmpty);
+    final errorText =
+        tester.widget<Text>(find.byKey(const ValueKey('gguf-save-error')));
+    expect(errorText.data, contains("Couldn't save"));
+  });
 }

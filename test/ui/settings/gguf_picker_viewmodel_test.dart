@@ -57,4 +57,19 @@ void main() {
     expect((picker.load.result! as Error<List<GgufFile>>).error,
         isA<GgufNoFiles>());
   });
+
+  test('reloading with a failing repo clears the previous selection', () async {
+    final gguf = FakeGgufRepository();
+    final picker = _picker(gguf);
+    await picker.load.execute(_repo);
+    expect(picker.files, isNotEmpty);
+    expect(picker.selected?.quant, 'Q4_K_M');
+
+    gguf.result = const Result.error(GgufRepoNotFound('other/repo'));
+    await picker.load.execute('other/repo');
+
+    expect(picker.files, isEmpty);
+    expect(picker.selected, isNull);
+    expect(picker.command, isNull);
+  });
 }
