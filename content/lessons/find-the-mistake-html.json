@@ -9,7 +9,7 @@
       "id": "find-the-mistake-html.intro",
       "kind": "text",
       "title": "One page, one mistake",
-      "body": "HTML is the language that describes a web page: headings, paragraphs, pictures, links and forms. Each piece is an element, written with tags such as <p> and </p>. Browsers are forgiving, so a page with a mistake often still looks fine. The people who pay are the reader using a screen reader (software that reads the page aloud), the visitor on a phone, and the next developer.\n\nEach round below is a tiny page with exactly one mistake. Read it, then tap the line you think is wrong. You get one tap per round. After your tap you see what was wrong, who caught it, and the fixed page with the changed lines marked.\n\nSome mistakes are caught by a validator: the W3C Nu HTML checker, a free tool that reads a page and lists everything that breaks the rules of HTML. Others are review mistakes: the page is valid, but a person reading or using it would still stumble. The first four lines of every page are the same short opening (the doctype, the language, the character set and the title), so you can start reading from line 5."
+      "body": "HTML is the language that describes a web page: headings, paragraphs, pictures, links and forms. Each piece is an element, written with tags such as <p> and </p>. Browsers are forgiving, so a page with a mistake often still looks fine. The people who pay are the reader using a screen reader (software that reads the page aloud), the visitor on a phone, and the next developer.\n\nEach round below is a tiny page with exactly one mistake. Read it, then tap the line you think is wrong. You get one tap per round. After your tap you see what was wrong, who caught it, and the fixed page with the changed lines marked.\n\nSome mistakes are caught by a validator: the W3C Nu HTML checker, a free tool that reads a page and lists everything that breaks the rules of HTML. Others are review mistakes: the page is valid, but a person reading or using it would still stumble. The first four lines of every page are the same kind of short opening (the doctype, the language, the character set and the title), so you can start reading from line 5."
     },
     {
       "id": "find-the-mistake-html.team-photo",
@@ -54,7 +54,7 @@
       },
       "mistake": {
         "line": 7,
-        "explanation": "\"click here\" says nothing about where the link goes. Screen reader users often jump from link to link or ask for a list of all links, and then they hear only the link's own words. \"Click\" also doesn't fit people who tap a phone or use a keyboard. Putting the destination in the link, \"today's menu\", makes it clear on its own and gives a bigger, more obvious target.",
+        "explanation": "\"click here\" says nothing about where the link goes. Screen reader users often jump from link to link or ask for a list of all links, and then they hear only the link's own words. \"Click\" also doesn't fit people who tap a phone or use a keyboard. Putting the destination in the link, \"today's menu\", makes it clear on its own, wherever the reader meets it.",
         "checkedBy": "review",
         "fixed": "<!DOCTYPE html>\n<html lang=\"en\">\n<meta charset=\"utf-8\">\n<title>Welcome</title>\n<h1>Welcome to Tomato Café</h1>\n<p>We serve soup, bread and cake every day.</p>\n<p>See <a href=\"menu.html\">today's menu</a>.</p>\n",
         "changedLines": [
@@ -66,25 +66,24 @@
       "id": "find-the-mistake-html.sign-up",
       "kind": "findMistake",
       "title": "Round 3: Sign up twice",
-      "body": "A sign-up form asks for an email address twice. Check how each field is named.",
+      "body": "A sign-up form asks for an email address twice. Check how each box is named.",
       "code": {
         "language": "html",
         "variant": "bad",
-        "source": "<!DOCTYPE html>\n<html lang=\"en\">\n<meta charset=\"utf-8\">\n<title>Sign up</title>\n<form>\n<label for=\"email\">Email</label>\n<input id=\"email\" type=\"email\" name=\"email\">\n<label for=\"email\">Confirm email</label>\n<input id=\"email\" type=\"email\" name=\"email-confirm\">\n<button>Sign up</button>\n</form>\n",
+        "source": "<!DOCTYPE html>\n<html lang=\"en\">\n<meta charset=\"utf-8\">\n<title>Sign up</title>\n<form>\n<label>Email <input id=\"email\" type=\"email\" name=\"email\"></label>\n<label>Confirm email <input id=\"email\" type=\"email\" name=\"email-confirm\"></label>\n<button>Sign up</button>\n</form>\n",
         "realWorld": {
-          "setting": "Booking form",
-          "scenario": "Two fields on a checkout page share one id. Tapping the second label jumps the cursor back to the first box, and a script that fills in a saved address writes into the wrong field.",
+          "setting": "Checkout page",
+          "scenario": "The delivery and billing address boxes share one id. A script that fills in a saved address finds the first box both times, so the delivery address is written twice and the billing box stays empty.",
           "takeaway": "An id must name exactly one element on the page."
         }
       },
       "mistake": {
-        "line": 9,
-        "explanation": "Two elements have id=\"email\". An id is meant to name exactly one element, and labels, links and scripts all rely on that. Here both labels point at the first box, so tapping \"Confirm email\" puts the cursor in the wrong field, and a screen reader announces the second box with no label at all. Giving the second input its own id, and pointing its label at it, connects each label to its own box.",
+        "line": 7,
+        "explanation": "Two inputs have id=\"email\". An id is meant to name exactly one element on the page, and everything that looks an element up by its id relies on that: a link to #email, a script that reads the box, the browser's autofill. They all find only the first box. A script that checks the two emails match would read the first box twice, so the check always passes, even when the second email has a typo. Giving the second input its own id, email-confirm, lets each box be found on its own.",
         "checkedBy": "validator",
-        "fixed": "<!DOCTYPE html>\n<html lang=\"en\">\n<meta charset=\"utf-8\">\n<title>Sign up</title>\n<form>\n<label for=\"email\">Email</label>\n<input id=\"email\" type=\"email\" name=\"email\">\n<label for=\"email-confirm\">Confirm email</label>\n<input id=\"email-confirm\" type=\"email\" name=\"email-confirm\">\n<button>Sign up</button>\n</form>\n",
+        "fixed": "<!DOCTYPE html>\n<html lang=\"en\">\n<meta charset=\"utf-8\">\n<title>Sign up</title>\n<form>\n<label>Email <input id=\"email\" type=\"email\" name=\"email\"></label>\n<label>Confirm email <input id=\"email-confirm\" type=\"email\" name=\"email-confirm\"></label>\n<button>Sign up</button>\n</form>\n",
         "changedLines": [
-          8,
-          9
+          7
         ],
         "validatorMessage": "Duplicate ID “email”"
       }
@@ -106,7 +105,7 @@
       },
       "mistake": {
         "line": 7,
-        "explanation": "A <div> styled to look like a button is only a box to the browser. You can't reach it with the Tab key or press it with Enter or Space, and a screen reader doesn't announce it as a button, so keyboard and screen reader users may never know it's there. A real <button> gets all of that for free: it can be focused, pressed from the keyboard and is announced as \"button\".",
+        "explanation": "A <div> styled to look like a button is only a box to the browser. You can't reach it with the Tab key or press it with Enter or Space, and a screen reader doesn't announce it as a button, so keyboard and screen reader users may never know they can press it. A real <button> gets all of that for free: it can be focused, pressed from the keyboard and is announced as \"button\".",
         "checkedBy": "review",
         "fixed": "<!DOCTYPE html>\n<html lang=\"en\">\n<meta charset=\"utf-8\">\n<title>Tomato soup</title>\n<h1>Tomato soup</h1>\n<p>Fresh every morning. £4.50 a bowl.</p>\n<button type=\"button\" onclick=\"addToBasket()\">Add to basket</button>\n",
         "changedLines": [
@@ -125,7 +124,7 @@
         "source": "<!DOCTYPE html>\n<html lang=\"en\">\n<meta charset=\"utf-8\">\n<title>Contact us</title>\n<form>\n<label for=\"name\">Name</label>\n<input id=\"name\" type=\"text\" name=\"name\">\n<label for=\"phone\">Phone</label>\n<input id=\"phone\" type=\"phone\" name=\"phone\">\n<button>Call me back</button>\n</form>\n",
         "realWorld": {
           "setting": "Plumber's booking page",
-          "scenario": "Customers on phones have to switch their keyboard to numbers for every digit of their number, because the field says type=\"phone\". Some give up and leave without booking.",
+          "scenario": "Customers on phones get the full letter keyboard and have to hunt for the number keys, because the field says type=\"phone\". Some give up and leave without booking.",
           "takeaway": "Use the exact input type HTML defines, and phones help the user for free."
         }
       },
@@ -169,14 +168,14 @@
       "id": "find-the-mistake-html.opening-hours",
       "kind": "findMistake",
       "title": "Round 7: Opening hours",
-      "body": "Three paragraphs of opening hours. Check that each one closes with the tag it opened.",
+      "body": "Three paragraphs of opening hours. One of them doesn't end the way it began.",
       "code": {
         "language": "html",
         "variant": "bad",
         "source": "<!DOCTYPE html>\n<html lang=\"en\">\n<meta charset=\"utf-8\">\n<title>Opening hours</title>\n<h1>Opening hours</h1>\n<p>Monday to Friday: 9am to 5pm.</p>\n<p>Saturday: 10am to 2pm.</span>\n<p>Sunday: closed.</p>\n",
         "realWorld": {
           "setting": "Shop website template",
-          "scenario": "A stray closing tag left over from an edit looks harmless, until someone adds styling around it. Browsers repair broken HTML in their own way, so the page ends up looking different in different browsers.",
+          "scenario": "A paragraph closed with the wrong tag is left open. Months later someone adds a line of text under it, and the browser quietly puts that text inside the Saturday paragraph, so it picks up the paragraph's spacing and styling.",
           "takeaway": "Close each element with the tag you opened it with."
         }
       },
