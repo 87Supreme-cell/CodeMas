@@ -9,7 +9,7 @@
       "mistakes": [],
       "questions": [
         {
-          "question": "Why show the same task in six languages?",
+          "question": "Why show the same task in so many languages?",
           "answer": "Because the idea stays the same while the spelling changes. Once you know what the code is trying to do, find a tenant and handle the case where there isn't one, you can match each language's words to that idea instead of decoding everything from scratch."
         },
         {
@@ -18,7 +18,7 @@
         },
         {
           "question": "Why is a missing value such a big deal?",
-          "answer": "Code that assumes a value is there works fine until the day it isn't. Then it either crashes or quietly shows something wrong. Good languages make you say, in the code, what happens when the value is missing, so that day is planned for."
+          "answer": "Code that assumes a value is there works fine until the day it isn't. Then it either crashes or quietly shows something wrong. Good code says, and many languages make you say, in the code, what happens when the value is missing, so that day is planned for."
         }
       ]
     },
@@ -378,7 +378,7 @@
         },
         {
           "lines": [12, 13],
-          "text": "FindTenant comes after the lines that use it: in a one-file C# program, the program's statements come first and functions follow. Its return type Tenant? tells the truth, because GetValueOrDefault gives null for a missing ID instead of failing."
+          "text": "FindTenant is written after the lines that use it, which C# allows because the compiler reads the whole file first. Its return type Tenant? tells the truth, because GetValueOrDefault gives null for a missing ID instead of failing."
         },
         {
           "lines": [15, 15],
@@ -392,7 +392,7 @@
         },
         {
           "mistake": "Thinking line 2 can't call FindTenant because it's defined further down.",
-          "why": "In a C# file with top-level statements, the program's statements come first and functions and types follow. The compiler reads the whole file, so the order is fine."
+          "why": "A function can be written anywhere among a C# program's statements, because the compiler reads the whole file before running it, so calling one before it appears is fine. Types, like the record at the bottom, must come after all the statements."
         }
       ],
       "questions": [
@@ -401,12 +401,16 @@
           "answer": "It's a project setting that makes C# track which values may be null. A type with a ? after it, like Tenant?, may be null; a type without one may not, and the compiler warns when code reads a maybe-null value without checking."
         },
         {
-          "question": "Why is null checked with is null instead of == null?",
-          "answer": "Both work here. is null always means \"there is no object at all\", even for types that change what == does, so many C# developers prefer it for this check."
-        },
-        {
           "question": "What is GetValueOrDefault?",
           "answer": "A dictionary method that returns the value stored under a key, or a default when the key isn't there. For a type like Tenant the default is null. Reading tenants[7] directly would throw an error for a missing ID instead."
+        },
+        {
+          "question": "What do static and => mean on line 12?",
+          "answer": "static means FindTenant can't use variables from the code around it, only what it's given. => is a short way to write a function whose whole body is one expression: the function returns that expression's value."
+        },
+        {
+          "question": "What does the $ before the quotes on line 9 do?",
+          "answer": "It makes the text an interpolated string: anything inside curly brackets is worked out and put into the text. {tenant.Name} becomes the tenant's name and {tenant.Id} its ID."
         }
       ]
     },
@@ -451,8 +455,8 @@
           "answer": "NULL is SQL's way of saying \"no value here\", like None in Python or null in Dart. A column marked NOT NULL, like name here, is never allowed to hold it."
         },
         {
-          "question": "Why is the lookup inside brackets?",
-          "answer": "In brackets, a query that returns one value can be used as that value. If it finds no row, the value is NULL, which COALESCE can then replace with a message."
+          "question": "What is a subquery?",
+          "answer": "A query inside another query, written in brackets. When it returns one value, the outer query can use it like any other value. If it finds no row, that value is NULL, which COALESCE can then replace with a message."
         },
         {
           "question": "Could I use IS NULL instead?",
@@ -467,13 +471,13 @@
       "mistakes": [
         {
           "mistake": "Mixing up the two ideas, for example reading Tenant? as \"can be changed\".",
-          "why": "Each language has one way to say \"might be missing\" and a separate way to say \"can't be changed\". Tenant?, Optional and Option are about missing; final, let, readonly, record and frozen are about change."
+          "why": "Each language has one way to say \"might be missing\" and a separate way to say \"can't be changed\". Tenant?, Optional, Option and NULL are about missing; final, let, readonly, record and frozen are about change."
         }
       ],
       "questions": [
         {
           "question": "What are the two ideas?",
-          "answer": "First: the value might be missing, so the type says so and the caller must check. Second: some values can't be changed once they're made. Every line of the key shows how one language writes both."
+          "answer": "First: the value might be missing, so the type says so and the caller must check. Second: some values can't be changed once they're made. Each line of the key shows how one language writes them; SQL's line shows NOT NULL, a rule that a value can never be missing, in place of 'can't be changed'."
         },
         {
           "question": "Do I need to memorize this table?",
@@ -773,7 +777,7 @@
       {
         "id": "good-frozen",
         "kind": "say",
-        "text": "One more detail at the top. @dataclass(frozen=True) makes Tenant a small record whose fields can't be changed after it's created. \"Might be missing\" and \"can't be changed\" are the two ideas you'll find in every language in this lesson.",
+        "text": "One more detail at the top. @dataclass(frozen=True) makes Tenant a small record whose fields can't be changed after it's created. \"Might be missing\" and \"can't be changed\" are the two ideas you'll find in almost every language in this lesson.",
         "next": "ask-compare",
         "sectionId": "missing-values.python-good",
         "lines": [4, 7]

@@ -9,7 +9,7 @@
       "mistakes": [
         {
           "mistake": "Thinking the good versions do a different job from the bad one.",
-          "why": "They follow the same logic: add up the prices, then add VAT if asked. What changes is the names, plus a named constant for the tax rate and, in Python, labels and a short description that help the reader."
+          "why": "They follow the same logic: add up the prices, then add VAT if asked (the SQL version always adds it, because a plain query has no flag to pass). What changes is the names, plus a named constant for the tax rate and, in Python, labels and a short description that help the reader."
         }
       ],
       "questions": [
@@ -294,6 +294,10 @@
         {
           "question": "Why is the constant VatRate and not VAT_RATE?",
           "answer": "Each language has its own style. C# names constants in PascalCase, with each word starting with a capital; Python and Java use UPPER_SNAKE_CASE. Either way, the name marks the value as fixed."
+        },
+        {
+          "question": "What is IEnumerable<decimal> on line 9?",
+          "answer": "It means any collection of decimal values that can be gone through one by one: an array, a list and more. Taking IEnumerable lets OrderTotal work with whichever one the caller has."
         }
       ]
     },
@@ -302,7 +306,7 @@
       "hints": [
         "Read only the two CREATE TABLE statements. Can you tell what each table holds?",
         "item and vat on lines 19 and 20 are aliases, short names for the tables in this query. item.price means the price column of basket_items.",
-        "The query adds up every price, multiplies the sum by 1 plus the VAT rate stored in tax_rates, and printf shows the result with two decimal places."
+        "The query adds VAT to every price, using the rate stored in tax_rates, adds them up, and printf shows the result with two decimal places."
       ],
       "walkthrough": [
         {
@@ -319,7 +323,7 @@
         },
         {
           "lines": [18, 21],
-          "text": "AS item and AS vat give the tables short names that still say what they are, and AS order_total names the result. CROSS JOIN puts the VAT row next to every item, SUM adds up the prices, and the rate is applied to the total."
+          "text": "AS item and AS vat give the tables short names that still say what they are, and AS order_total names the result. CROSS JOIN puts the VAT row next to every item, each price gets VAT added, and SUM adds them up."
         }
       ],
       "mistakes": [
@@ -344,6 +348,10 @@
         {
           "question": "What is printf doing in SQL?",
           "answer": "SQLite's printf builds text from a pattern, like format strings in other languages. %.2f means \"a number with two decimal places\"."
+        },
+        {
+          "question": "Why REAL for prices?",
+          "answer": "SQLite has no decimal type; real systems often store whole cents as INTEGER, like the Rust version in the small-functions lesson."
         }
       ]
     },
@@ -368,7 +376,7 @@
         },
         {
           "question": "Why should constants look different?",
-          "answer": "So you can spot a fixed value at a glance. Capitals in Python and Java, and const in Dart, tell a reader this number is a setting, not something the code changes as it runs."
+          "answer": "So you can spot a fixed value at a glance. Capitals in Python and Java, and const in Dart and C#, tell a reader this number is a setting, not something the code changes as it runs."
         }
       ]
     }
@@ -449,7 +457,7 @@
         },
         {
           "choiceId": "d",
-          "tempting": "A decimal number printed without formatting can show fewer digits, so this looks plausible. But every good version asks for exactly two decimal places: :.2f in Python, toStringAsFixed(2) in Dart, %.2f in Java.",
+          "tempting": "A decimal number printed without formatting can show fewer digits, so this looks plausible. But every good version asks for exactly two decimal places: :.2f in Python, toStringAsFixed(2) in Dart, %.2f in Java, F2 in C# and printf('%.2f') in SQL.",
           "reread": "naming.python-good"
         }
       ]

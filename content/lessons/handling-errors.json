@@ -129,6 +129,7 @@
         "Rust: Result<T, E> is Ok or Err; ? passes the error up to the caller",
         "Dart: a sealed class lists every outcome; switch must cover them all",
         "TypeScript: a union with ok: true or ok: false; check ok before reading the value",
+        "C#: throw a specific exception class; catch only that class with catch (InvalidAgeException error)",
         "Warning signs: return -1, return \"\", catch (Exception e), except: pass"
       ]
     }

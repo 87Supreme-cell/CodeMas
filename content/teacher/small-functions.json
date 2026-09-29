@@ -318,7 +318,7 @@
         },
         {
           "mistake": "Thinking the functions must come before the lines that call them.",
-          "why": "In a C# file with top-level statements, the program's statements come first and functions and types follow. The compiler reads the whole file first, so the calls on lines 10 and 11 work."
+          "why": "A function can be written anywhere among a C# program's statements, because the compiler reads the whole file before running it, so calling one before it appears is fine. Types, like the record at the bottom, must come after all the statements."
         }
       ],
       "questions": [
