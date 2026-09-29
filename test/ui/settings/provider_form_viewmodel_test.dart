@@ -79,6 +79,31 @@ void main() {
     expect(repository.providers.single.model, 'new');
   });
 
+  test('editing with a saved key leaves it in place when left blank', () async {
+    final repository = FakeAiProviderRepository(
+      providers: [
+        const AiProvider(
+          id: 'p9',
+          presetId: ProviderPresetId.anthropic,
+          baseUrl: 'https://api.anthropic.com',
+          name: 'Anthropic (Claude)',
+          model: 'claude-haiku-4-5',
+        ),
+      ],
+      keys: {'p9': 'sk-ant-saved'},
+    );
+    final form = _form(repository, editing: repository.providers.single);
+    expect(form.hasSavedKey, isTrue);
+    expect(form.problem, isNull);
+
+    form.setModel('claude-sonnet-5');
+    await form.save.execute();
+
+    expect(form.save.completed, isTrue);
+    expect(repository.providers.single.model, 'claude-sonnet-5');
+    expect(repository.keyFor('p9'), 'sk-ant-saved');
+  });
+
   test('a failed test connection keeps the error', () async {
     final repository = FakeAiProviderRepository()
       ..testResult = const Result.error(KeyRejected());
