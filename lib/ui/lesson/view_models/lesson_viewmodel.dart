@@ -1,9 +1,11 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../data/repositories/ai_teacher/ai_teacher_repository.dart';
 import '../../../data/repositories/lesson/lesson_repository.dart';
 import '../../../data/repositories/progress/progress_repository.dart';
 import '../../../data/repositories/session/session_repository.dart';
 import '../../../data/repositories/teacher/teacher_repository.dart';
+import '../../../domain/ai_teacher/grounding.dart';
 import '../../../domain/models/lesson.dart';
 import '../../../domain/models/progress.dart';
 import '../../../domain/models/resume_point.dart';
@@ -11,6 +13,7 @@ import '../../../domain/models/teacher_notes.dart';
 import '../../../utils/clock.dart';
 import '../../../utils/command.dart';
 import '../../../utils/result.dart';
+import '../../teacher/view_models/ask_viewmodel.dart';
 import 'mistake_round.dart';
 
 class LessonViewModel extends ChangeNotifier {
@@ -20,12 +23,14 @@ class LessonViewModel extends ChangeNotifier {
     required ProgressRepository progressRepository,
     required SessionRepository sessionRepository,
     required TeacherRepository teacherRepository,
+    AiTeacherRepository? aiTeacherRepository,
     this.focus,
     Clock clock = DateTime.now,
   })  : _lessonRepository = lessonRepository,
         _progressRepository = progressRepository,
         _sessionRepository = sessionRepository,
         _teacherRepository = teacherRepository,
+        _aiTeacherRepository = aiTeacherRepository,
         _clock = clock {
     load = Command0(_load)..execute();
   }
@@ -39,6 +44,7 @@ class LessonViewModel extends ChangeNotifier {
   final ProgressRepository _progressRepository;
   final SessionRepository _sessionRepository;
   final TeacherRepository _teacherRepository;
+  final AiTeacherRepository? _aiTeacherRepository;
   final Clock _clock;
 
   late final Command0<void> load;
@@ -54,6 +60,26 @@ class LessonViewModel extends ChangeNotifier {
   /// The teacher's help for [sectionId]; null when the lesson has no
   /// teacher notes yet, which hides its "Ask the teacher" buttons.
   SectionHelp? helpFor(String sectionId) => _notes?.helpFor(sectionId);
+
+  /// Builds the chat for [section]'s Ask the teacher sheet; null when the
+  /// app has no AI teacher or the section has no notes. The chat starts
+  /// empty each time the sheet opens.
+  AskViewModel Function()? askFor(Section section) {
+    final repository = _aiTeacherRepository;
+    final lesson = _lesson;
+    final help = helpFor(section.id);
+    if (repository == null || lesson == null || help == null) return null;
+    return () => AskViewModel(
+          repository: repository,
+          context: AskContext(
+            lesson: lesson,
+            section: section,
+            help: help,
+            language: focus ?? section.code?.language,
+            roundAnswered: _tappedLines.containsKey(section.id),
+          ),
+        );
+  }
 
   Map<String, String> _predictions = const {};
   Set<String> _revealed = const {};

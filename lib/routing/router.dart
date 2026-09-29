@@ -180,6 +180,7 @@ GoRouter buildRouter({required SessionViewModel session}) => GoRouter(
                           progressRepository: context.read(),
                           sessionRepository: context.read(),
                           teacherRepository: context.read(),
+                          aiTeacherRepository: context.read(),
                           focus: session.language,
                         ),
                         builder: (context, viewModel) => LessonScreen(
