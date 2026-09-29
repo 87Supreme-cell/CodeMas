@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 3,
+  "id": "csharp-reading-key",
+  "languageId": "csharp",
+  "title": "Reading C# at a glance",
+  "summary": "The shapes you'll see in almost every C# file, and how to read them.",
+  "sections": [
+    {
+      "id": "csharp-reading-key.overview",
+      "kind": "text",
+      "title": "How C# looks",
+      "body": "C# looks like Java: braces, semicolons and types before names. A ? after a type means the value might be null, and the compiler warns when you use it without checking first.\n\nThe C# versions in CodeMas lessons are whole programs written as top-level statements: the code at the top of the file runs first, with no Main method or class around it."
+    },
+    {
+      "id": "csharp-reading-key.shape",
+      "kind": "code",
+      "title": "A typical program",
+      "body": "A top-level program, a small helper function and a record.",
+      "code": {
+        "language": "csharp",
+        "variant": "good",
+        "source": "var books = new List<Book> { new(\"Dune\", 412), new(\"Coraline\", 162) };\n\nforeach (var book in LongBooks(books))\n{\n    Console.WriteLine(book.Title);\n}\n\nstatic List<Book> LongBooks(IEnumerable<Book> books, int minPages = 300) =>\n    books.Where(book => book.Pages >= minPages).ToList();\n\nrecord Book(string Title, int Pages);\n",
+        "expectedOutput": null,
+        "explanation": "The first lines run in order: make a list, then print each long book. LongBooks uses => to return a single expression, and Where keeps the books with enough pages. The record at the bottom is a data class whose properties are listed in its header and can't be changed once a book is made."
+      }
+    },
+    {
+      "id": "csharp-reading-key.syntax",
+      "kind": "checklist",
+      "title": "Reading key",
+      "body": "Spot these and most C# reads itself.",
+      "items": [
+        "Type before name: string title, List<Book> books; var lets the compiler work out the type",
+        "string? might be null; for a plain string, the compiler warns if a null could get in",
+        "record Book(string Title, int Pages) is a data class with a property for each value in its header",
+        "book => book.Pages > 100 is a lambda: a small unnamed function",
+        ".Where(...).Select(...).ToList() is LINQ: work through a collection step by step",
+        "?. stops early if a value is null; ?? gives a fallback, as in name ?? \"Guest\""
+      ]
+    }
+  ]
+}

@@ -79,7 +79,7 @@ void main() {
 
     final guides = (result as Ok<List<LibraryGuide>>).value;
     expect(guides.map((g) => g.id), contains('python-reading-key'));
-    expect(guides, hasLength(6));
+    expect(guides, hasLength(CodeLanguage.values.length));
   });
 
   test('loads the teacher notes for a lesson', () async {
