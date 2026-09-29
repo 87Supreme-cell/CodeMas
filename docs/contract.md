@@ -51,8 +51,8 @@ In lessons, html and json code appears only in `findMistake` sections.
 |---|---|---|
 | `language` | `"dart"` \| `"python"` \| `"swift"` \| `"java"` \| `"rust"` \| `"typescript"` \| `"sql"` \| `"csharp"` \| `"html"` \| `"json"` | csharp, html and json need schemaVersion ≥ 3 |
 | `variant` | `"bad"` \| `"good"` | |
-| `source` | string | the exact program; CI runs it when `expectedOutput` is set |
-| `expectedOutput` | string? | exact stdout; `null` for fragments that can't run alone. csharp runs with `dotnet run`, sql with `sqlite3 :memory:` (`\|` between columns, one row per line) |
+| `source` | string | the exact program; in lessons, CI runs it when `expectedOutput` is set |
+| `expectedOutput` | string? | exact stdout, verified by CI; `null` for fragments that can't run alone. Lessons only: guide code is never run, so in library guides it must be `null`. csharp: the snippet is the whole `Program.cs` of a default .NET 9 console project (top-level statements, `ImplicitUsings` and `Nullable` on), one file only, run with `dotnet run`. sql runs with `sqlite3 :memory:` (`\|` between columns, one row per line) |
 | `explanation` | string | why this code is bad or good |
 | `realWorld` | RealWorld? | optional, schemaVersion ≥ 2; shown after the reveal |
 
@@ -73,7 +73,7 @@ Mistake:
 
 | Field | Type | Rules |
 |---|---|---|
-| `line` | int | 1-based, within the snippet (lines counted as the code card shows them, trailing blank lines dropped) |
+| `line` | int | 1-based, within the snippet (lines counted as the code card shows them, trailing blank lines dropped); must be one of `changedLines`. For `validator`, also the line the checker reports the error on |
 | `explanation` | string | non-empty; why that line is wrong |
 | `checkedBy` | `"validator"` \| `"review"` | `validator`: CI proves it with the W3C Nu HTML checker or Python's JSON parser; `review`: a readability mistake, checked by the reviewer |
 | `fixed` | string | the full corrected snippet |
@@ -82,8 +82,9 @@ Mistake:
 
 CI (`tool/verify_snippets.dart`) checks every round: for `validator`, the
 validator must report an error on `line` whose message contains
-`validatorMessage`; for both kinds, the snippet of a `review` round and every
-`fixed` must have no errors.
+`validatorMessage`, and for HTML no error on any other line (Python's JSON
+parser reports only its first error); the snippet of a `review` round and
+every `fixed` must have no errors.
 
 ### RealWorld
 
@@ -154,7 +155,7 @@ File: `content/library/<languageId>/<id>.json`
 | `languageId` | string | matches a language profile and the folder name |
 | `title` | string | non-empty |
 | `summary` | string | non-empty, one sentence |
-| `sections` | Section[] | at least one; the same Section shape as lessons, ids `<guideId>.<slug>` |
+| `sections` | Section[] | at least one; the same Section shape as lessons, ids `<guideId>.<slug>`; code `expectedOutput` must be `null` (guide code is not run) |
 
 Each `content/library/<languageId>/` folder must be listed under `assets`
 in `pubspec.yaml`, because Flutter asset folders aren't recursive.

@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -79,8 +80,27 @@ void main() {
         ['dotnet', 'build', '--nologo', '--verbosity', 'quiet'],
         ['dotnet', 'run', '--no-build'],
       ]);
-      expect(fake.calls.skip(1).map((c) => c.workingDirectory),
+      expect(fake.calls.map((c) => c.workingDirectory),
           everyElement(projectDir.path));
+    });
+
+    test('pins the .NET 9 SDK with a global.json before dotnet new', () async {
+      String? globalJson;
+      final fake = FakeProcess((call) {
+        if (call.arguments.first == 'new') {
+          final file = File('${projectDir.path}/global.json');
+          globalJson = file.existsSync() ? file.readAsStringSync() : null;
+        }
+        return processResult('');
+      });
+
+      await runnerFor(CodeLanguage.csharp, fake)(snippetDir, 'x');
+
+      expect(globalJson, isNotNull);
+      final sdk = (jsonDecode(globalJson!) as Map<String, Object?>)['sdk']!
+          as Map<String, Object?>;
+      expect(sdk['version'], startsWith('9.0.'));
+      expect(sdk['rollForward'], 'latestFeature');
     });
 
     test('a build error is the result, and nothing runs', () async {

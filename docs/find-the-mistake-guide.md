@@ -14,6 +14,8 @@ The exact shape is the "FindMistake section" in
 - `fixed` is the whole corrected snippet. List in `changedLines` every line
   of `fixed` you changed or added; the contract test rejects a listed line
   that matches the snippet.
+- `line` must be one of `changedLines`: the line the learner taps is a line
+  the fix changes. The contract test rejects anything else.
 
 ## Validator or review
 
@@ -28,35 +30,58 @@ The exact shape is the "FindMistake section" in
   reviewer agent checks the mistake itself.
 - Every `fixed` must pass the validator, in both kinds.
 
+## The reported line is the line to fix
+
+For a `validator` round, `line` must be the line the checker reports, and
+that must also be the line the learner fixes. Some mistakes are reported
+on a later line than the one to fix; don't plant those, since the round
+can't pass both CI and the contract test.
+
 ## HTML
 
 CI checks HTML with the W3C Nu HTML checker (`vnu.jar`). It reports the
-missing parts of a document (the doctype, a `<title>`) as errors, so write
-every snippet as a whole small document:
+missing parts of a document (the doctype, a `<title>`) as errors, so every
+snippet starts with a short, valid preamble. `<head>`, `<body>` and the
+closing `</html>` are optional in HTML, so leave them out and keep the
+snippet within about 12 lines:
 
 ```html
 <!DOCTYPE html>
 <html lang="en">
-<head>
 <meta charset="utf-8">
 <title>Menu</title>
-</head>
-<body>
 <p>Today's soup: tomato.</p>
-</body>
-</html>
 ```
+
+The checker reports every error, so a `validator` round's snippet must
+have errors on `line` only (CI fails the round and lists any others).
+
+Choose mistakes the checker reports on their own line: a stray end tag,
+a missing required attribute (`<img>` without `alt`), a bad attribute
+value, an element where it isn't allowed. Keep each tag on one line, since
+the checker reports a tag's last line. Avoid mistakes reported somewhere
+else: an unclosed element is reported at a later end tag (or the end of
+the file), not where the closing tag is missing.
 
 ## JSON
 
 CI parses JSON with Python's `json` module (Python 3.12 in CI), which stops
-at the first error, so the planted mistake must be the first one. Python's
-wording and line can change between versions: a trailing comma is reported
-on the next line as `Expecting property name enclosed in double quotes` by
-3.12, but as `Illegal trailing comma before end of object` on the comma's
-line by 3.13. Prefer mistakes every version reports the same way (single
-quotes, a missing comma between two items, a missing closing brace), and
-check with Python 3.12.
+at the first error, so the planted mistake must be the first one. It also
+rejects `NaN`, `Infinity` and `-Infinity`, which Python would otherwise
+accept.
+
+Plant mistakes Python reports on the line to fix, with the same wording in
+every version:
+
+- a single-quoted key (`'name': "Ada"`) or an unquoted key (`name: "Ada"`):
+  `Expecting property name enclosed in double quotes`
+- a single-quoted string (`"name": 'Ada'`), or a Python word such as
+  `True` or `None` for a value: `Expecting value`
+
+Avoid mistakes reported on another line. A missing comma between two
+items is reported on the next item's line; a missing closing brace at the
+end of the file; a trailing comma on the next line by 3.12 (but on the
+comma's own line by 3.13). Check with Python 3.12.
 
 ## Check before you hand it over
 
@@ -69,9 +94,21 @@ VNU_JAR=/path/to/vnu.jar dart run tool/verify_snippets.dart --only=html,json
 package. Without `VNU_JAR`, HTML rounds are skipped locally (pass
 `--allow-missing` to let skips pass) and checked in CI.
 
-## Teacher notes
+## Round lessons: teacher notes
 
-A round counts as a code section in teacher notes: 2 to 3 hints that
-ladder toward the wrong line without naming it until the last, and a
-walkthrough that explains the snippet. See
-[teacher-notes-guide.md](teacher-notes-guide.md).
+A lesson made of rounds gets teacher notes like any other lesson (see
+[teacher-notes-guide.md](teacher-notes-guide.md)), with these differences:
+
+- **Hints** (2 to 3): ladder toward the wrong line. Only the last hint
+  points at the line itself; the earlier ones point at what to look for
+  ("check how each name is quoted").
+- **Walkthrough**: the learner can open it before tapping, so say what
+  each line is for without naming the flaw ("line 2 names the player").
+  The mistake's own `explanation` covers what is wrong.
+- **No `showOutput`**: rounds have no output, so no `say` step shows one.
+- **`openFocusedGood`**: set it to `false` or leave it out: a round
+  lesson has no good code section for it to open.
+- **The tutor session** still needs 8 to 16 main-path steps with at least
+  2 `ask` steps. Show a round's snippet with `sectionId` and `lines`, and
+  ask the learner to predict which line trips a reader (or the checker)
+  before revealing it.

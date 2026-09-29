@@ -61,6 +61,13 @@ not. So:
 - In any other text, refer to the output ("the output above", "the second
   line it prints") instead of quoting it.
 
+## Lessons made of find-the-mistake rounds
+
+Round lessons (HTML and JSON) change a few of the rules below: hints and
+walkthroughs must not give the mistake away, there is no `showOutput`, and
+`openFocusedGood` is `false` or left out. See "Round lessons: teacher
+notes" in [find-the-mistake-guide.md](find-the-mistake-guide.md).
+
 ## Section help
 
 - **Hints** (code sections only, 2–3): a ladder. The first nudges ("Look

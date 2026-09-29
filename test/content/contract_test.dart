@@ -167,6 +167,16 @@ void main() {
       }
     });
 
+    test('guide code has no expectedOutput: CI never runs it', () {
+      for (final guide in guides.values) {
+        for (final section in guide.sections) {
+          expect(section.code?.expectedOutput, isNull,
+              reason: '${section.id}: guide code is not run, so its output '
+                  'would be unverified');
+        }
+      }
+    });
+
     test('guide ids are unique', () {
       final ids = guides.values.map((g) => g.id).toList();
       expect(ids.toSet(), hasLength(ids.length));

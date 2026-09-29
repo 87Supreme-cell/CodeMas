@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reading_good_code/domain/models/lesson.dart';
+import 'package:reading_good_code/domain/models/planted_mistake.dart';
 
 import '../../tool/snippets/mistake_checks.dart';
 import '../../tool/snippets/process.dart';
@@ -23,6 +24,31 @@ Validator _reporting(
 }) =>
     (source) async => source == round.code!.source ? snippet : fixed;
 
+/// An HTML round checked by the Nu checker; the stray end tag is on line 3.
+const Section _htmlValidatorRound = Section(
+  id: 'spot.stray',
+  kind: SectionKind.findMistake,
+  title: 'A stray tag',
+  body: 'Tap the line the checker rejects.',
+  code: CodeExample(
+    language: CodeLanguage.html,
+    variant: CodeVariant.bad,
+    source: '<!DOCTYPE html>\n<title>Menu</title>\n<p>Soup</p></div>',
+    expectedOutput: null,
+    explanation: null,
+  ),
+  mistake: PlantedMistake(
+    line: 3,
+    explanation: 'Nothing opened that div.',
+    checkedBy: MistakeCheck.validator,
+    fixed: '<!DOCTYPE html>\n<title>Menu</title>\n<p>Soup</p>',
+    changedLines: [3],
+    validatorMessage: 'Stray end tag',
+  ),
+);
+
+const _strayError = ValidatorError(3, 'Stray end tag “div”.');
+
 const _quoteError =
     ValidatorError(2, 'Expecting property name enclosed in double quotes');
 
@@ -41,8 +67,19 @@ void main() {
       final call = fake.calls.single;
       expect(call.executable, 'python3');
       expect(call.arguments.first, '-c');
-      expect(call.arguments.last, contains('json.loads(sys.stdin.read())'));
+      expect(call.arguments.last, contains('json.loads(source'));
       expect(call.stdin, '{\n  \'a\': 1\n}');
+    });
+
+    test('rejects NaN and Infinity, which Python accepts by default', () async {
+      final fake = FakeProcess((_) => processResult(
+          '{"line": 2, "message": "JSON has no constant NaN"}\n'));
+
+      final errors = await jsonValidator(fake.run)('{\n  "a": NaN\n}');
+
+      expect(errors.single.line, 2);
+      expect(fake.calls.single.arguments.last,
+          contains('parse_constant=_reject_constant'));
     });
 
     test('valid JSON has no errors', () async {
@@ -192,6 +229,69 @@ void main() {
       );
 
       expect(problems.single, startsWith("a review round's snippet"));
+    });
+
+    test('an HTML validator round passes with every error on its line',
+        () async {
+      final problems = await checkRound(
+        _htmlValidatorRound,
+        _reporting(_htmlValidatorRound, snippet: const [
+          _strayError,
+          ValidatorError(3, 'Stray end tag “p”.'),
+        ]),
+      );
+
+      expect(problems, isEmpty);
+    });
+
+    test('an HTML validator round fails with an error on another line',
+        () async {
+      final problems = await checkRound(
+        _htmlValidatorRound,
+        _reporting(_htmlValidatorRound, snippet: const [
+          _strayError,
+          ValidatorError(5, 'Element “title” must not be empty.'),
+          ValidatorError(0, 'IO error'),
+        ]),
+      );
+
+      expect(
+        problems.single,
+        'an HTML round must have exactly one mistake, all on line 3; also '
+        'got line 5: Element “title” must not be empty.; line 0: IO error',
+      );
+    });
+
+    test('a JSON round may have other errors: the parser reports only one',
+        () async {
+      final problems = await checkRound(
+        _jsonRound,
+        _reporting(_jsonRound, snippet: const [
+          _quoteError,
+          ValidatorError(3, 'Expecting value'),
+        ]),
+      );
+
+      expect(problems, isEmpty);
+    });
+
+    test('a validator that fails to run is a problem, not a crash', () async {
+      final problems = await checkRound(
+        _jsonRound,
+        (_) async => throw StateError('vnu.jar failed: Unable to locate a '
+            'Java Runtime.'),
+      );
+
+      expect(problems.single,
+          'the validator failed: vnu.jar failed: Unable to locate a Java Runtime.');
+    });
+
+    test('a missing validator is still a missing tool, so it is skipped',
+        () async {
+      await expectLater(
+        checkRound(_jsonRound, (_) async => throw const MissingTool('python3')),
+        throwsA(isA<MissingTool>()),
+      );
     });
   });
 }

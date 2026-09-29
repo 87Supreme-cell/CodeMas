@@ -46,6 +46,10 @@ Future<ProcessResult> _runFile(
   return run(executable, [...args, file.path], workingDirectory: dir.path);
 }
 
+// Any installed 9.0.x SDK (feature band 100 or later), never 10 or newer.
+const String _globalJson =
+    '{"sdk": {"version": "9.0.100", "rollForward": "latestFeature"}}\n';
+
 /// One .NET console project in [dir], created on the first snippet and
 /// reused after that: each snippet replaces `Program.cs`, is built quietly
 /// (so compiler warnings never reach stdout), then run with `dotnet run`.
@@ -61,9 +65,14 @@ class CSharpProject {
 
   Future<ProcessResult> run(String source) async {
     if (!_isCreated) {
+      // Every dotnet command runs in [dir], so this pins them all to the
+      // .NET 9 SDK: a newer SDK on the machine would otherwise target a
+      // newer framework and C# version.
+      File('${dir.path}/global.json').writeAsStringSync(_globalJson);
       final created = await _run(
         'dotnet',
         ['new', 'console', '--force', '--output', dir.path],
+        workingDirectory: dir.path,
       );
       if (created.exitCode != 0) return created;
       _isCreated = true;

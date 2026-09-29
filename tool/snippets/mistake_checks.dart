@@ -22,12 +22,31 @@ typedef Validator = Future<List<ValidatorError>> Function(String source);
 
 // Parses stdin with Python's json module and prints the first error as
 // JSON, so the verifier needn't read Python's own wording of the location.
-const String _jsonScript = '''
-import json, sys
+// Python accepts NaN, Infinity and -Infinity, which JSON doesn't, so
+// parse_constant rejects them. Everything before the first constant parsed,
+// so the strings there are well formed and the pattern finds the constant
+// itself, not text inside a string.
+const String _jsonScript = r'''
+import json, re, sys
+
+class ConstantError(Exception):
+    pass
+
+def _reject_constant(name):
+    raise ConstantError(name)
+
+source = sys.stdin.read()
 try:
-    json.loads(sys.stdin.read())
+    json.loads(source, parse_constant=_reject_constant)
 except json.JSONDecodeError as error:
     print(json.dumps({"line": error.lineno, "message": error.msg}))
+except ConstantError as error:
+    tokens = re.finditer(r'"(?:[^"\\]|\\.)*"|-?Infinity|NaN', source)
+    found = next(t for t in tokens if not t.group().startswith('"'))
+    print(json.dumps({
+        "line": source.count("\n", 0, found.start()) + 1,
+        "message": "JSON has no constant " + str(error),
+    }))
 else:
     print(json.dumps({"line": None, "message": None}))
 ''';
@@ -95,19 +114,41 @@ List<ValidatorError> _vnuErrors(String report) {
 
 /// Every way [section]'s round fails CI, checked with [validate]; empty
 /// when it passes. A validator round's snippet must have an error on the
-/// mistake's line that contains `validatorMessage`; a review round's
-/// snippet must be valid (its only mistake is readability); every `fixed`
-/// must be valid.
+/// mistake's line that contains `validatorMessage` (and, for HTML, no error
+/// on any other line: the Nu checker reports every error, while Python's
+/// JSON parser stops at the first); a review round's snippet must be valid
+/// (its only mistake is readability); every `fixed` must be valid.
+///
+/// A validator that fails to run (a [StateError], e.g. `java` present
+/// without a runtime) is reported as a problem; a [MissingTool] propagates,
+/// so the caller can skip the round.
 Future<List<String>> checkRound(Section section, Validator validate) async {
+  try {
+    return await _roundProblems(section, validate);
+  } on StateError catch (error) {
+    return ['the validator failed: ${error.message}'];
+  }
+}
+
+Future<List<String>> _roundProblems(
+  Section section,
+  Validator validate,
+) async {
   final mistake = section.mistake!;
   final snippetErrors = await validate(section.code!.source);
   final fixedErrors = await validate(mistake.fixed);
+  final otherLineErrors = section.code!.language == CodeLanguage.html
+      ? snippetErrors.where((e) => e.line != mistake.line).toList()
+      : const <ValidatorError>[];
   return [
     ...switch (mistake.checkedBy) {
       MistakeCheck.validator => [
           if (!snippetErrors.any((e) => _matches(e, mistake)))
             'expected an error on line ${mistake.line} containing '
                 '"${mistake.validatorMessage}"; got ${_describe(snippetErrors)}',
+          if (otherLineErrors.isNotEmpty)
+            'an HTML round must have exactly one mistake, all on line '
+                '${mistake.line}; also got ${_describe(otherLineErrors)}',
         ],
       MistakeCheck.review => [
           if (snippetErrors.isNotEmpty)

@@ -137,6 +137,11 @@ void main() {
       ('line 0', (json) => _mistake(json)['line'] = 0),
       // The snippet ends in blank lines, which the code card drops.
       ('a line past the snippet', (json) => _mistake(json)['line'] = 5),
+      // The line to tap must be a line the fix changes.
+      (
+        'a line that is not a changed line',
+        (json) => _mistake(json)['line'] = 1
+      ),
       ('an empty explanation', (json) => _mistake(json)['explanation'] = ''),
       ('an unknown checkedBy', (json) => _mistake(json)['checkedBy'] = 'ci'),
       ('an empty fixed', (json) => _mistake(json)['fixed'] = ''),

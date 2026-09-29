@@ -28,8 +28,9 @@ class PlantedMistake {
   });
 
   /// Reads a round's `mistake` object. [snippet] is the round's code: the
-  /// mistake's line must be one of its lines, and every changed line of
-  /// `fixed` must differ from the snippet's line with the same number.
+  /// mistake's line must be one of its lines and one of `changedLines`, and
+  /// every changed line of `fixed` must differ from the snippet's line with
+  /// the same number.
   factory PlantedMistake.fromFields(
     JsonFields fields, {
     required String snippet,
@@ -47,6 +48,13 @@ class PlantedMistake {
     final fixed = fields.string('fixed');
     final changedLines = fields.integerList('changedLines', min: 1);
     _checkChangedLines(changedLines, snippetLines, codeLines(fixed));
+    if (!changedLines.contains(line)) {
+      throw FormatException(
+        '"line" must be one of "changedLines": the line to tap is a line '
+        'the fix changes',
+        line,
+      );
+    }
     return PlantedMistake(
       line: line,
       explanation: fields.string('explanation'),
