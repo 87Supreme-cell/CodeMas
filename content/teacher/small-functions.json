@@ -1,0 +1,676 @@
+{
+  "schemaVersion": 4,
+  "lessonId": "small-functions",
+  "sections": [
+    {
+      "sectionId": "small-functions.intro",
+      "hints": [],
+      "walkthrough": [],
+      "mistakes": [],
+      "questions": [
+        {
+          "question": "What counts as one job?",
+          "answer": "Something you can describe in a short phrase without the word \"and\": add up the items, take off the member discount, build the receipt text. If your honest description needs \"and\", like \"add up and print\", that's two jobs."
+        },
+        {
+          "question": "Won't lots of small functions be harder to follow than one?",
+          "answer": "Usually the opposite. Each small function has a name that tells you what it does, so you can read the line that calls them like a sentence and only open a function when you care about its details. One big function makes you read every line, every time."
+        },
+        {
+          "question": "Why does the lesson keep talking about testing?",
+          "answer": "A test calls a piece of code with values you choose and checks what comes back. That only works if the piece can be called on its own and hands back an answer. Small functions that return values are easy to test; one function that also prints is not."
+        }
+      ]
+    },
+    {
+      "sectionId": "small-functions.python-bad",
+      "hints": [
+        "Read the function in small chunks and give each chunk a one-word label.",
+        "Lines 2 to 4 check the order and lines 5 to 7 add it up. What do lines 8 and 9 do, and what about lines 10 and 11?",
+        "Four jobs: checking for an empty order, adding up, taking off the member discount and printing the receipt. And the total only ever goes to print: nothing hands it back to the code that called process."
+      ],
+      "walkthrough": [
+        {
+          "lines": [1, 1],
+          "text": "process takes one order, a dictionary: Python's lookup table that stores each value under a name, called its key. The name process says nothing about what will happen to the order, so you have to read every line to find out."
+        },
+        {
+          "lines": [2, 4],
+          "text": "Job one: checking. not order[\"items\"] is true when the list of items is empty. Then the function prints an error message and returns, which stops it early."
+        },
+        {
+          "lines": [5, 7],
+          "text": "Job two: adding up. total starts at 0, and the loop adds each item's price times its quantity."
+        },
+        {
+          "lines": [8, 9],
+          "text": "Job three: the member discount. For a member, total is multiplied by 0.9, which keeps 90 percent, so members pay 10 percent less. The 0.9 is written straight into the code with no name, and these two lines can't run without everything around them."
+        },
+        {
+          "lines": [10, 11],
+          "text": "Job four: printing. The receipt shows the customer's name, then the total rounded to two decimal places. The total goes to the screen and nowhere else, so no other code, like a menu screen, can reuse it."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Thinking the function is fine because it's short.",
+          "why": "It is only eleven lines, but it does four jobs. The test is how many jobs a function does, not how many lines it has: the good version is longer and better."
+        },
+        {
+          "mistake": "Reading the return on line 4 as handing back the total.",
+          "why": "That return has nothing after it and only runs when the order is empty. When process finishes normally it never returns the total at all; it only prints it."
+        },
+        {
+          "mistake": "Reading line 9 as \"take 0.9 off the total\".",
+          "why": "Multiplying by 0.9 keeps 90 percent of the total, which is a 10 percent discount. Nothing is subtracted directly."
+        }
+      ],
+      "questions": [
+        {
+          "question": "Why is there no output for this version?",
+          "answer": "The code only defines process; nothing ever calls it. So there is nothing to run and no output to show. The lesson is about how the function is built, not what it prints."
+        },
+        {
+          "question": "What are order[\"items\"] and order[\"member\"]?",
+          "answer": "order is a dictionary, a lookup table where each value is stored under a name, called its key. order[\"items\"] looks up the list of items, order[\"member\"] looks up whether the customer is a member, and order[\"name\"] looks up their name."
+        },
+        {
+          "question": "What does not order[\"items\"] check?",
+          "answer": "In Python an empty list counts as false. So not order[\"items\"] is true exactly when the order has no items, and then lines 3 and 4 run."
+        },
+        {
+          "question": "What's wrong with printing inside a function?",
+          "answer": "Printing puts the result on the screen, and that's the end of it. Any other code that wants the total, like a menu screen or a test, can't get it. Returning a value hands it back so the caller can decide what to do with it."
+        }
+      ]
+    },
+    {
+      "sectionId": "small-functions.python-good",
+      "hints": [
+        "Start at line 25 and read it from the inside out.",
+        "subtotal(items) runs first, and its answer becomes the amount for apply_member_discount. is_member=True means this customer gets the discount.",
+        "The two items add up to 10 before the discount, and line 25 takes 10 percent off. format_receipt then builds two lines: one naming the customer, and one with the total shown to two decimal places."
+      ],
+      "walkthrough": [
+        {
+          "lines": [1, 1],
+          "text": "This brings in dataclass, a Python helper that builds a simple record class from a list of fields, so you don't write that code by hand. Line 6 uses it."
+        },
+        {
+          "lines": [3, 3],
+          "text": "The discount gets a name, MEMBER_DISCOUNT, instead of a bare number buried in the code. Writing it in capitals is a Python habit for a value that isn't meant to change, and the rule now lives in one place."
+        },
+        {
+          "lines": [6, 9],
+          "text": "LineItem is a small record with a price, a decimal number (float), and a quantity, a whole number (int). frozen=True means a line item can't be changed after it's created."
+        },
+        {
+          "lines": [12, 13],
+          "text": "subtotal has one job: add up price times quantity for every item and return the result. The types say it takes a list of LineItem and gives back a float."
+        },
+        {
+          "lines": [16, 17],
+          "text": "apply_member_discount returns the amount times (1 - MEMBER_DISCOUNT) if is_member is true, else the amount unchanged. That one line is the whole rule, and you can test it with just a number and True or False."
+        },
+        {
+          "lines": [20, 21],
+          "text": "format_receipt builds the receipt text. The f before the quotes lets values go inside the braces, \\n starts a new line, and :.2f shows the total with two decimal places. It returns the text; it doesn't print it."
+        },
+        {
+          "lines": [24, 26],
+          "text": "Line 24 makes two line items. Line 25 reads like the rule itself: apply the member discount to the subtotal of the items. Line 26 is the only line in the program that prints."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Thinking format_receipt prints the receipt.",
+          "why": "It returns the receipt as text. Line 26 is what prints it, which means the same text could just as easily go into an email or a test."
+        },
+        {
+          "mistake": "Thinking apply_member_discount always takes money off.",
+          "why": "The else on line 17 hands the amount back unchanged when is_member is false. Only members get the discount."
+        },
+        {
+          "mistake": "Expecting the good version to check for an empty order, like the bad one.",
+          "why": "It doesn't have that check. It shows the adding up, the discount and the receipt, each as its own small function."
+        }
+      ],
+      "questions": [
+        {
+          "question": "What does the if ... else on line 17 do?",
+          "answer": "It picks one of two values in a single line: the value before if when the condition is true, the value after else when it's false. So members get the amount times (1 - MEMBER_DISCOUNT), and everyone else gets the amount unchanged."
+        },
+        {
+          "question": "What does sum(... for item in items) mean?",
+          "answer": "Start from the for part: for each item in items, work out the item's price times its quantity, then sum adds all those up. It's the same adding up as the loop in the bad version, in one line."
+        },
+        {
+          "question": "What does is_member=True on line 25 do?",
+          "answer": "It passes True for the is_member input and names it while doing so. Writing the name makes the call read clearly: you can see what True means without looking up the function."
+        },
+        {
+          "question": "Why does only the last line print?",
+          "answer": "Deciding (working out the total) is kept apart from doing (printing it). The three functions return values, so each can be tested with plain values or reused somewhere else, and one line at the end decides where the result goes."
+        }
+      ]
+    },
+    {
+      "sectionId": "small-functions.swift",
+      "hints": [
+        "Read line 23 out loud, including the argument labels: the words before each colon in a call.",
+        "subtotal(of: items) adds price times quantity for every item, and applyMemberDiscount(to:isMember:) takes the discount off because isMember is true.",
+        "Same rule and same two items as the Python good version, so the same total. Only line 24 prints: formatReceipt returns the customer's name on one line and the total, to two decimal places, on the next."
+      ],
+      "walkthrough": [
+        {
+          "lines": [1, 1],
+          "text": "Foundation is Apple's library of everyday tools. This code brings it in for String(format:), which line 19 uses."
+        },
+        {
+          "lines": [3, 6],
+          "text": "LineItem is a struct, a small record, with a price (Double, a decimal number) and a quantity (Int, a whole number). let means neither can be changed after it's set."
+        },
+        {
+          "lines": [8, 8],
+          "text": "The discount gets a name, memberDiscount, so the rule lives in one place instead of as a bare number in the middle of a calculation."
+        },
+        {
+          "lines": [10, 12],
+          "text": "reduce(0) starts at 0 and, for each item, adds its price times its quantity. Double(item.quantity) turns the whole-number quantity into a Double, because Swift won't multiply a Double by an Int directly. With one expression in the body, Swift returns it without the word return."
+        },
+        {
+          "lines": [14, 16],
+          "text": "The ? and : pick one of two values. If isMember is true, the function gives the value before the colon, the amount with the discount taken off; otherwise the value after it, the amount unchanged."
+        },
+        {
+          "lines": [18, 20],
+          "text": "formatReceipt builds the text. \\(customer) drops the name into the string, \\n starts a new line, and String(format: \"%.2f\", total) shows the total with two decimal places. It returns the text; nothing here prints."
+        },
+        {
+          "lines": [22, 24],
+          "text": "Line 22 makes two line items, and line 23 wires the steps together. With the labels it reads almost like English: apply member discount to the subtotal of items. Line 24 is the only line that prints."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Thinking of in subtotal(of items: ...) is a second input.",
+          "why": "of is the label callers write, as in subtotal(of: items). Inside the function, the same value is called items. One input, two names: one for reading the call, one for the body."
+        },
+        {
+          "mistake": "Reading the ? on line 15 as something to do with a missing value.",
+          "why": "Here ? and : work together as a choice: condition ? this : that. It picks the discounted amount for members and the plain amount for everyone else."
+        }
+      ],
+      "questions": [
+        {
+          "question": "What is an argument label?",
+          "answer": "A word the caller writes before a value, like of in subtotal(of: items) or to in applyMemberDiscount(to: ...). Swift uses labels so each call reads like a phrase: subtotal of items, apply member discount to this amount."
+        },
+        {
+          "question": "Where are the return keywords?",
+          "answer": "When a function's body is a single expression, Swift returns its value automatically. Each of the three functions here is one expression, so none needs the word return."
+        },
+        {
+          "question": "What does reduce do on line 11?",
+          "answer": "It boils a list down to one value. It starts with the 0 you give it, then for each item runs the part in braces, which adds that item's price times its quantity to the sum so far, and carries the new running total on to the next item."
+        },
+        {
+          "question": "What does \\(customer) on line 19 do?",
+          "answer": "It drops the value of customer into the string at that spot; Swift calls this string interpolation. The same trick puts the formatted total into the second line of the receipt text."
+        }
+      ]
+    },
+    {
+      "sectionId": "small-functions.rust",
+      "hints": [
+        "Every amount here is a whole number of cents: a price of 250 means 2.50.",
+        "subtotal_cents multiplies each price by its quantity and adds them up. For a member, apply_member_discount keeps 90 of every 100 cents.",
+        "format_receipt on line 21 splits the cents into whole units with / 100 and leftover cents with % 100, and {:02} pads the cents to two digits. main builds the items for a member and prints that receipt once."
+      ],
+      "walkthrough": [
+        {
+          "lines": [1, 4],
+          "text": "LineItem is a struct, a small record, holding a price in cents and a quantity. u32 is a whole number that can't be negative, so a price like 2.50 is stored as 250."
+        },
+        {
+          "lines": [6, 6],
+          "text": "const names the discount rule once: 10 percent, kept as a whole number."
+        },
+        {
+          "lines": [8, 10],
+          "text": "&[LineItem] means the function borrows the items to read them, without copying them. iter walks through them, map works out price times quantity for each, and sum adds those up. The last expression, with no semicolon, is what the function returns."
+        },
+        {
+          "lines": [12, 18],
+          "text": "For a member, the amount is multiplied by 90 (100 minus 10) and then divided by 100, all in whole cents. if and else each give a value, and whichever branch runs is what the function returns."
+        },
+        {
+          "lines": [20, 22],
+          "text": "format_receipt turns cents into text. total_cents / 100 gives the whole units, because dividing whole numbers drops the remainder, and total_cents % 100 gives the leftover cents. {:02} pads those cents to two digits, so 5 cents would be written as 05."
+        },
+        {
+          "lines": [24, 32],
+          "text": "main only wires the steps together: make the items, say this is a member, work out the total, and print the receipt with println!. None of the small functions prints."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Thinking total_cents / 100 gives a decimal.",
+          "why": "Both numbers are whole numbers, so Rust drops the remainder. That's why line 21 needs total_cents % 100 as well, to get the leftover cents."
+        },
+        {
+          "mistake": "Thinking main does the real work.",
+          "why": "main only calls the small functions in order and prints the result. The adding up, the discount and the formatting each live in their own function."
+        }
+      ],
+      "questions": [
+        {
+          "question": "What is u32?",
+          "answer": "A whole number that can't be negative, stored in 32 bits (the u stands for unsigned, meaning no minus sign). It can't hold 2.50, which is why prices are counted in cents."
+        },
+        {
+          "question": "Why count in cents at all?",
+          "answer": "Decimal numbers in a computer (floating-point numbers) can't store most fractions like 0.10 exactly, so tiny errors can creep in. Whole cents add up exactly every time."
+        },
+        {
+          "question": "What does the & in &[LineItem] mean?",
+          "answer": "It means the function borrows the items: it can read them, but it doesn't take them or copy them. On line 30, &items lends the list to subtotal_cents in the same way."
+        },
+        {
+          "question": "What does |item| mean on line 9?",
+          "answer": "It starts a small inline function, called a closure. |item| names its input, and what follows, the item's price in cents times its quantity, is what it gives back. map runs it once for each item."
+        }
+      ]
+    },
+    {
+      "sectionId": "small-functions.reading-key",
+      "hints": [],
+      "walkthrough": [],
+      "mistakes": [
+        {
+          "mistake": "Thinking the goal is fewer lines.",
+          "why": "The good Python version is longer than the bad one. The goal is one job per function, so each piece can be named, tested and reused."
+        }
+      ],
+      "questions": [
+        {
+          "question": "What's the difference between deciding and doing?",
+          "answer": "Deciding works something out: adding up prices, applying a discount rule. Doing reaches outside the program: printing, saving, sending. Deciding code is easy to test because it just returns a value; mixing it with doing makes you print a receipt just to check a sum."
+        },
+        {
+          "question": "What does \"honest name\" mean?",
+          "answer": "A name that says everything the function really does. The bad version is called process, but an honest name would be something like check_and_total_and_print. Every \"and\" you need is a hint that the function could be split."
+        },
+        {
+          "question": "Is every long function bad?",
+          "answer": "Not by length alone. Use the key's signs instead: does it need \"and\" in its name, can you test one part without the rest, does it mix deciding with doing? A function that fails those checks wants to be split, whatever its length."
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "questionId": "q1",
+      "choices": [
+        {
+          "choiceId": "a",
+          "tempting": "In the bad version there really is no way to test the discount by itself, so it can feel like discounts just can't be tested. The good version's apply_member_discount shows they can, once the rule has its own function.",
+          "reread": "small-functions.python-good"
+        },
+        {
+          "choiceId": "c",
+          "tempting": "The order is a dictionary, and all those lookups like order[\"member\"] can look fiddly. But a dictionary is easy to build in a test; the trouble is that the discount only runs along with everything else.",
+          "reread": "small-functions.python-bad"
+        },
+        {
+          "choiceId": "d",
+          "tempting": "The rounding on line 11 sits right next to the discount, so it's easy to blame it. Rounding only changes how the total is printed; the real problem is that the discount can't be run on its own.",
+          "reread": "small-functions.python-bad"
+        }
+      ]
+    },
+    {
+      "questionId": "q2",
+      "choices": [
+        {
+          "choiceId": "a",
+          "tempting": "subtotal comes first, and in the bad version the adding up lived in the same function as the print lines. In the good version it just returns a number.",
+          "reread": "small-functions.python-good"
+        },
+        {
+          "choiceId": "b",
+          "tempting": "In the bad version the discount was followed straight away by printing, so it's natural to picture them together. Here apply_member_discount only returns an amount.",
+          "reread": "small-functions.python-good"
+        },
+        {
+          "choiceId": "c",
+          "tempting": "Its name says receipt, and receipts are what get printed, so this is the most tempting choice. But format_receipt returns the text, and line 26 is what prints it.",
+          "reread": "small-functions.python-good"
+        }
+      ]
+    },
+    {
+      "questionId": "q3",
+      "choices": [
+        {
+          "choiceId": "a",
+          "tempting": "The Rust version never writes a decimal number, only whole cents, so it's fair to wonder whether it can. Counting in cents is a choice this version makes on purpose, to avoid rounding surprises.",
+          "reread": "small-functions.rust"
+        },
+        {
+          "choiceId": "c",
+          "tempting": "format_receipt does something special with the cents, so printing seems to be involved. In fact it has to do extra work, / 100 and % 100, to print cents; the reason for cents is exact adding up.",
+          "reread": "small-functions.rust"
+        },
+        {
+          "choiceId": "d",
+          "tempting": "u32 really does only hold whole numbers, so this is close. But it's the other way round: the code counts in cents to keep money exact, and u32 fits that choice.",
+          "reread": "small-functions.rust"
+        }
+      ]
+    },
+    {
+      "questionId": "q4",
+      "choices": [
+        {
+          "choiceId": "a",
+          "tempting": "More inputs can feel like more work going on. But apply_member_discount takes two inputs and still does exactly one job.",
+          "reread": "small-functions.reading-key"
+        },
+        {
+          "choiceId": "c",
+          "tempting": "A return can look like one more thing the function does. In the good version every small function returns a value, and that's exactly what makes each one easy to test.",
+          "reread": "small-functions.reading-key"
+        },
+        {
+          "choiceId": "d",
+          "tempting": "The bad version has a loop right in the middle of its other jobs, so a loop can look like part of the problem. The good version's subtotal loops over the items too, and it's a fine one-job function.",
+          "reread": "small-functions.reading-key"
+        }
+      ]
+    },
+    {
+      "questionId": "q5",
+      "choices": [
+        {
+          "choiceId": "a",
+          "tempting": "That's what the items add up to, 2 × 2.50 plus 5.00, so it's easy to stop there. Line 25 also applies the member discount, because is_member=True.",
+          "reread": "small-functions.python-good"
+        },
+        {
+          "choiceId": "c",
+          "tempting": "The total is the line with the number in it, so it's the one you focus on. But format_receipt's text starts with the customer's name, and the \\n puts the total on a second line.",
+          "reread": "small-functions.python-good"
+        },
+        {
+          "choiceId": "d",
+          "tempting": "That error message is in the lesson, on line 3 of the bad version. The good versions don't have that check, and their items list isn't empty anyway.",
+          "reread": "small-functions.python-good"
+        }
+      ]
+    }
+  ],
+  "session": {
+    "start": "meet-process",
+    "steps": [
+      {
+        "id": "meet-process",
+        "kind": "say",
+        "text": "Let's read one Python function and count how many jobs it does. Here's its first line. The name process doesn't say much: process how? It takes one order, a dictionary, which is Python's lookup table that stores each value under a name, called its key.",
+        "next": "job-check",
+        "sectionId": "small-functions.python-bad",
+        "lines": [1, 1]
+      },
+      {
+        "id": "job-check",
+        "kind": "say",
+        "text": "Lines 2 to 4 check the order first. If its list of items is empty, the function prints an error message and returns, which stops it right there. That's one job: checking.",
+        "next": "job-total",
+        "sectionId": "small-functions.python-bad",
+        "lines": [2, 4]
+      },
+      {
+        "id": "job-total",
+        "kind": "say",
+        "text": "Lines 5 to 7 add up the price times the quantity of every item. Lines 8 and 9 then give members a discount: multiplying by 0.9 keeps 90 percent of the total, so members pay 10 percent less.",
+        "next": "job-print",
+        "sectionId": "small-functions.python-bad",
+        "lines": [5, 9]
+      },
+      {
+        "id": "job-print",
+        "kind": "say",
+        "text": "Finally, lines 10 and 11 print a receipt: the customer's name, then the total rounded to two decimal places. Notice where the total ends up: on the screen, not back with whoever called process.",
+        "next": "ask-jobs",
+        "sectionId": "small-functions.python-bad",
+        "lines": [10, 11]
+      },
+      {
+        "id": "ask-jobs",
+        "kind": "ask",
+        "text": "So, how many different jobs does process do?",
+        "choices": [
+          {
+            "text": "Four: check, add up, discount and print",
+            "correct": true,
+            "reaction": "Yes. Four jobs share one function, and the name process hides all of them.",
+            "next": "why-hard"
+          },
+          {
+            "text": "One: it processes an order",
+            "correct": false,
+            "reaction": "From the outside it does look like one task, and the name encourages that. The lines inside tell a longer story.",
+            "next": "jobs-name"
+          },
+          {
+            "text": "Eleven: one for each line",
+            "correct": false,
+            "reaction": "Counting line by line is a careful way to start. But several lines often work together on a single job.",
+            "next": "jobs-group"
+          }
+        ]
+      },
+      {
+        "id": "jobs-name",
+        "kind": "say",
+        "text": "Try the reading key's test: give process an honest name, one that says everything it does. You'd end up with something like check_and_total_and_discount_and_print. Every \"and\" in that name marks a separate job.",
+        "next": "ask-jobs-retry"
+      },
+      {
+        "id": "jobs-group",
+        "kind": "say",
+        "text": "Group the lines by what they're for. These three set total to 0, loop over the items, and add each one's price times quantity. Three lines, one purpose: adding up. Now ask the same of lines 2 to 4, lines 8 and 9, and lines 10 and 11.",
+        "next": "ask-jobs-retry",
+        "sectionId": "small-functions.python-bad",
+        "lines": [5, 7]
+      },
+      {
+        "id": "ask-jobs-retry",
+        "kind": "ask",
+        "text": "Counting purposes, not lines: how many jobs does process do?",
+        "choices": [
+          {
+            "text": "Four",
+            "correct": true,
+            "reaction": "That's it: checking, adding up, discounting and printing.",
+            "next": "why-hard"
+          },
+          {
+            "text": "Two",
+            "correct": false,
+            "reaction": "You're grouping, which is the right move. Lines 2 to 4 check, lines 5 to 7 add up, lines 8 and 9 work out the discount and lines 10 and 11 print, so that's four jobs.",
+            "next": "why-hard"
+          }
+        ]
+      },
+      {
+        "id": "why-hard",
+        "kind": "say",
+        "text": "Now say you want to test just the discount, to check that members really pay less. It sits here, in the middle. You can't run these two lines alone: you'd have to build a whole order, call process, and read the printed receipt to find the number.",
+        "next": "ask-test",
+        "sectionId": "small-functions.python-bad",
+        "lines": [8, 9]
+      },
+      {
+        "id": "ask-test",
+        "kind": "ask",
+        "text": "The café in the lesson wants to show the member price on its menu screen. Can it get that price from process?",
+        "choices": [
+          {
+            "text": "No: process prints the total but never hands it back",
+            "correct": true,
+            "reaction": "Right. The total only ever goes to print, so no other code can use it.",
+            "next": "good-steps"
+          },
+          {
+            "text": "Yes: call process and use the total it returns",
+            "correct": false,
+            "reaction": "It's natural to expect a function to hand back its result. Let's check what this one actually returns.",
+            "next": "test-return"
+          },
+          {
+            "text": "Yes: run just lines 8 and 9",
+            "correct": false,
+            "reaction": "Those two lines are exactly the part the café needs, so it's a sensible wish. The catch is in how code gets reused.",
+            "next": "test-copy"
+          }
+        ]
+      },
+      {
+        "id": "test-return",
+        "kind": "say",
+        "text": "Look for the word return. It appears once, on line 4, with nothing after it, and it only runs when the order is empty. When process finishes normally, it never hands the total back. The total stays inside the function and only leaves through print.",
+        "next": "good-steps",
+        "sectionId": "small-functions.python-bad",
+        "lines": [1, 4]
+      },
+      {
+        "id": "test-copy",
+        "kind": "say",
+        "text": "You can call a whole function by its name, but not a few lines from the middle of one. So the only way to reuse these two lines is to copy them. That's what happened at the lesson's café: the rule got copied, and later the two copies disagreed.",
+        "next": "good-steps",
+        "sectionId": "small-functions.python-bad",
+        "lines": [8, 9]
+      },
+      {
+        "id": "good-steps",
+        "kind": "say",
+        "text": "Now the good version. Each job gets its own function, named after it. subtotal adds up price times quantity. apply_member_discount takes the discount off only when is_member is true. Both take plain values and return a number.",
+        "next": "good-format",
+        "sectionId": "small-functions.python-good",
+        "lines": [12, 17]
+      },
+      {
+        "id": "good-format",
+        "kind": "say",
+        "text": "format_receipt builds the receipt text: the customer's name, a new line (that's what \\n means), then the total with two decimal places. It returns the text, so the code that calls it decides where the text goes.",
+        "next": "good-call",
+        "sectionId": "small-functions.python-good",
+        "lines": [20, 21]
+      },
+      {
+        "id": "good-call",
+        "kind": "say",
+        "text": "Here's where it comes together. Line 24 makes two line items. Line 25 reads like the rule itself: apply the member discount to the subtotal of the items, for a member. Line 26 hands a name and that total to format_receipt.",
+        "next": "ask-prints",
+        "sectionId": "small-functions.python-good",
+        "lines": [24, 26]
+      },
+      {
+        "id": "ask-prints",
+        "kind": "ask",
+        "text": "In the good version, where does the printing happen?",
+        "choices": [
+          {
+            "text": "Only on line 26, the last line",
+            "correct": true,
+            "reaction": "Exactly. The three functions return values, and one line at the end prints.",
+            "next": "good-output"
+          },
+          {
+            "text": "Inside format_receipt, on line 21",
+            "correct": false,
+            "reaction": "Its name says receipt, and receipts get printed, so that's a very reasonable guess. Look at the first word of line 21, though.",
+            "next": "prints-return"
+          },
+          {
+            "text": "Each function prints its own part",
+            "correct": false,
+            "reaction": "That's how the bad version felt, with printing mixed in with the work. The good version is stricter than that.",
+            "next": "prints-search"
+          }
+        ]
+      },
+      {
+        "id": "prints-return",
+        "kind": "say",
+        "text": "Think of return as handing a note back to whoever asked, and print as reading it aloud to the room. format_receipt writes the note and hands it back. On line 26, print is what reads it out.",
+        "next": "good-output",
+        "sectionId": "small-functions.python-good",
+        "lines": [20, 21]
+      },
+      {
+        "id": "prints-search",
+        "kind": "say",
+        "text": "Try a word search. The word print appears just once in the good version, on line 26, outside every function. subtotal, apply_member_discount and format_receipt each hold a single return line: they hand values back and let the caller choose.",
+        "next": "good-output",
+        "sectionId": "small-functions.python-good",
+        "lines": [24, 26]
+      },
+      {
+        "id": "good-output",
+        "kind": "say",
+        "text": "Here's what the good version prints. Both lines come from the one string that format_receipt built, split where the \\n is.",
+        "next": "ask-testable",
+        "showOutput": "small-functions.python-good"
+      },
+      {
+        "id": "ask-testable",
+        "kind": "ask",
+        "text": "Why is apply_member_discount easy to test on its own?",
+        "choices": [
+          {
+            "text": "It takes plain values and returns a number, without printing",
+            "correct": true,
+            "reaction": "Exactly. A test can pass in an amount and True or False, then check the number that comes back.",
+            "next": "wrap-up"
+          },
+          {
+            "text": "It's only one line long",
+            "correct": false,
+            "reaction": "Short does help: it's easy to read. But the bad version's discount was only two lines, and it still couldn't be tested alone.",
+            "next": "testable-alone"
+          },
+          {
+            "text": "It uses the named constant MEMBER_DISCOUNT",
+            "correct": false,
+            "reaction": "The named constant is a real improvement: the rule has a name and changes in one place. Testing depends on something else, though.",
+            "next": "testable-contrast"
+          }
+        ]
+      },
+      {
+        "id": "testable-alone",
+        "kind": "say",
+        "text": "Picture writing the test. Call apply_member_discount with an amount and is_member set to True, and compare what comes back with the price you expect. Then call it with False: the amount should come back unchanged. No order, no receipt, no printing.",
+        "next": "wrap-up",
+        "sectionId": "small-functions.python-good",
+        "lines": [16, 17]
+      },
+      {
+        "id": "testable-contrast",
+        "kind": "say",
+        "text": "Put the two discounts side by side. In the bad version, these lines only run inside process, and printing comes right after them. In the good version, the discount is a function you can call by itself, and it hands its answer straight back to you.",
+        "next": "wrap-up",
+        "sectionId": "small-functions.python-bad",
+        "lines": [8, 11]
+      },
+      {
+        "id": "wrap-up",
+        "kind": "end",
+        "text": "You can now count the jobs hiding in a do-everything function, and read a version where each job is a small named function that returns a value, with printing left to the last line. Open the good version in your language to see the same split.",
+        "openFocusedGood": true
+      }
+    ]
+  }
+}
