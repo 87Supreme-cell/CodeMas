@@ -27,6 +27,12 @@ The browser only lets the app talk to a local server that allows it.
 - **LM Studio**: start the local server and turn on "Enable CORS".
 - **llama.cpp**: `llama-server` allows browser requests by default.
 
+Ollama's default context window is small. If answers ignore the lesson,
+raise it, for example `OLLAMA_CONTEXT_LENGTH=8192 ollama serve`.
+
+Some browsers ask for permission before a website can reach `localhost`;
+allow it.
+
 ## GGUF models from Hugging Face
 
 Choose **Add a GGUF model from Hugging Face**, paste a repo id such as
@@ -43,3 +49,6 @@ Then use **Test** in Settings to check it answers.
 The message under the question says what went wrong: a rejected key, a
 rate or free-tier limit, a model name the provider doesn't know (use Fetch
 models), or a local server that isn't running or doesn't allow this site.
+
+If a provider blocks the browser from reading its error, the app can only
+say it couldn't reach it.

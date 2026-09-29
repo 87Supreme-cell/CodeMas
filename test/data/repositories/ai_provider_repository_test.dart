@@ -74,6 +74,16 @@ void main() {
     expect(prefs.getString('ai.key.p2'), isNull);
   });
 
+  test('switching a session-only key to remembered moves it into storage',
+      () async {
+    final (repository, prefs) = await _repository();
+    await repository.save(_groq.copyWith(rememberKey: false), key: 'gsk-1');
+    expect(prefs.getString('ai.key.p2'), isNull);
+    await repository.save(_groq.copyWith(rememberKey: true));
+    expect(prefs.getString('ai.key.p2'), 'gsk-1');
+    expect(repository.keyFor('p2'), 'gsk-1');
+  });
+
   test('a new repository reads the saved providers and active one', () async {
     final (first, prefs) = await _repository();
     await first.save(_ollama);
