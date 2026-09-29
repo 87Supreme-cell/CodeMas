@@ -167,7 +167,7 @@ void main() {
   });
 
   test(
-      'streamReply with malformed baseUrl yields BadResponse and does not throw',
+      'streamReply with malformed baseUrl yields BadResponse with invalid server address',
       () async {
     final mock = MockClient.streaming((_, __) async => _sse([]));
     final client = OpenAiCompatibleClient(
@@ -179,10 +179,16 @@ void main() {
     );
     final events = await _reply(client);
     expect(events, hasLength(1));
-    expect(events.single, _failedWith(isA<BadResponse>()));
+    expect(
+      events.single,
+      _failedWith(isA<BadResponse>()
+          .having((e) => e.detail, 'detail', 'invalid server address')),
+    );
   });
 
-  test('listModels with malformed baseUrl returns error', () async {
+  test(
+      'listModels with malformed baseUrl returns error with invalid server address',
+      () async {
     final mock = MockClient((_) async => http.Response('{}', 200));
     final client = OpenAiCompatibleClient(
       httpClient: mock,
@@ -192,6 +198,33 @@ void main() {
       isLocal: false,
     );
     final result = await client.listModels();
-    expect((result as Error<List<String>>).error, isA<BadResponse>());
+    expect(
+      (result as Error<List<String>>).error,
+      isA<BadResponse>()
+          .having((e) => e.detail, 'detail', 'invalid server address'),
+    );
+  });
+
+  test('non-streaming reply with bad JSON yields unreadable reply', () async {
+    final mock = MockClient.streaming((_, __) async => http.StreamedResponse(
+          Stream.value(utf8.encode('not json')),
+          200,
+          headers: {'content-type': 'application/json'},
+        ));
+    final events = await _reply(_client(mock));
+    expect(
+      events.single,
+      _failedWith(isA<BadResponse>()
+          .having((e) => e.detail, 'detail', 'unreadable reply')),
+    );
+  });
+
+  test('listModels with bad JSON returns unreadable reply', () async {
+    final mock = MockClient((_) async => http.Response('not json', 200));
+    final result = await _client(mock).listModels();
+    expect(
+      (result as Error<List<String>>).error,
+      isA<BadResponse>().having((e) => e.detail, 'detail', 'unreadable reply'),
+    );
   });
 }
