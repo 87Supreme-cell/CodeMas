@@ -90,7 +90,7 @@
       "hints": [
         "Follow the text -5 through parse_age. Does line 7 fail for it?",
         "int can read -5, since it's a whole number, so the except on line 8 doesn't run. What does line 10 ask about the age?",
-        "Line 10 checks that the age is between 0 and 150. -5 isn't, so line 11 raises InvalidAgeError, which means it stops parse_age and reports that error with a reason. The except on line 18 catches it, and line 19 prints the reason."
+        "Line 10 checks that the age is between 0 and 150, and -5 isn't, so line 11 raises InvalidAgeError, which stops parse_age and reports the error with a reason. The except on line 18 catches it, and line 19 prints that reason."
       ],
       "walkthrough": [
         {
@@ -105,7 +105,7 @@
             5,
             5
           ],
-          "text": "parse_age takes text, a str, and promises an int. When it can't keep that promise, it doesn't return anything at all: it raises an error, which stops the function and reports what went wrong, so there's no fake int for a caller to store by mistake."
+          "text": "parse_age takes text, a str, Python's word for text, and promises an int. When it can't keep that promise, it doesn't return anything at all: it raises an error, which stops the function and reports what went wrong, so there's no fake int for a caller to store by mistake."
         },
         {
           "lines": [
@@ -162,8 +162,8 @@
       "sectionId": "handling-errors.rust",
       "hints": [
         "Read the return type on line 6, Result<u8, AgeError>. What two things can come back?",
-        "A Result is either Ok, holding the age, or Err, holding an AgeError. The ? at the end of line 9 hands back the Err straight away if parse fails. Which input fails there, and which one reaches line 10?",
-        "abc can't be parsed, so ? returns Err(AgeError::NotANumber) from line 9. -5 parses fine but fails the range check on line 10, so line 11 returns Err(AgeError::OutOfRange). The match in main has an arm, a case with its own code, for each of them."
+        "The ? at the end of line 9 hands back an Err, the failure half of a Result, straight away if parse fails. Which input fails there, and which failing input gets past it to line 10?",
+        "abc can't be parsed, so ? returns Err(AgeError::NotANumber) from line 9, while -5 parses but fails the range check on line 10, so line 11 returns Err(AgeError::OutOfRange). The match in main has an arm, a case with its own code, for each of them."
       ],
       "walkthrough": [
         {
@@ -243,7 +243,7 @@
       "hints": [
         "Look at the word sealed on line 1. Which classes extend AgeResult?",
         "int.tryParse on line 16 gives null, Dart's \"no value here\", when the text isn't a whole number. Which lines return InvalidAge, and why?",
-        "abc makes tryParse give null, so line 17 returns InvalidAge with a reason; -5 parses but fails the check on line 18. The switch on lines 24 to 27 has one arm, one case with its own result, for ValidAge and one for InvalidAge, and it must cover both."
+        "abc makes tryParse give null, so line 17 returns InvalidAge with a reason; -5 parses but fails the check on line 18. sealed means ValidAge and InvalidAge are the only outcomes, so the switch on lines 24 to 27 must have an arm, a case with its own result, for each."
       ],
       "walkthrough": [
         {
@@ -251,7 +251,7 @@
             1,
             3
           ],
-          "text": "sealed means every class that extends AgeResult has to be written in this same file, so Dart knows the complete list of outcomes. Line 2 is the constructor the outcomes build on."
+          "text": "sealed means every class that extends AgeResult has to be written in this same file, so Dart knows the complete list of outcomes. Line 2 is the constructor, the code that builds an object; the outcomes build on it."
         },
         {
           "lines": [
@@ -399,7 +399,7 @@
         },
         {
           "choiceId": "c",
-          "tempting": "It's fair to wonder, since -1 seems like an odd thing to hand back. Java allows negative ints, which is exactly why -1 slips through as if it were a real answer.",
+          "tempting": "-1 is used here as a signal, not an age, so it's easy to think Java must treat negative numbers as special. Java allows them, which is exactly why -1 slips through as if it were a real answer.",
           "reread": "handling-errors.java-bad"
         },
         {
@@ -474,12 +474,12 @@
       "choices": [
         {
           "choiceId": "a",
-          "tempting": "-5 really is a whole number, and the Java version lets it pass straight through, so this is what that version would do. The good versions add a range check after parsing.",
+          "tempting": "-5 really is a whole number, and the Java version hands it straight back as an age, so it's natural to picture this line. The good versions add a range check after parsing.",
           "reread": "handling-errors.python-good"
         },
         {
           "choiceId": "b",
-          "tempting": "The minus sign makes -5 look less like a plain number, so this is an easy mix-up. int reads -5 without trouble; it's the range check on line 10 that rejects it, and the reason says so.",
+          "tempting": "The minus sign makes -5 look less like a plain number, so this is an easy mix-up. In the Python version, int reads -5 without trouble; it's the range check on line 10 that rejects it, and the reason says so.",
           "reread": "handling-errors.python-good"
         },
         {
@@ -581,7 +581,7 @@
           {
             "text": "Almost nothing: not what went wrong, or why",
             "correct": true,
-            "reaction": "Exactly. The details were in e, and the code threw them away. All that's left is a number.",
+            "reaction": "Exactly: the details were in e, and the code threw them away, leaving only a number.",
             "next": "bad-range"
           },
           {
@@ -629,7 +629,7 @@
       {
         "id": "good-class",
         "kind": "say",
-        "text": "Now the good version, in Python. It starts by naming the failure: InvalidAgeError is a new error class, a kind of ValueError, Python's usual error for a value of the wrong form. The name alone tells you what went wrong.",
+        "text": "The lesson has no good Java version, so the good half is in Python; the idea carries over to any language. It starts by naming the failure: InvalidAgeError is a new error class, a kind of ValueError, Python's usual error for a value of the wrong form.",
         "next": "good-parse",
         "sectionId": "handling-errors.python-good",
         "lines": [
@@ -640,7 +640,7 @@
       {
         "id": "good-parse",
         "kind": "say",
-        "text": "int(text) reads the number and raises ValueError when it can't. To raise an error is to stop the function and report that error. The except turns it into InvalidAgeError with a message saying which text was wrong, and from error keeps the original error attached as the cause.",
+        "text": "try and except work like Java's try and catch. int(text) reads the number and raises ValueError when it can't; to raise an error is to stop the function and report it. The except turns it into InvalidAgeError with a message naming the wrong text, and from error keeps the original attached as the cause.",
         "next": "good-range",
         "sectionId": "handling-errors.python-good",
         "lines": [
@@ -720,7 +720,7 @@
           {
             "text": "Line 9, inside the except",
             "correct": false,
-            "reaction": "Not quite, and that's fine. Line 9 only runs when int can't read the text at all. -5 gets past that and is stopped by the range check, so line 11 raises the error.",
+            "reaction": "Not quite: line 9 only runs when int can't read the text at all. -5 gets past that, and the range check sends it to line 11.",
             "next": "good-output"
           }
         ]
@@ -730,6 +730,11 @@
         "kind": "say",
         "text": "The loop at the bottom tries three texts: 34, abc and -5. Here's what the good version prints. Each failure gets a line of its own, and the reason says exactly what was wrong.",
         "next": "ask-narrow",
+        "sectionId": "handling-errors.python-good",
+        "lines": [
+          15,
+          19
+        ],
         "showOutput": "handling-errors.python-good"
       },
       {
@@ -760,7 +765,7 @@
       {
         "id": "narrow-typo",
         "kind": "say",
-        "text": "Imagine someone misspells text on line 7. Python raises a different kind of error, not InvalidAgeError. The except on line 18 lets it through, so the program stops and points at the typo instead of printing a polite reason for bad input.",
+        "text": "Imagine someone misspells text on line 7, inside parse_age. Python raises a different kind of error, not InvalidAgeError. The except on line 18 lets it through, so the program stops and points at the typo instead of printing a polite reason for bad input.",
         "next": "wrap-up",
         "sectionId": "handling-errors.python-good",
         "lines": [
@@ -782,7 +787,7 @@
       {
         "id": "wrap-up",
         "kind": "end",
-        "text": "You can now spot code that hides a failure behind a fake value like -1, and read code that fails loudly with a named error and a reason. Open the good version in your language to see the same idea.",
+        "text": "You can now spot code that hides a failure behind a fake value like -1, and read code that fails loudly with a named error and a reason. If your language has a good version in this lesson, open it to see the same idea.",
         "openFocusedGood": true
       }
     ]
