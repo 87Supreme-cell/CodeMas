@@ -54,6 +54,13 @@ offline.
   through a lesson with check-in questions. It all comes from notes
   written for each lesson (`content/teacher/`, see
   `docs/teacher-notes-guide.md`).
+- **An AI teacher, if you want one.** In Ask the teacher, type your own
+  question about a section. The answer comes from the lesson and its
+  teacher notes, links to the sections it used, and marks anything beyond
+  the lesson. Use a paid key (Anthropic, OpenAI), a free tier (Gemini,
+  OpenRouter, Groq), or a model on your own computer (Ollama, LM Studio,
+  or a GGUF model from Hugging Face). Keys stay in your browser. See
+  [docs/ai-teacher-setup.md](docs/ai-teacher-setup.md).
 - **Resume and recent lessons.** The Continue card picks up exactly where you
   left off, and the Recent page lists the last five lessons you opened.
 - **Progress.** Lessons done, sections read and your quiz average, for your
@@ -208,8 +215,6 @@ more palette there and one more `ThemeChoice` value.
 
 - Web runs today. iOS and Android can be added with
   `flutter create --platforms=ios,android .`.
-- Planned: an optional AI teacher that answers your own questions from the
-  same teacher notes and cites the section it used.
 
 ## Credits
 
