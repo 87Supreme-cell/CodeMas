@@ -1,0 +1,579 @@
+{
+  "schemaVersion": 4,
+  "lessonId": "naming",
+  "sections": [
+    {
+      "sectionId": "naming.intro",
+      "hints": [],
+      "walkthrough": [],
+      "mistakes": [
+        {
+          "mistake": "Thinking the good versions do a different job from the bad one.",
+          "why": "They follow the same logic: add up the prices, then add VAT if asked. What changes is the names, plus a named constant for the tax rate and, in Python, labels and a short description that help the reader."
+        }
+      ],
+      "questions": [
+        {
+          "question": "What is VAT?",
+          "answer": "Value added tax: a tax added on top of a price. In this lesson the rate is 20%, so adding VAT means the total goes up by a fifth. You don't need to know anything else about tax; it's just a simple example with a number in it."
+        },
+        {
+          "question": "What does \"the name is the first comment\" mean?",
+          "answer": "A comment is a note in the code written for human readers. A name is the first such note you see: before you read a single line of the body, the name already tells you what the thing is, or leaves you guessing."
+        },
+        {
+          "question": "If the code works, why do the names matter?",
+          "answer": "The computer doesn't care about names, but every reader does. Most of your reading time goes on working out what things are, and a good name answers that before you read the body."
+        },
+        {
+          "question": "Why keep the same logic in every version?",
+          "answer": "So the names are the only thing that changes. When the same steps read as a puzzle in one version and as plain sentences in another, you can see exactly how much work the names are doing."
+        }
+      ]
+    },
+    {
+      "sectionId": "naming.python-bad",
+      "hints": [
+        "Read only line 1. What can you tell about calc, d and f without looking any further?",
+        "Lines 3 and 4 add every x in d to t, so d holds numbers and t is a running total. Now look at line 5: what does f decide?",
+        "f is a flag, a True or False value that switches something on: when it's true, line 6 multiplies the total by 1.2. Nothing says 1.2 means 20% VAT, so a caller writing calc(prices, True) can't tell what True switches on."
+      ],
+      "walkthrough": [
+        {
+          "lines": [1, 1],
+          "text": "A function called calc that takes d and f. calc of what? Neither the function name nor its parameters (the inputs listed in the brackets) say what goes in or what comes out, so you have to read on to find out."
+        },
+        {
+          "lines": [2, 4],
+          "text": "t starts at 0, then the loop adds each x in d to it. Only by following these lines do you learn that d holds numbers, x is one of them, and t is a running total."
+        },
+        {
+          "lines": [5, 6],
+          "text": "If f is true, t is multiplied by 1.2. So f is a flag, a True or False value that switches something on, but its name doesn't say what. 1.2 is a magic number, a number with no name to explain it: is it tax, a markup, a typo?"
+        },
+        {
+          "lines": [7, 7],
+          "text": "The function returns t. Only now, after reading every line, can you guess that calc adds up prices and maybe adds 20% tax, and the code itself never confirms that guess."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Thinking short names make code easier to read because there's less to read.",
+          "why": "There's less to type but more to work out: you have to run the code in your head to learn what d, f, x and t hold. The author saves a few seconds, and every future reader pays for it."
+        },
+        {
+          "mistake": "Reading 1.2 as \"add 20% tax\" and moving on.",
+          "why": "It probably is, but nothing in the code says so; it could be a markup or a typo. And if the rate changes, someone has to hunt down every 1.2 in the file and decide which ones are tax."
+        }
+      ],
+      "questions": [
+        {
+          "question": "What is a magic number?",
+          "answer": "A number written straight into the code with no name to say what it means. 1.2 on line 6 is one: you have to guess whether it's tax, a markup or a mistake."
+        },
+        {
+          "question": "What is a flag?",
+          "answer": "A parameter that holds True or False and switches some behaviour on or off. Here f switches on the multiplication on line 6, but a call like calc(prices, True) gives no hint of that."
+        },
+        {
+          "question": "The code works, so what's actually wrong?",
+          "answer": "Nothing is wrong with what it works out: it adds up the numbers and multiplies by 1.2 when f is true. The problem is for the reader. Every name makes you guess, so understanding it, or changing it safely, takes much longer than it should."
+        },
+        {
+          "question": "Isn't t for total obvious?",
+          "answer": "Once you've read the loop, maybe. But you only know it after reading the body. A name like subtotal tells you before you start, which is the whole job of a name."
+        }
+      ]
+    },
+    {
+      "sectionId": "naming.python-good",
+      "hints": [
+        "Read line 4 as a sentence: what goes in, and what comes out?",
+        "include_vat is a boolean, a True or False value, and line 7 checks it. With include_vat=True on line 13, which return runs, the one on line 8 or the one on line 9?",
+        "Line 8 runs: the subtotal times (1 + VAT_RATE), which adds 20% on top. Then :.2f on line 13 shows that total with exactly two decimal places."
+      ],
+      "walkthrough": [
+        {
+          "lines": [1, 1],
+          "text": "VAT_RATE names the tax rate once, at the top. Capitals are the Python habit for a value that isn't meant to change, so a reader knows it's a fixed setting, and changing the rate means changing this one line."
+        },
+        {
+          "lines": [4, 5],
+          "text": "order_total says what comes back, item_prices says what goes in, and include_vat says what the flag does. The type hints, labels for each kind of value, say: a list of decimal numbers in (list[float]), a True or False (bool), a decimal number out (-> float). Line 5 is a docstring, a short description of the function."
+        },
+        {
+          "lines": [6, 9],
+          "text": "sum(item_prices) adds up the prices, and the name subtotal says it's the total before tax. If include_vat is true, line 8 returns subtotal times (1 + VAT_RATE), adding 20%; otherwise line 9 returns the subtotal as it is."
+        },
+        {
+          "lines": [12, 13],
+          "text": "basket holds three prices. The call order_total(basket, include_vat=True) reads like a sentence, so you know what True switches on without opening the function. The :.2f inside the f-string, Python's way of putting values into text, shows the total with two decimal places."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Thinking Python forces the caller to write include_vat=True.",
+          "why": "It doesn't: order_total(basket, True) would run too. Naming the argument at the call is a choice this code makes so the call explains itself. Dart, in the next section, can force it."
+        },
+        {
+          "mistake": "Reading VAT_RATE = 0.20 as a different rate from the bad version's 1.2.",
+          "why": "It's the same 20%. The bad version hides it inside 1.2; the good one names the rate and writes 1 + VAT_RATE, so you can see where both parts come from."
+        }
+      ],
+      "questions": [
+        {
+          "question": "Why 1 + VAT_RATE and not just VAT_RATE?",
+          "answer": "Multiplying by VAT_RATE alone would give only the tax, 20% of the subtotal. Adding 1 keeps the whole subtotal and puts the tax on top, so the result is the price including VAT."
+        },
+        {
+          "question": "What does include_vat=True in the call do?",
+          "answer": "It passes True to the parameter called include_vat and writes that name at the call. This is a named argument: anyone reading the call sees what True switches on, without opening the function."
+        },
+        {
+          "question": "What does :.2f do?",
+          "answer": "It's formatting inside the f-string. :.2f shows the number as a decimal with exactly two digits after the point, the usual way to show an amount of money."
+        },
+        {
+          "question": "Couldn't it return sum(item_prices) straight away?",
+          "answer": "It could, but subtotal gives the in-between value a name: the total before tax. Lines 8 and 9 then read clearly, subtotal with VAT or subtotal alone."
+        }
+      ]
+    },
+    {
+      "sectionId": "naming.dart",
+      "hints": [
+        "Look at the curly braces around includeVat on line 3. How does line 10 pass it?",
+        "A parameter inside curly braces is a named parameter: the caller must write its name, and required means it can't be left out. Now look at line 4: how long do sum and price exist?",
+        "sum and price exist only inside the small function on line 4, so short names are fine there. Line 5 then reads: if includeVat, give subtotal times (1 + vatRate), otherwise give subtotal."
+      ],
+      "walkthrough": [
+        {
+          "lines": [1, 1],
+          "text": "const vatRate = 0.20 names the tax rate. const means the value is fixed when the program is built and can never change. Dart writes constant names like vatRate, not in capitals; the const is what marks it."
+        },
+        {
+          "lines": [3, 3],
+          "text": "orderTotal takes a List<double>, a list of decimal numbers, and returns a double, a decimal number. The curly braces make includeVat a named parameter, and required means every caller must give it, by name."
+        },
+        {
+          "lines": [4, 5],
+          "text": "fold walks through the list, starting from 0.0 and adding each price to a running sum. sum and price are short, but they live only inside the one-line function (sum, price) => sum + price, so their meaning is right there. Line 5 reads: if includeVat, subtotal times (1 + vatRate), otherwise subtotal."
+        },
+        {
+          "lines": [8, 11],
+          "text": "main is where the program starts. basket is a const list of three prices, and the call writes includeVat: true, so a reader sees what true switches on. toStringAsFixed(2) turns the total into text with two decimal places."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Thinking the call could pass a bare true instead of includeVat: true.",
+          "why": "Not in Dart: a parameter in curly braces must be passed by name, and required means it can't be left out. So a bare true can't appear at the call."
+        },
+        {
+          "mistake": "Thinking sum and price break the lesson's rule about short names.",
+          "why": "The rule is that a name must say enough for how far it travels. sum and price exist for one line, inside the fold, so everything you need to know about them is on that line."
+        }
+      ],
+      "questions": [
+        {
+          "question": "What does fold do?",
+          "answer": "fold goes through a list and combines its items into one value. Here it starts at 0.0 and adds each price to the running sum, so it ends with the total of all the prices."
+        },
+        {
+          "question": "What does the => on line 4 mean?",
+          "answer": "It writes a small function in one line. (sum, price) => sum + price means: given the running sum and the next price, give back the two added together."
+        },
+        {
+          "question": "What are the ? and : on line 5?",
+          "answer": "A short if-else that gives a value. condition ? a : b gives a when the condition is true and b when it's false. Here: the subtotal with VAT, or the subtotal alone."
+        },
+        {
+          "question": "Why is vatRate not in capitals like VAT_RATE?",
+          "answer": "Each language has its own habit. Dart marks a constant with const and writes its name like vatRate; Python and Java use capitals. The reading key at the end lists both."
+        }
+      ]
+    },
+    {
+      "sectionId": "naming.java",
+      "hints": [
+        "Java can't name an argument at the call. Look at line 14: how does the code still make the call readable?",
+        "includeVat on line 14 is a local variable, a name that exists only inside main, and it holds true. Read the call on line 15 out loud with that name in it.",
+        "orderTotal(basket, includeVat) says what the true is for, just as a named argument would. Because includeVat is true, line 9 gives back subtotal times (1 + VAT_RATE)."
+      ],
+      "walkthrough": [
+        {
+          "lines": [1, 2],
+          "text": "These lines bring in List, used for the basket, and Locale, used on line 15 to control how the number is printed. Bringing them in at the top lets the rest of the file use the short names List and Locale."
+        },
+        {
+          "lines": [5, 5],
+          "text": "static final makes VAT_RATE belong to the Main class, the container that holds this program's code, as a whole and never change. UPPER_SNAKE_CASE, capitals joined by underscores, tells every reader it's a constant."
+        },
+        {
+          "lines": [7, 10],
+          "text": "orderTotal takes the list of prices and a boolean, a true or false value, named includeVat. Line 8 turns each price into a plain number and adds them all up into subtotal. Line 9 uses condition ? a : b, a short if-else: if includeVat, subtotal times (1 + VAT_RATE), otherwise subtotal."
+        },
+        {
+          "lines": [12, 16],
+          "text": "main is where the program starts. Line 14 stores true in a variable called includeVat, so the call on line 15 reads orderTotal(basket, includeVat) instead of ending in a bare true. printf prints the total with two decimal places (%.2f), and Locale.ROOT makes the decimal point a dot on every computer."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Thinking the variable includeVat in main and the parameter includeVat in orderTotal are the same thing.",
+          "why": "They are two separate names that happen to match. Line 15 passes the variable's value, true, into the parameter. Matching names is what makes the call read clearly."
+        },
+        {
+          "mistake": "Thinking the extra variable changes what the program does.",
+          "why": "orderTotal(basket, true) would work out the same total. The variable is there only for the reader: it puts a name on the true."
+        }
+      ],
+      "questions": [
+        {
+          "question": "Why doesn't Java just use named arguments?",
+          "answer": "Java doesn't have them: arguments are matched to parameters by position only. So the lesson's trick is to name the value instead, putting true in a variable whose name says what it's for."
+        },
+        {
+          "question": "What does static final mean?",
+          "answer": "static means VAT_RATE belongs to the Main class itself, one shared value. final means it can't be changed after it's set. Together with the capitals, they mark it as a constant."
+        },
+        {
+          "question": "What is Locale.ROOT for?",
+          "answer": "Some countries write decimals with a comma instead of a dot. Locale.ROOT tells printf to use a neutral format with a dot, so the program prints the same on every computer."
+        },
+        {
+          "question": "What does Double::doubleValue do?",
+          "answer": "The list holds Double objects, Java's wrapped form of a decimal number. Double::doubleValue unwraps each one into a plain double so that sum can add them up."
+        }
+      ]
+    },
+    {
+      "sectionId": "naming.reading-key",
+      "hints": [],
+      "walkthrough": [],
+      "mistakes": [
+        {
+          "mistake": "Taking \"short names are fine for tiny scopes\" as permission for d and t.",
+          "why": "In the bad version, d and t live for the whole function and carry its meaning. price inside a one-line fold is gone by the end of the line, so the two cases are different."
+        }
+      ],
+      "questions": [
+        {
+          "question": "How do I use this checklist while reading?",
+          "answer": "Before reading a function's body, ask what its names tell you. If you can say what it returns and what each parameter holds from the names alone, they're doing their job. If you can't, expect to trace the body line by line."
+        },
+        {
+          "question": "What is a scope?",
+          "answer": "The part of the code where a name exists. price in the Dart fold exists for one line; item_prices exists for the whole function. The wider the scope, the more a name needs to say."
+        },
+        {
+          "question": "Why should constants look different?",
+          "answer": "So you can spot a fixed value at a glance. Capitals in Python and Java, and const in Dart, tell a reader this number is a setting, not something the code changes as it runs."
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "questionId": "q1",
+      "choices": [
+        {
+          "choiceId": "a",
+          "tempting": "calc does walk through every price one by one, so worrying about speed is understandable. But the lesson's complaint is about the reader: the True gives no clue what it does.",
+          "reread": "naming.python-bad"
+        },
+        {
+          "choiceId": "c",
+          "tempting": "A bare True in the middle of a call looks odd, so it's natural to suspect Python objects to it. Python accepts it happily, and the good version passes True too, just with a name in front.",
+          "reread": "naming.python-good"
+        },
+        {
+          "choiceId": "d",
+          "tempting": "Choosing the right kind of container for the prices is a real concern in code, so it's a fair place to look. But the lesson's worry is the unnamed True next to it.",
+          "reread": "naming.python-bad"
+        }
+      ]
+    },
+    {
+      "questionId": "q2",
+      "choices": [
+        {
+          "choiceId": "a",
+          "tempting": "A name in capitals feels like something the computer treats specially. Python treats VAT_RATE like any other name; the gain is for the reader, who now sees what the number means.",
+          "reread": "naming.python-good"
+        },
+        {
+          "choiceId": "c",
+          "tempting": "Every constant in the Python and Java code is in capitals, so it looks like a rule. It's a habit programmers agree on: the capitals tell readers the value isn't meant to change.",
+          "reread": "naming.reading-key"
+        },
+        {
+          "choiceId": "d",
+          "tempting": "Writing the rate as 0.20, with two decimal places, can look more exact than 1.2. But 1 + VAT_RATE is the same 20% on top; the gain is that the number now has a name and lives in one place.",
+          "reread": "naming.python-good"
+        }
+      ]
+    },
+    {
+      "questionId": "q3",
+      "choices": [
+        {
+          "choiceId": "a",
+          "tempting": "After a lesson that criticises d, f, x and t, it's natural to decide short names are always bad. But the Dart version uses sum and price on purpose, because they live for one line.",
+          "reread": "naming.dart"
+        },
+        {
+          "choiceId": "c",
+          "tempting": "The lesson starts in Python, so short names can seem like a Python matter. The example of a fine short name is actually in the Dart version, inside the fold on line 4.",
+          "reread": "naming.dart"
+        },
+        {
+          "choiceId": "d",
+          "tempting": "Whether a function is public, meaning other code can use it, sounds like it could change the rules. What matters is how far a name travels, and a name used from other places needs to say more, not less.",
+          "reread": "naming.reading-key"
+        }
+      ]
+    },
+    {
+      "questionId": "q4",
+      "choices": [
+        {
+          "choiceId": "a",
+          "tempting": "Adding up the prices is the first thing every good version does, so stopping there is a natural guess. But each call asks for VAT to be included, so the tax goes on top.",
+          "reread": "naming.python-good"
+        },
+        {
+          "choiceId": "c",
+          "tempting": "1.2 is the number the bad version multiplies by, so it sticks in the mind. But that's the multiplier, not the total: it gets applied to the whole basket.",
+          "reread": "naming.python-good"
+        },
+        {
+          "choiceId": "d",
+          "tempting": "A decimal number printed without formatting can show fewer digits, so this looks plausible. But every good version asks for exactly two decimal places: :.2f in Python, toStringAsFixed(2) in Dart, %.2f in Java.",
+          "reread": "naming.python-good"
+        }
+      ]
+    }
+  ],
+  "session": {
+    "start": "meet-calc",
+    "steps": [
+      {
+        "id": "meet-calc",
+        "kind": "say",
+        "text": "Let's read a Python function and try to say what it does from its names alone. Here's its first line: a function called calc with two inputs, d and f. Before reading on, notice how little that tells you.",
+        "next": "ask-guess",
+        "sectionId": "naming.python-bad",
+        "lines": [1, 1]
+      },
+      {
+        "id": "ask-guess",
+        "kind": "ask",
+        "text": "From line 1 alone, what can you tell about what calc does?",
+        "choices": [
+          {
+            "text": "Almost nothing: the names don't say",
+            "correct": true,
+            "reaction": "Right. calc could calculate anything, and d and f could hold anything. You'd have to read the body to find out.",
+            "next": "read-loop"
+          },
+          {
+            "text": "It adds up some prices",
+            "correct": false,
+            "reaction": "Good guess, and it's right, but it came from the lesson's intro, not from line 1. Line 1 on its own doesn't say it.",
+            "next": "guess-other"
+          },
+          {
+            "text": "d is some data and f is a function",
+            "correct": false,
+            "reaction": "Reasonable readings of single letters, and that's the trouble: they're guesses. As it turns out, f isn't a function at all.",
+            "next": "guess-other"
+          }
+        ]
+      },
+      {
+        "id": "guess-other",
+        "kind": "say",
+        "text": "Try this: picture three different functions, each written as calc(d, f). One converts distances, one works out a discount, one counts files. Line 1 fits all three equally well. That's how you can tell a name isn't doing its job: it doesn't rule anything out.",
+        "next": "read-loop"
+      },
+      {
+        "id": "read-loop",
+        "kind": "say",
+        "text": "Now the body. t starts at 0, and the loop adds each x in d to it. Only by following these lines do you learn that d holds numbers, x is one of them, and t is a running total.",
+        "next": "read-flag",
+        "sectionId": "naming.python-bad",
+        "lines": [2, 4]
+      },
+      {
+        "id": "read-flag",
+        "kind": "say",
+        "text": "Next: if f is true, t is multiplied by 1.2, and line 7 returns t either way. So f is a flag, a True or False value that switches something on. And 1.2 is a magic number, a number with no name to say what it means.",
+        "next": "ask-call",
+        "sectionId": "naming.python-bad",
+        "lines": [5, 7]
+      },
+      {
+        "id": "ask-call",
+        "kind": "ask",
+        "text": "A caller writes calc(prices, True). What does the True switch on?",
+        "choices": [
+          {
+            "text": "Multiplying the total by 1.2, though the call doesn't say so",
+            "correct": true,
+            "reaction": "Yes. You can only find that out by reading the body, and even then 1.2 might be tax, a markup or a typo.",
+            "next": "meet-good"
+          },
+          {
+            "text": "It tells calc to use the prices",
+            "correct": false,
+            "reaction": "It's natural to read True as \"yes, use them\". But the prices arrive as d; the True lands in f, which only controls line 6.",
+            "next": "call-trace"
+          },
+          {
+            "text": "It makes calc print the total",
+            "correct": false,
+            "reaction": "Flags often switch on extra output, so that's a fair guess. But calc never prints anything; f only decides whether line 6 runs.",
+            "next": "call-trace"
+          }
+        ]
+      },
+      {
+        "id": "call-trace",
+        "kind": "say",
+        "text": "Let's match the call to line 1 by position. The first thing passed, prices, becomes d. The second, True, becomes f. Now look for f in the body: it appears only on line 5, and when it's true, line 6 multiplies the total by 1.2. That is everything True does.",
+        "next": "meet-good",
+        "sectionId": "naming.python-bad",
+        "lines": [5, 6]
+      },
+      {
+        "id": "meet-good",
+        "kind": "say",
+        "text": "Now the good version: same logic, new names. order_total says what comes back, item_prices says what goes in, and include_vat says what the flag does. Line 5 is a docstring, a short description of the function written just under its first line.",
+        "next": "good-rate",
+        "sectionId": "naming.python-good",
+        "lines": [4, 5]
+      },
+      {
+        "id": "good-rate",
+        "kind": "say",
+        "text": "At the very top, VAT_RATE gives the tax rate a name. The magic 1.2 is gone: the code will multiply by (1 + VAT_RATE), the same 20% added on top. If the rate ever changes, this one line is the only one to edit.",
+        "next": "good-body",
+        "sectionId": "naming.python-good",
+        "lines": [1, 1]
+      },
+      {
+        "id": "good-body",
+        "kind": "say",
+        "text": "The body: subtotal adds up the prices, and its name says it's the total before tax. If include_vat is true, line 8 returns the subtotal with VAT added; otherwise line 9 returns the subtotal as it is.",
+        "next": "good-call",
+        "sectionId": "naming.python-good",
+        "lines": [6, 9]
+      },
+      {
+        "id": "good-call",
+        "kind": "say",
+        "text": "Here's the call: order_total(basket, include_vat=True). The True now has a name in front of it, so the call reads like a sentence. The :.2f at the end shows the total with two decimal places.",
+        "next": "ask-return",
+        "sectionId": "naming.python-good",
+        "lines": [12, 13]
+      },
+      {
+        "id": "ask-return",
+        "kind": "ask",
+        "text": "For this call, which line of order_total gives back the answer?",
+        "choices": [
+          {
+            "text": "Line 8, because include_vat is True",
+            "correct": true,
+            "reaction": "Right. The name at the call matches the name in the if on line 7, so you can follow the flag without guessing.",
+            "next": "good-output"
+          },
+          {
+            "text": "Line 9, the last line",
+            "correct": false,
+            "reaction": "Line 9 is the last line, so it's natural to think it always runs. But line 8 comes first when include_vat is true, and a return ends the function there.",
+            "next": "return-exits"
+          },
+          {
+            "text": "Both, line 8 and then line 9",
+            "correct": false,
+            "reaction": "Reading top to bottom, it does look like both would run. The catch is that return finishes the function straight away.",
+            "next": "return-exits"
+          }
+        ]
+      },
+      {
+        "id": "return-exits",
+        "kind": "say",
+        "text": "Think of each return as an exit door: once the function goes through one, it's done, and later lines never run. This function has two doors. Line 7 asks one question, is include_vat true? A yes leads to the door on line 8; a no skips it and reaches the door on line 9.",
+        "next": "ask-return-retry",
+        "sectionId": "naming.python-good",
+        "lines": [7, 9]
+      },
+      {
+        "id": "ask-return-retry",
+        "kind": "ask",
+        "text": "include_vat is True for this call. Which door does the function leave by?",
+        "choices": [
+          {
+            "text": "The return on line 8",
+            "correct": true,
+            "reaction": "That's it: the subtotal with VAT added, and line 9 never runs.",
+            "next": "good-output"
+          },
+          {
+            "text": "The return on line 9",
+            "correct": false,
+            "reaction": "Not quite, and that's fine. Line 7's question gets a yes, so the function leaves on line 8 and never reaches line 9.",
+            "next": "good-output"
+          }
+        ]
+      },
+      {
+        "id": "good-output",
+        "kind": "say",
+        "text": "Here's what the good version prints: the prices added up, VAT put on top, and the total shown with two decimal places, just as the names promised.",
+        "next": "ask-better",
+        "showOutput": "naming.python-good"
+      },
+      {
+        "id": "ask-better",
+        "kind": "ask",
+        "text": "Both versions follow the same logic. What makes the good one better?",
+        "choices": [
+          {
+            "text": "Its names tell you what it does before you read the body",
+            "correct": true,
+            "reaction": "Exactly. Same steps, but the reader no longer has to run the code in their head to learn what each thing holds.",
+            "next": "wrap-up"
+          },
+          {
+            "text": "It's shorter",
+            "correct": false,
+            "reaction": "Worth checking, and it's actually longer: a constant, type hints and a docstring. The gain isn't in size.",
+            "next": "better-change"
+          },
+          {
+            "text": "It works out a more accurate total",
+            "correct": false,
+            "reaction": "Fair to wonder, since it writes the numbers differently. But 1 + VAT_RATE is the same 20% as 1.2, and the steps are the same.",
+            "next": "better-change"
+          }
+        ]
+      },
+      {
+        "id": "better-change",
+        "kind": "say",
+        "text": "Try a change instead. The tax rate goes up. In the bad version, you hunt for every 1.2 and hope each one is tax. In the good version, you edit VAT_RATE on line 1 and you're done. And a new reader can check that change at a glance, because every name says what it is.",
+        "next": "wrap-up"
+      },
+      {
+        "id": "wrap-up",
+        "kind": "end",
+        "text": "You can now read a function's job from its names, and spot names that make you guess: a vague calc, single letters, a bare True and a magic 1.2. Open the good version in your language to see the same names at work.",
+        "openFocusedGood": true
+      }
+    ]
+  }
+}
