@@ -106,7 +106,7 @@ const List<ProviderPreset> providerPresets = [
     baseUrl: 'https://api.groq.com/openai/v1',
     keyRule: KeyRule.required,
     isLocal: false,
-    suggestedModels: ['llama-3.2-8b-instant'],
+    suggestedModels: ['openai/gpt-oss-20b'],
     setupTip: 'Groq has a free tier with rate limits.',
     helpUrl: 'https://console.groq.com/keys',
   ),
