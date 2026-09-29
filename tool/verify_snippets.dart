@@ -1,15 +1,20 @@
 // Runs every code example that has an `expectedOutput` and fails if the real
 // output differs. This is what makes "predict, then reveal" honest: the
-// output shown in the app is the output the code actually produces.
+// output shown in the app is the output the code actually produces. It also
+// checks every find-the-mistake round against its validator (Python's json
+// module for JSON, the W3C Nu HTML checker for HTML; see
+// docs/contract.md).
 //
 // Usage: dart run tool/verify_snippets.dart [--only=dart,python,...]
 // Toolchains that aren't installed are reported as skipped, and skips count
-// as failures unless --allow-missing is passed (CI never passes it).
+// as failures unless --allow-missing is passed (CI never passes it). HTML
+// rounds need VNU_JAR set to the path of vnu.jar, and Java.
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:reading_good_code/domain/models/lesson.dart';
 
+import 'snippets/mistake_checks.dart';
 import 'snippets/output_runners.dart';
 import 'snippets/process.dart';
 
@@ -25,6 +30,11 @@ Future<void> main(List<String> args) async {
   final csharpDir = Directory.systemTemp.createTempSync('csharp_');
   final runners =
       outputRunners(runProcess, CSharpProject(runProcess, csharpDir));
+  final validators = {
+    CodeLanguage.json: jsonValidator(runProcess),
+    CodeLanguage.html:
+        htmlValidator(runProcess, vnuJar: Platform.environment['VNU_JAR']),
+  };
 
   final outcomes = <_Outcome>[];
   try {
@@ -33,7 +43,9 @@ Future<void> main(List<String> args) async {
         final language = section.code?.language;
         if (language == null) continue;
         if (only.isNotEmpty && !only.contains(language.name)) continue;
-        if (section.code!.expectedOutput != null) {
+        if (section.mistake != null) {
+          outcomes.add(await _checkRound(section, validators[language]!));
+        } else if (section.code!.expectedOutput != null) {
           outcomes.add(await _checkOutput(section, runners[language]));
         }
       }
@@ -82,5 +94,24 @@ Future<_Outcome> _checkOutput(Section section, Runner? runner) async {
     return _Outcome.skipped;
   } finally {
     dir.deleteSync(recursive: true);
+  }
+}
+
+Future<_Outcome> _checkRound(Section section, Validator validate) async {
+  final label = '${section.id} (${section.code!.language.name} round)';
+  try {
+    final problems = await checkRound(section, validate);
+    if (problems.isEmpty) {
+      stdout.writeln('ok   $label');
+      return _Outcome.ok;
+    }
+    stderr.writeln('FAIL $label');
+    for (final problem in problems) {
+      stderr.writeln('  $problem');
+    }
+    return _Outcome.failed;
+  } on MissingTool catch (e) {
+    stderr.writeln('SKIP $label: $e');
+    return _Outcome.skipped;
   }
 }
