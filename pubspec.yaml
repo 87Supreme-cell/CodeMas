@@ -26,10 +26,14 @@ flutter:
     - content/quizzes/
     - content/languages/
     - content/teacher/
+    - content/library/csharp/
     - content/library/dart/
+    - content/library/html/
     - content/library/java/
+    - content/library/json/
     - content/library/python/
     - content/library/rust/
+    - content/library/sql/
     - content/library/swift/
     - content/library/typescript/
     - assets/fonts/OFL.txt

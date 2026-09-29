@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 3,
+  "id": "sql-reading-key",
+  "languageId": "sql",
+  "title": "Reading SQL at a glance",
+  "summary": "The shapes you'll see in almost every SQL query, and how to read them.",
+  "sections": [
+    {
+      "id": "sql-reading-key.overview",
+      "kind": "text",
+      "title": "How SQL looks",
+      "body": "SQL describes the data you want, not the steps to get it. A query reads like a sentence: SELECT these columns FROM this table WHERE this is true. Logically, the database works through FROM, then WHERE, then SELECT, then ORDER BY, so reading in that order helps.\n\nEach database speaks its own dialect of SQL. Where they differ, this guide follows SQLite, which runs the SQL in CodeMas lessons."
+    },
+    {
+      "id": "sql-reading-key.shape",
+      "kind": "code",
+      "title": "A typical script",
+      "body": "Create a table, add a few rows, then ask a question.",
+      "code": {
+        "language": "sql",
+        "variant": "good",
+        "source": "CREATE TABLE books (\n  id INTEGER PRIMARY KEY,\n  title TEXT NOT NULL,\n  pages INTEGER\n);\n\nINSERT INTO books (title, pages)\nVALUES\n  ('Dune', 412),\n  ('Coraline', 162),\n  ('Middlemarch', 880),\n  ('Untitled draft', NULL);\n\n-- Long books, longest first\nSELECT title, pages\nFROM books\nWHERE pages >= 300\nORDER BY pages DESC;\n",
+        "expectedOutput": null,
+        "explanation": "CREATE TABLE lists each column and its type. id INTEGER PRIMARY KEY gives each book a unique number, and SQLite fills it in because the INSERT leaves it out; other databases write this differently. NOT NULL means every book needs a title, while pages may be left empty. The SELECT reads: the title and pages from books, only the long ones, longest first, so Middlemarch comes before Dune. The draft isn't returned: its pages are NULL, and a comparison with NULL is never true."
+      }
+    },
+    {
+      "id": "sql-reading-key.syntax",
+      "kind": "checklist",
+      "title": "Reading key",
+      "body": "Spot these and most SQL reads itself.",
+      "items": [
+        "SELECT picks the columns, FROM names the table, WHERE keeps the rows that match",
+        "Keywords work in any case; capitals are a habit that makes them stand out",
+        "'Dune' in single quotes is text; double quotes are for table and column names",
+        "NULL means no value; test for it with IS NULL, because = NULL is never true",
+        "ORDER BY sorts the result; without it, rows can come back in any order",
+        "-- starts a comment, and ; ends a statement"
+      ]
+    }
+  ]
+}

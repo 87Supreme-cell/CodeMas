@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 3,
+  "id": "json-reading-key",
+  "languageId": "json",
+  "title": "Reading JSON at a glance",
+  "summary": "The shapes you'll see in almost every JSON file, and how to read them.",
+  "sections": [
+    {
+      "id": "json-reading-key.overview",
+      "kind": "text",
+      "title": "How JSON looks",
+      "body": "JSON is a text format for data, so nothing in it runs. It has objects in braces, arrays in square brackets, and simple values: text in double quotes, numbers, true, false and null.\n\nIts rules are strict, and one stray comma stops a parser. In CodeMas, JSON appears in Find the mistake: JSON, and every lesson in the app is stored as a JSON file too."
+    },
+    {
+      "id": "json-reading-key.shape",
+      "kind": "code",
+      "title": "A typical file",
+      "body": "One object describing a book club.",
+      "code": {
+        "language": "json",
+        "variant": "good",
+        "source": "{\n  \"club\": \"Thursday readers\",\n  \"members\": 12,\n  \"meetsOnline\": false,\n  \"nextBook\": {\n    \"title\": \"Dune\",\n    \"pages\": 412\n  },\n  \"tags\": [\"science fiction\", \"classic\"],\n  \"host\": null\n}\n",
+        "expectedOutput": null,
+        "explanation": "The whole file is one object. Each key is text in double quotes, then a colon and its value, with commas between the pairs and none after the last. nextBook holds another object, tags holds an array, and null says the club has no host yet."
+      }
+    },
+    {
+      "id": "json-reading-key.syntax",
+      "kind": "checklist",
+      "title": "Reading key",
+      "body": "Spot these and most JSON reads itself.",
+      "items": [
+        "{ } is an object: \"key\": value pairs separated by commas",
+        "[ ] is an array: values in order, separated by commas",
+        "Keys and text use double quotes; single quotes aren't allowed",
+        "No comma after the last item in an object or array",
+        "Numbers, true, false and null have no quotes, and the last three are lowercase; \"12\" is text, not a number",
+        "JSON has no comments, so every line is data"
+      ]
+    }
+  ]
+}
