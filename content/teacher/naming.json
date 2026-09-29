@@ -248,6 +248,106 @@
       ]
     },
     {
+      "sectionId": "naming.csharp",
+      "hints": [
+        "Read line 6 out loud. What does true switch on?",
+        "includeVat: true names the argument at the call, and VatRate on line 3 is the 20% tax rate. What do the three prices on line 5 add up to?",
+        "The prices add up to 10.00, and because includeVat is true, line 12 adds 20% on top. F2 on line 7 shows the result with two decimal places."
+      ],
+      "walkthrough": [
+        {
+          "lines": [1, 1],
+          "text": "This brings in CultureInfo, used on line 7 so the total is always written with a dot before the pennies, whatever country the computer is set to."
+        },
+        {
+          "lines": [3, 3],
+          "text": "const makes VatRate a fixed, named value, so the 20% rate lives in one place. The m marks the number as a decimal, C#'s type for money."
+        },
+        {
+          "lines": [5, 7],
+          "text": "basket holds the item prices. The call names its flag, includeVat: true, so line 6 reads like a sentence, and F2 on line 7 shows the total with two decimal places."
+        },
+        {
+          "lines": [9, 13],
+          "text": "OrderTotal says what comes back, itemPrices says what goes in and includeVat says what the flag does. The body adds up the prices, then adds VAT only when asked."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Thinking includeVat: true on line 6 creates a new variable.",
+          "why": "It says which parameter the true goes to. Leaving the name out would still work, but the reader would be back to guessing what true means."
+        },
+        {
+          "mistake": "Thinking the m after each number is a unit, like metres.",
+          "why": "It tells C# the number is a decimal, the type built for money."
+        }
+      ],
+      "questions": [
+        {
+          "question": "Why decimal and not double?",
+          "answer": "double stores numbers in binary, so amounts like 0.10 are only approximately right. decimal stores them in base ten, so prices add up exactly, which is why C# code usually uses it for money."
+        },
+        {
+          "question": "Does C# make me name the argument?",
+          "answer": "No. OrderTotal(basket, true) also works. Naming the argument is a choice the author makes for the reader, like include_vat=True in the Python version."
+        },
+        {
+          "question": "Why is the constant VatRate and not VAT_RATE?",
+          "answer": "Each language has its own style. C# names constants in PascalCase, with each word starting with a capital; Python and Java use UPPER_SNAKE_CASE. Either way, the name marks the value as fixed."
+        }
+      ]
+    },
+    {
+      "sectionId": "naming.sql",
+      "hints": [
+        "Read only the two CREATE TABLE statements. Can you tell what each table holds?",
+        "item and vat on lines 19 and 20 are aliases, short names for the tables in this query. item.price means the price column of basket_items.",
+        "The query adds up every price, multiplies the sum by 1 plus the VAT rate stored in tax_rates, and printf shows the result with two decimal places."
+      ],
+      "walkthrough": [
+        {
+          "lines": [1, 4],
+          "text": "basket_items says what each row is, and item_name and price say what each column holds. Compare a table called t1 with columns c1 and c2: you'd have to look at the data to guess."
+        },
+        {
+          "lines": [6, 9],
+          "text": "The tax rate gets its own table, so the 20% is stored under a name, VAT, instead of hiding as a 1.2 inside the query. PRIMARY KEY means each tax name appears only once."
+        },
+        {
+          "lines": [11, 16],
+          "text": "Each INSERT lists the columns it fills, so every value's meaning is on the page: three prices in the basket and one rate called VAT."
+        },
+        {
+          "lines": [18, 21],
+          "text": "AS item and AS vat give the tables short names that still say what they are, and AS order_total names the result. CROSS JOIN puts the VAT row next to every item, SUM adds up the prices, and the rate is applied to the total."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Thinking an alias renames the table.",
+          "why": "AS item only gives basket_items a short name inside this one query. The table is still called basket_items everywhere else."
+        },
+        {
+          "mistake": "Using one-letter aliases like a and b because the query is short.",
+          "why": "Aliases are read like any other name. item and vat cost a few more letters and say which table each column comes from."
+        }
+      ],
+      "questions": [
+        {
+          "question": "Why doesn't the output show the name order_total?",
+          "answer": "The lesson runs the query in sqlite3 with column headers turned off, so only the value prints. The alias is still there for anyone reading the query, and a tool that shows headers would display it."
+        },
+        {
+          "question": "Why is there no include_vat flag, like in the other versions?",
+          "answer": "A plain SQL query has no function to pass a flag to. This one always adds VAT, and gives every table, column and result a name that says what it holds."
+        },
+        {
+          "question": "What is printf doing in SQL?",
+          "answer": "SQLite's printf builds text from a pattern, like format strings in other languages. %.2f means \"a number with two decimal places\"."
+        }
+      ]
+    },
+    {
       "sectionId": "naming.reading-key",
       "hints": [],
       "walkthrough": [],

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "missing-values",
   "order": 1,
   "title": "The value might be missing",
@@ -134,6 +134,42 @@
           "setting": "Online checkout",
           "scenario": "The cart looks up a discount code. With strict checks on, TypeScript won't let the page read the discount until undefined is ruled out, so a mistyped code shows \"Code not found\" instead of \"NaN% off\".",
           "takeaway": "undefined in the type is a reminder that people type things wrong."
+        }
+      }
+    },
+    {
+      "id": "missing-values.csharp",
+      "kind": "code",
+      "title": "C#",
+      "body": "C# marks the maybe-missing value with a question mark, like Dart.",
+      "code": {
+        "language": "csharp",
+        "variant": "good",
+        "source": "var tenants = new Dictionary<int, Tenant> { [42] = new Tenant(42, \"Ada Lopez\") };\nTenant? tenant = FindTenant(tenants, 7);\nif (tenant is null)\n{\n    Console.WriteLine(\"No tenant with ID 7\");\n}\nelse\n{\n    Console.WriteLine($\"{tenant.Name} ({tenant.Id})\");\n}\n\nstatic Tenant? FindTenant(IReadOnlyDictionary<int, Tenant> tenants, int tenantId) =>\n    tenants.GetValueOrDefault(tenantId);\n\nrecord Tenant(int Id, string Name);\n",
+        "expectedOutput": "No tenant with ID 7\n",
+        "explanation": "Tenant? says the result might be missing, and with Nullable on the compiler warns about any line that reads tenant.Name before checking for null. A record's properties can't be changed after it's created, and is null gives the missing case its own branch.",
+        "realWorld": {
+          "setting": "Parcel tracking website",
+          "scenario": "A customer types a tracking number for a parcel that hasn't been scanned yet. The lookup returns null, so the page shows \"We haven't received this parcel yet\" instead of an error page.",
+          "takeaway": "A nullable return type makes the \"not found\" message part of the plan."
+        }
+      }
+    },
+    {
+      "id": "missing-values.sql",
+      "kind": "code",
+      "title": "SQL",
+      "body": "In a database, a missing value is NULL. This query asks for tenant 7 and says so clearly when there isn't one.",
+      "code": {
+        "language": "sql",
+        "variant": "good",
+        "source": "CREATE TABLE tenants (\n  tenant_id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL\n);\n\nINSERT INTO tenants (tenant_id, name) VALUES (42, 'Ada Lopez');\n\nSELECT COALESCE(\n  (SELECT name || ' (' || tenant_id || ')' FROM tenants WHERE tenant_id = 7),\n  'No tenant with ID 7'\n);\n",
+        "expectedOutput": "No tenant with ID 7\n",
+        "explanation": "A plain query for an ID that isn't there returns no rows at all, which is easy to mistake for success. Wrapped in brackets as a subquery, that empty result becomes NULL, and COALESCE returns the first of its values that isn't NULL, so the missing case gets its own clear message. NOT NULL on name means a stored tenant can never be missing its name.",
+        "realWorld": {
+          "setting": "Property management reports",
+          "scenario": "A monthly report lists every flat with its current tenant. COALESCE shows \"Vacant\" for an empty flat, instead of a blank cell that someone mistakes for a data error.",
+          "takeaway": "Decide what a missing value should say before anyone has to guess."
         }
       }
     },

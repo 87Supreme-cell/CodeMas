@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "handling-errors",
   "order": 4,
   "title": "Fail loudly, with a reason",
@@ -98,6 +98,24 @@
           "setting": "Event ticket checkout",
           "scenario": "A checkout page validates a promo code and gets back { ok: false, reason: \"Code expired on 1 May\" }. The page shows that reason word for word instead of a generic \"Something went wrong\".",
           "takeaway": "Carry the reason all the way to the person who can act on it."
+        }
+      }
+    },
+    {
+      "id": "handling-errors.csharp",
+      "kind": "code",
+      "title": "C#",
+      "body": "C# looks a lot like the Java bad version, but this code reports what went wrong and why.",
+      "code": {
+        "language": "csharp",
+        "variant": "good",
+        "source": "string[] inputs = [\"34\", \"abc\", \"-5\"];\nforeach (string text in inputs)\n{\n    try\n    {\n        Console.WriteLine($\"Age: {ParseAge(text)}\");\n    }\n    catch (InvalidAgeException error)\n    {\n        Console.WriteLine($\"Can't use that age: {error.Message}\");\n    }\n}\n\nstatic int ParseAge(string text)\n{\n    if (!int.TryParse(text, out int age))\n    {\n        throw new InvalidAgeException($\"'{text}' is not a whole number\");\n    }\n    if (age is < 0 or > 150)\n    {\n        throw new InvalidAgeException($\"{age} is not a realistic age\");\n    }\n    return age;\n}\n\nclass InvalidAgeException(string message) : Exception(message);\n",
+        "expectedOutput": "Age: 34\nCan't use that age: 'abc' is not a whole number\nCan't use that age: -5 is not a realistic age\n",
+        "explanation": "InvalidAgeException names this kind of failure, and its message says why. int.TryParse returns false instead of throwing when the text isn't a whole number, and the caller catches only InvalidAgeException, so real bugs still surface. Compare the Java bad version: no fake -1, and no catch (Exception e).",
+        "realWorld": {
+          "setting": "Hospital admissions desk",
+          "scenario": "A receptionist types a patient's age as 7O, with a letter O. The form rejects it with \"'7O' is not a whole number\", so it's fixed at the desk instead of being stored as a fake age.",
+          "takeaway": "A named exception with a clear reason gets the mistake fixed where it happens."
         }
       }
     },

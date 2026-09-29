@@ -357,6 +357,110 @@
       ]
     },
     {
+      "sectionId": "missing-values.csharp",
+      "hints": [
+        "Start with line 2. What does the question mark after Tenant say about the value?",
+        "GetValueOrDefault on line 13 gives back null, C#'s word for \"no value here\", when the ID isn't in the dictionary. Which ID is stored on line 1, and which one does line 2 ask for?",
+        "Only 42 is stored and line 2 asks for 7, so tenant is null and line 5, inside the is null branch, runs."
+      ],
+      "walkthrough": [
+        {
+          "lines": [1, 1],
+          "text": "tenants is a Dictionary, C#'s lookup table from each key (here an ID) to its value, holding one tenant under ID 42. var lets C# work out the type from the right-hand side."
+        },
+        {
+          "lines": [2, 2],
+          "text": "Tenant? reads as \"a Tenant, or null\". FindTenant is asked for ID 7, which isn't in the dictionary, so tenant is null here."
+        },
+        {
+          "lines": [3, 10],
+          "text": "if (tenant is null) gives the missing case its own clear message. tenant.Name is read only in the else branch; with Nullable on, the compiler warns about any line that reads it before a null check."
+        },
+        {
+          "lines": [12, 13],
+          "text": "FindTenant comes after the lines that use it: in a one-file C# program, the program's statements come first and functions follow. Its return type Tenant? tells the truth, because GetValueOrDefault gives null for a missing ID instead of failing."
+        },
+        {
+          "lines": [15, 15],
+          "text": "This one line declares Tenant as a record, a small data type, with an Id and a Name. Both are set when a tenant is created and can't be changed afterwards."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Thinking the compiler refuses to build the program if tenant.Name is used without a check.",
+          "why": "With Nullable on, C# gives a warning, not an error. The warning points at the risky line, but it's the is null check on line 3 that keeps the program safe when it runs."
+        },
+        {
+          "mistake": "Thinking line 2 can't call FindTenant because it's defined further down.",
+          "why": "In a C# file with top-level statements, the program's statements come first and functions and types follow. The compiler reads the whole file, so the order is fine."
+        }
+      ],
+      "questions": [
+        {
+          "question": "What does Nullable on mean?",
+          "answer": "It's a project setting that makes C# track which values may be null. A type with a ? after it, like Tenant?, may be null; a type without one may not, and the compiler warns when code reads a maybe-null value without checking."
+        },
+        {
+          "question": "Why is null checked with is null instead of == null?",
+          "answer": "Both work here. is null always means \"there is no object at all\", even for types that change what == does, so many C# developers prefer it for this check."
+        },
+        {
+          "question": "What is GetValueOrDefault?",
+          "answer": "A dictionary method that returns the value stored under a key, or a default when the key isn't there. For a type like Tenant the default is null. Reading tenants[7] directly would throw an error for a missing ID instead."
+        }
+      ]
+    },
+    {
+      "sectionId": "missing-values.sql",
+      "hints": [
+        "Look at the inner query on line 9. Which tenant_id does it ask for?",
+        "Only tenant 42 was added on line 6, so the inner query finds no row. Used in brackets like this, finding no row gives NULL, SQL's word for \"no value here\".",
+        "COALESCE returns the first of its values that isn't NULL. The lookup gave NULL, so the query prints the text on line 10."
+      ],
+      "walkthrough": [
+        {
+          "lines": [1, 4],
+          "text": "This creates a tenants table with two columns. tenant_id is the PRIMARY KEY, so each ID appears at most once, and NOT NULL means every stored tenant must have a name."
+        },
+        {
+          "lines": [6, 6],
+          "text": "One tenant is added: Ada Lopez, with ID 42. Nothing is stored under ID 7."
+        },
+        {
+          "lines": [8, 9],
+          "text": "The inner query in brackets looks for tenant 7 and joins the name and the ID into one piece of text with ||, SQL's operator for joining text. Used in brackets like this, a query that finds no row gives NULL."
+        },
+        {
+          "lines": [10, 11],
+          "text": "COALESCE goes through its values and returns the first one that isn't NULL. The lookup gave NULL, so the clear message on line 10 is printed instead of nothing at all."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Thinking a plain SELECT for a missing ID prints an error.",
+          "why": "It prints nothing: zero rows and no warning. That silence is why this version turns the missing row into NULL and gives it a message."
+        },
+        {
+          "mistake": "Reading NULL as zero or as empty text.",
+          "why": "NULL means there is no value. It isn't 0 and it isn't empty text, which is why COALESCE checks for NULL specifically."
+        }
+      ],
+      "questions": [
+        {
+          "question": "What is NULL?",
+          "answer": "NULL is SQL's way of saying \"no value here\", like None in Python or null in Dart. A column marked NOT NULL, like name here, is never allowed to hold it."
+        },
+        {
+          "question": "Why is the lookup inside brackets?",
+          "answer": "In brackets, a query that returns one value can be used as that value. If it finds no row, the value is NULL, which COALESCE can then replace with a message."
+        },
+        {
+          "question": "Could I use IS NULL instead?",
+          "answer": "Yes. IS NULL tests whether a value is missing, for example inside a CASE expression that picks a message. COALESCE is a shorter way to say \"use this, or that if it's missing\"."
+        }
+      ]
+    },
+    {
       "sectionId": "missing-values.reading-key",
       "hints": [],
       "walkthrough": [],
