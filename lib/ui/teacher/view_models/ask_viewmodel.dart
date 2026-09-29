@@ -1,0 +1,161 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+
+import '../../../data/repositories/ai_teacher/ai_teacher_repository.dart';
+import '../../../domain/ai_teacher/answer_parser.dart';
+import '../../../domain/ai_teacher/grounding.dart';
+import '../../../domain/models/ai_provider.dart';
+import '../../../domain/models/chat.dart';
+
+/// One question and the answer so far.
+class ChatExchange {
+  const ChatExchange({
+    required this.question,
+    this.answer = '',
+    this.error,
+    this.finished = false,
+    this.stopped = false,
+  });
+
+  final String question;
+
+  /// The raw reply text so far, citation markers included.
+  final String answer;
+  final AiError? error;
+  final bool finished;
+
+  /// The learner pressed Stop.
+  final bool stopped;
+
+  ChatExchange copyWith({
+    String? answer,
+    AiError? error,
+    bool? finished,
+    bool? stopped,
+  }) =>
+      ChatExchange(
+        question: question,
+        answer: answer ?? this.answer,
+        error: error ?? this.error,
+        finished: finished ?? this.finished,
+        stopped: stopped ?? this.stopped,
+      );
+}
+
+/// The learner's own questions about one section, for as long as the
+/// Ask the teacher sheet is open.
+class AskViewModel extends ChangeNotifier {
+  AskViewModel({
+    required AiTeacherRepository repository,
+    required AskContext context,
+  })  : _repository = repository,
+        _context = context;
+
+  static const int maxQuestions = 10;
+
+  final AiTeacherRepository _repository;
+  final AskContext _context;
+
+  Grounding? _grounding;
+  List<ChatExchange> _exchanges = const [];
+  StreamSubscription<ReplyEvent>? _reply;
+  bool _answering = false;
+  bool _disposed = false;
+
+  AiProvider? get provider => _repository.activeProvider;
+
+  bool get isSetUp => provider != null;
+
+  List<ChatExchange> get exchanges => _exchanges;
+
+  bool get isAnswering => _answering;
+
+  bool get isFull => _exchanges.length >= maxQuestions;
+
+  bool get canAsk => isSetUp && !isAnswering && !isFull;
+
+  ParsedAnswer parsed(ChatExchange exchange) =>
+      parseAnswer(exchange.answer, _grounding?.citable ?? const {});
+
+  Future<void> ask(String question) async {
+    final text = question.trim();
+    if (text.isEmpty || !canAsk) return;
+    final turns = [..._history(), ChatTurn(ChatRole.user, text)];
+    _exchanges =
+        List.unmodifiable([..._exchanges, ChatExchange(question: text)]);
+    _answering = true;
+    notifyListeners();
+    final grounding = _grounding ??= await _repository.ground(_context);
+    if (_disposed || !_answering) return;
+    _reply = _repository.ask(grounding: grounding, turns: turns).listen(
+          _onEvent,
+          onDone: _finish,
+          onError: (Object error) =>
+              _fail(BadResponse('an unexpected error: $error')),
+        );
+  }
+
+  /// Earlier questions with complete answers, oldest first.
+  List<ChatTurn> _history() => [
+        for (final exchange in _exchanges)
+          if (exchange.error == null &&
+              !exchange.stopped &&
+              exchange.answer.isNotEmpty) ...[
+            ChatTurn(ChatRole.user, exchange.question),
+            ChatTurn(ChatRole.assistant, exchange.answer),
+          ],
+      ];
+
+  void _onEvent(ReplyEvent event) {
+    switch (event) {
+      case ReplyText(:final text):
+        _updateLast((e) => e.copyWith(answer: e.answer + text));
+      case ReplyFailed(:final error):
+        _fail(error);
+    }
+  }
+
+  void _fail(AiError error) {
+    _updateLast((e) => e.copyWith(error: error));
+    _finish();
+  }
+
+  void _finish() {
+    if (!_answering) return;
+    _reply?.cancel();
+    _reply = null;
+    _answering = false;
+    _updateLast((e) => e.copyWith(finished: true));
+  }
+
+  void stop() {
+    if (!_answering) return;
+    _reply?.cancel();
+    _reply = null;
+    _answering = false;
+    _updateLast((e) => e.copyWith(finished: true, stopped: true));
+  }
+
+  void startOver() {
+    stop();
+    _exchanges = const [];
+    notifyListeners();
+  }
+
+  void _updateLast(ChatExchange Function(ChatExchange last) change) {
+    if (_exchanges.isEmpty || _disposed) return;
+    _exchanges = List.unmodifiable([
+      ..._exchanges.take(_exchanges.length - 1),
+      change(_exchanges.last),
+    ]);
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    _reply?.cancel();
+    super.dispose();
+  }
+}
