@@ -1,0 +1,142 @@
+{
+  "schemaVersion": 2,
+  "id": "find-the-mistake-json",
+  "lessonId": "find-the-mistake-json",
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "Which of these lines is valid JSON?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "{ 'city': 'Leeds' }"
+        },
+        {
+          "id": "b",
+          "text": "{ city: \"Leeds\" }"
+        },
+        {
+          "id": "c",
+          "text": "{ \"city\": \"Leeds\" }"
+        },
+        {
+          "id": "d",
+          "text": "{ \"city\": 'Leeds' }"
+        }
+      ],
+      "correctChoiceId": "c",
+      "explanation": "JSON needs double quotes around every key and every string. Single quotes and bare keys are fine in some programming languages, but a JSON parser rejects them."
+    },
+    {
+      "id": "q2",
+      "prompt": "A script writes \"inStock\": True into a JSON file. What happens when another program reads it?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "It reads it as true, because the meaning is clear"
+        },
+        {
+          "id": "b",
+          "text": "The parser rejects the file: JSON spells it true, in lowercase"
+        },
+        {
+          "id": "c",
+          "text": "It reads it as the string \"True\""
+        },
+        {
+          "id": "d",
+          "text": "It skips that one key and reads the rest"
+        }
+      ],
+      "correctChoiceId": "b",
+      "explanation": "True with a capital T is Python, not JSON. A JSON parser doesn't recognise it as a value and stops, so none of the file is read. A JSON library writes true, false and null for you.",
+      "realWorld": {
+        "setting": "Product feed",
+        "scenario": "A shop's nightly script builds its product feed by joining strings and prints Python's True into it. The marketplace that imports the feed rejects the whole file, so that day's price changes never go live.",
+        "takeaway": "Let a JSON library write JSON instead of building it by hand."
+      }
+    },
+    {
+      "id": "q3",
+      "prompt": "An order has \"unitPrice\": \"3.50\". The JSON is valid, so what is the problem?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Nothing: a price in quotes and a price without them mean the same"
+        },
+        {
+          "id": "b",
+          "text": "JSON can't store decimals"
+        },
+        {
+          "id": "c",
+          "text": "It's text, not a number, so code that adds it up can join strings instead of adding"
+        },
+        {
+          "id": "d",
+          "text": "The parser will round it to 3"
+        }
+      ],
+      "correctChoiceId": "c",
+      "explanation": "In quotes, 3.50 is a string. In JavaScript, \"3.50\" + 1 gives \"3.501\" with no error. Storing it as the number 3.50 means every reader gets something it can calculate with.",
+      "realWorld": {
+        "setting": "Takeaway ordering app",
+        "scenario": "Menu prices arrive as strings, and the basket screen adds a delivery fee to them. Customers see a total of \"8.502.00\" and ring the restaurant to ask what they owe.",
+        "takeaway": "If you'll calculate with it, store it as a JSON number."
+      }
+    },
+    {
+      "id": "q4",
+      "prompt": "Which way of storing \"this user doesn't want emails\" is clearest and safest?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "\"isSubscribed\": \"no\""
+        },
+        {
+          "id": "b",
+          "text": "\"isSubscribed\": false"
+        },
+        {
+          "id": "c",
+          "text": "\"sub\": 0"
+        },
+        {
+          "id": "d",
+          "text": "\"isSubscribed\": \"false\""
+        }
+      ],
+      "correctChoiceId": "b",
+      "explanation": "false is JSON's own no, so an if check treats it as no. The strings \"no\" and \"false\" are non-empty text, which counts as true in an if check in JavaScript and Python, and \"sub\": 0 hides what the key means behind a short name.",
+      "realWorld": {
+        "setting": "Email newsletter service",
+        "scenario": "Opt-outs are saved as \"no\", and a new sending job checks the field with a plain if. Everyone who unsubscribed gets the next newsletter.",
+        "takeaway": "Yes-or-no values belong in true and false, not in text."
+      }
+    },
+    {
+      "id": "q5",
+      "prompt": "Why is \"2026-04-03\" a better way to write a date in JSON than \"03/04/2026\"?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "JSON only accepts dates with dashes"
+        },
+        {
+          "id": "b",
+          "text": "It's shorter"
+        },
+        {
+          "id": "c",
+          "text": "Year-month-day means the same day in every country, and it sorts correctly as text"
+        },
+        {
+          "id": "d",
+          "text": "Slashes aren't allowed in JSON strings"
+        }
+      ],
+      "correctChoiceId": "c",
+      "explanation": "JSON has no date type, so any text is valid. But 03/04 is 3 April in the UK and March 4 in the US. The ISO 8601 format, YYYY-MM-DD, has only one reading."
+    }
+  ]
+}

@@ -1,0 +1,235 @@
+{
+  "schemaVersion": 5,
+  "id": "find-the-mistake-json",
+  "order": 6,
+  "title": "Find the mistake: JSON",
+  "summary": "Spot the one mistake in each piece of JSON, from quotes a parser rejects to valid values that still confuse a reader.",
+  "sections": [
+    {
+      "id": "find-the-mistake-json.intro",
+      "kind": "text",
+      "title": "What JSON is for",
+      "body": "JSON (JavaScript Object Notation) is a plain-text way to write data as keys and values inside curly braces. Apps use it to send data to servers, save settings and swap information with other programs, so both people and programs need to read it.\n\nHow to play: each round shows a short piece of JSON with exactly one mistake. Tap the line you think is wrong; you get one tap per round. Some mistakes break the JSON so no program can read it. Others are valid JSON that still trips up a reader or the code that uses it. After you tap, you'll see why, and the fixed version with the changed line marked."
+    },
+    {
+      "id": "find-the-mistake-json.unquoted-key",
+      "kind": "findMistake",
+      "title": "Round 1: a player profile",
+      "body": "This profile is sent from a game to its server. The server's JSON parser refuses it. Tap the line it trips on.",
+      "code": {
+        "language": "json",
+        "variant": "bad",
+        "source": "{\n  \"id\": 7,\n  name: \"Ada\",\n  \"level\": 12,\n  \"isOnline\": true\n}",
+        "realWorld": {
+          "setting": "Mobile game",
+          "scenario": "A developer copies an object out of their JavaScript code into a save file and forgets the quotes on one key. Every player who loads that save sees an error instead of their progress.",
+          "takeaway": "Code that looks like JSON isn't always JSON: keys need double quotes."
+        }
+      },
+      "mistake": {
+        "line": 3,
+        "explanation": "In JSON every key must be wrapped in double quotes. JavaScript lets you write name without quotes inside your code, but JSON is stricter, so the parser stops at name and rejects the whole message. Putting quotes around it, \"name\", makes the key a proper JSON string and the profile loads.",
+        "checkedBy": "validator",
+        "fixed": "{\n  \"id\": 7,\n  \"name\": \"Ada\",\n  \"level\": 12,\n  \"isOnline\": true\n}",
+        "changedLines": [
+          3
+        ],
+        "validatorMessage": "Expecting property name enclosed in double quotes"
+      }
+    },
+    {
+      "id": "find-the-mistake-json.single-quoted-string",
+      "kind": "findMistake",
+      "title": "Round 2: a shipping address",
+      "body": "A shop's checkout sends this address to the courier. The courier's system can't read it. Which line breaks it?",
+      "code": {
+        "language": "json",
+        "variant": "bad",
+        "source": "{\n  \"name\": \"Sam Patel\",\n  \"street\": \"12 Mill Lane\",\n  \"city\": 'Leeds',\n  \"postcode\": \"LS1 4AB\"\n}",
+        "realWorld": {
+          "setting": "Online shop",
+          "scenario": "An address typed into a config file by hand uses single quotes around one city. The courier's system rejects the whole delivery request, and the parcel sits in the warehouse until someone reads the error log.",
+          "takeaway": "One wrongly quoted value can reject a whole message, not just that field."
+        }
+      },
+      "mistake": {
+        "line": 4,
+        "explanation": "JSON strings must use double quotes. 'Leeds' uses single quotes, which many programming languages accept but JSON doesn't, so the parser finds no value it recognises after \"city\": and gives up. Switching to \"Leeds\" fixes it.",
+        "checkedBy": "validator",
+        "fixed": "{\n  \"name\": \"Sam Patel\",\n  \"street\": \"12 Mill Lane\",\n  \"city\": \"Leeds\",\n  \"postcode\": \"LS1 4AB\"\n}",
+        "changedLines": [
+          4
+        ],
+        "validatorMessage": "Expecting value"
+      }
+    },
+    {
+      "id": "find-the-mistake-json.python-true",
+      "kind": "findMistake",
+      "title": "Round 3: a product listing",
+      "body": "A Python script built this listing by gluing text together instead of using a JSON library. Find the line a JSON parser rejects.",
+      "code": {
+        "language": "json",
+        "variant": "bad",
+        "source": "{\n  \"sku\": \"MUG-042\",\n  \"title\": \"Blue mug\",\n  \"price\": 8.5,\n  \"inStock\": True\n}",
+        "realWorld": {
+          "setting": "Product catalogue",
+          "scenario": "A script glues strings together to build a product feed and prints Python's True and None into it. The shopping site that imports the feed rejects it, so none of the new products appear.",
+          "takeaway": "Let a JSON library write JSON; it always uses true, false and null."
+        }
+      },
+      "mistake": {
+        "line": 5,
+        "explanation": "JSON's true and false are lowercase. True with a capital T is how Python spells it, not JSON, so the parser doesn't recognise it as a value at all. Writing true fixes it. (Letting a JSON library write the file, such as Python's json.dumps, avoids this mistake entirely.)",
+        "checkedBy": "validator",
+        "fixed": "{\n  \"sku\": \"MUG-042\",\n  \"title\": \"Blue mug\",\n  \"price\": 8.5,\n  \"inStock\": true\n}",
+        "changedLines": [
+          5
+        ],
+        "validatorMessage": "Expecting value"
+      }
+    },
+    {
+      "id": "find-the-mistake-json.single-quoted-key",
+      "kind": "findMistake",
+      "title": "Round 4: app settings",
+      "body": "These settings are loaded when an app starts. The app can't read them and shows a parse error. Tap the line to fix.",
+      "code": {
+        "language": "json",
+        "variant": "bad",
+        "source": "{\n  \"theme\": \"dark\",\n  \"fontSize\": 16,\n  'language': \"en\",\n  \"notifications\": false\n}",
+        "realWorld": {
+          "setting": "Desktop app",
+          "scenario": "Someone edits a settings file by hand and uses single quotes on one key. The next time the app starts, it can't read the file and falls back to default settings, and the user wonders where their dark theme went.",
+          "takeaway": "Hand-edited JSON needs double quotes everywhere; a quick check with a JSON validator catches it."
+        }
+      },
+      "mistake": {
+        "line": 4,
+        "explanation": "Keys follow the same rule as strings: double quotes only. 'language' uses single quotes, so the parser stops there and the app can't read any of its settings. Changing it to \"language\" lets the whole file load.",
+        "checkedBy": "validator",
+        "fixed": "{\n  \"theme\": \"dark\",\n  \"fontSize\": 16,\n  \"language\": \"en\",\n  \"notifications\": false\n}",
+        "changedLines": [
+          4
+        ],
+        "validatorMessage": "Expecting property name enclosed in double quotes"
+      }
+    },
+    {
+      "id": "find-the-mistake-json.cryptic-key",
+      "kind": "findMistake",
+      "title": "Round 5: a food order",
+      "body": "This order is valid JSON, and the parser is happy. But a new teammate reading it gets stuck on one line. Which one?",
+      "code": {
+        "language": "json",
+        "variant": "bad",
+        "source": "{\n  \"orderId\": 1042,\n  \"customerName\": \"Priya\",\n  \"items\": [\"pad thai\", \"spring rolls\"],\n  \"d\": 25,\n  \"isPaid\": true\n}",
+        "realWorld": {
+          "setting": "Food delivery app",
+          "scenario": "A new developer building the order tracker guesses that \"d\" is a distance in kilometres and shows \"25 km away\" to customers whose food is 25 minutes away.",
+          "takeaway": "A key name is the only label the data carries; make it say what the value means."
+        }
+      },
+      "mistake": {
+        "line": 5,
+        "explanation": "\"d\" tells the reader nothing. Is it a discount, a distance, a delivery time, a day? Someone has to go and find the code that writes it to learn it means delivery minutes. \"deliveryMinutes\" says what the number is and its unit, so nobody has to guess.",
+        "checkedBy": "review",
+        "fixed": "{\n  \"orderId\": 1042,\n  \"customerName\": \"Priya\",\n  \"items\": [\"pad thai\", \"spring rolls\"],\n  \"deliveryMinutes\": 25,\n  \"isPaid\": true\n}",
+        "changedLines": [
+          5
+        ]
+      }
+    },
+    {
+      "id": "find-the-mistake-json.number-as-string",
+      "kind": "findMistake",
+      "title": "Round 6: a shopping basket",
+      "body": "The parser reads this basket fine. But the code that adds up the total gets a strange answer. Which value is stored the wrong way?",
+      "code": {
+        "language": "json",
+        "variant": "bad",
+        "source": "{\n  \"basketId\": \"B-889\",\n  \"item\": \"Notebook\",\n  \"quantity\": 2,\n  \"unitPrice\": \"3.50\",\n  \"currency\": \"GBP\"\n}",
+        "realWorld": {
+          "setting": "Online stationery shop",
+          "scenario": "The basket page adds a delivery charge to a price stored as text and shows a total of \"3.502.99\". Customers screenshot it, and support spends the day apologising.",
+          "takeaway": "Store numbers you calculate with as JSON numbers, not strings."
+        }
+      },
+      "mistake": {
+        "line": 5,
+        "explanation": "The price is in quotes, so it's a string of text, not a number. Code that does maths with it can go wrong without any error: in JavaScript, \"3.50\" + 1 gives \"3.501\", because + joins text instead of adding. Writing it as the number 3.50 means every program reading it gets a number it can calculate with. (IDs like \"B-889\" are fine as strings: nobody adds them up.)",
+        "checkedBy": "review",
+        "fixed": "{\n  \"basketId\": \"B-889\",\n  \"item\": \"Notebook\",\n  \"quantity\": 2,\n  \"unitPrice\": 3.50,\n  \"currency\": \"GBP\"\n}",
+        "changedLines": [
+          5
+        ]
+      }
+    },
+    {
+      "id": "find-the-mistake-json.yes-no-boolean",
+      "kind": "findMistake",
+      "title": "Round 7: newsletter preferences",
+      "body": "This is valid JSON. The email tool reads it and starts sending newsletters to someone who said no. Which line causes that?",
+      "code": {
+        "language": "json",
+        "variant": "bad",
+        "source": "{\n  \"userId\": 3310,\n  \"email\": \"lee@example.com\",\n  \"isSubscribed\": \"no\",\n  \"joinedYear\": 2024\n}",
+        "realWorld": {
+          "setting": "Email newsletter service",
+          "scenario": "Preferences are stored as \"yes\" and \"no\", and a new feature checks the field with a plain if. Everyone who opted out starts getting emails, and complaints pour in.",
+          "takeaway": "Use true and false for yes-or-no values; text like \"no\" still counts as true."
+        }
+      },
+      "mistake": {
+        "line": 4,
+        "explanation": "\"no\" is a string, and in JavaScript and Python any non-empty string counts as true in an if check, so if (user.isSubscribed) passes for \"no\" just as it does for \"yes\". JSON has real true and false values for exactly this. Writing false means the check does what it says, and no one has to remember to compare against the text \"yes\".",
+        "checkedBy": "review",
+        "fixed": "{\n  \"userId\": 3310,\n  \"email\": \"lee@example.com\",\n  \"isSubscribed\": false,\n  \"joinedYear\": 2024\n}",
+        "changedLines": [
+          4
+        ]
+      }
+    },
+    {
+      "id": "find-the-mistake-json.ambiguous-date",
+      "kind": "findMistake",
+      "title": "Round 8: a hotel booking",
+      "body": "The parser is fine with this booking. But the hotel's system in the US and the guest in the UK disagree about which day it is. Which line is the problem?",
+      "code": {
+        "language": "json",
+        "variant": "bad",
+        "source": "{\n  \"bookingId\": \"H-5521\",\n  \"guest\": \"Tom Reyes\",\n  \"checkIn\": \"03/04/2026\",\n  \"nights\": 2\n}",
+        "realWorld": {
+          "setting": "Hotel booking site",
+          "scenario": "A booking made in London is read by a system in New York, which reads 03/04 month-first. The guest arrives on 3 April and finds the room was held for 4 March.",
+          "takeaway": "Write dates as YYYY-MM-DD so every reader, in every country, gets the same day."
+        }
+      },
+      "mistake": {
+        "line": 4,
+        "explanation": "03/04/2026 means 3 April in the UK but March 4 in the US, and nothing in the file says which. JSON has no date type, so the format is up to you. The ISO 8601 format, year-month-day like \"2026-04-03\", reads the same everywhere and even sorts correctly as text.",
+        "checkedBy": "review",
+        "fixed": "{\n  \"bookingId\": \"H-5521\",\n  \"guest\": \"Tom Reyes\",\n  \"checkIn\": \"2026-04-03\",\n  \"nights\": 2\n}",
+        "changedLines": [
+          4
+        ]
+      }
+    },
+    {
+      "id": "find-the-mistake-json.checklist",
+      "kind": "checklist",
+      "title": "Before you share JSON",
+      "body": "Run through this list whenever you write or review JSON by hand.",
+      "items": [
+        "Every key and every string is in double quotes.",
+        "true, false and null are lowercase.",
+        "Key names say what the value means, and use one naming style throughout (all camelCase, for example).",
+        "Numbers you calculate with are numbers, not strings.",
+        "Yes-or-no values are true or false, not \"yes\" or \"no\".",
+        "Dates are written as YYYY-MM-DD.",
+        "When a program writes JSON, use a JSON library instead of gluing text together."
+      ]
+    }
+  ],
+  "quizId": "find-the-mistake-json"
+}
