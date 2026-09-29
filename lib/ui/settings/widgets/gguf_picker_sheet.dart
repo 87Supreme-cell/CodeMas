@@ -5,6 +5,7 @@ import '../../../domain/models/gguf_file.dart';
 import '../../../utils/result.dart';
 import '../../core/themes/app_theme.dart';
 import '../view_models/gguf_picker_viewmodel.dart';
+import 'provider_form_sheet.dart' show saveErrorText;
 
 /// Opens the GGUF picker. True when it saved a provider. The sheet owns and
 /// disposes [viewModel].
@@ -96,24 +97,27 @@ class _GgufPickerSheetState extends State<GgufPickerSheet> {
         ),
       );
 
-  Widget _fileTile(GgufFile file) => ListTile(
-        key: ValueKey('gguf-file-${file.quant}'),
-        contentPadding: EdgeInsets.zero,
-        leading: Icon(_vm.selected == file
-            ? Icons.radio_button_checked
-            : Icons.radio_button_unchecked),
-        title: Text(file.quant),
-        subtitle: Text([
-          file.sizeLabel,
-          if (file.parts > 1) '${file.parts} parts',
-        ].join(' · ')),
-        trailing: file.isRecommended
-            ? const Chip(label: Text('Good start'))
-            : file.isLarge
-                ? const Chip(label: Text('Needs a strong machine'))
-                : null,
-        onTap: () => _vm.select(file),
-      );
+  Widget _fileTile(GgufFile file) {
+    final isChosen = _vm.selected?.path == file.path;
+    return ListTile(
+      key: ValueKey('gguf-file-${file.path}'),
+      contentPadding: EdgeInsets.zero,
+      selected: isChosen,
+      leading: Icon(
+          isChosen ? Icons.radio_button_checked : Icons.radio_button_unchecked),
+      title: Text(file.quant),
+      subtitle: Text([
+        file.sizeLabel,
+        if (file.parts > 1) '${file.parts} parts',
+      ].join(' · ')),
+      trailing: file.isRecommended
+          ? const Chip(label: Text('Good start'))
+          : file.isLarge
+              ? const Chip(label: Text('Needs a strong machine'))
+              : null,
+      onTap: () => _vm.select(file),
+    );
+  }
 
   List<Widget> _runSteps(String command) => [
         const SizedBox(height: 12),
@@ -155,7 +159,7 @@ class _GgufPickerSheetState extends State<GgufPickerSheet> {
           child: const Text('Save'),
         ),
         if (_vm.save.result case Error(:final error))
-          Text("Couldn't save: $error", key: const ValueKey('gguf-save-error')),
+          Text(saveErrorText(error), key: const ValueKey('gguf-save-error')),
       ];
 
   String _loadError(Exception error) => switch (error) {

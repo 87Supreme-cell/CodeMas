@@ -71,6 +71,41 @@ void main() {
     expect(providers.providers, isEmpty);
     final errorText =
         tester.widget<Text>(find.byKey(const ValueKey('gguf-save-error')));
-    expect(errorText.data, contains("Couldn't save"));
+    expect(errorText.data, "Couldn't save. Please try again.");
+  });
+
+  testWidgets('a save refused as invalid shows the reason', (tester) async {
+    final providers = FakeAiProviderRepository()
+      ..saveResult = const Result.error(FormatException('Bad name'));
+    await _pump(tester,
+        GgufPickerViewModel(gguf: FakeGgufRepository(), providers: providers));
+    await _load(tester, 'o/m');
+
+    await tester.ensureVisible(find.byKey(const ValueKey('gguf-save')));
+    await tester.tap(find.byKey(const ValueKey('gguf-save')));
+    await tester.pumpAndSettle();
+
+    final errorText =
+        tester.widget<Text>(find.byKey(const ValueKey('gguf-save-error')));
+    expect(errorText.data, "Couldn't save: Bad name");
+  });
+
+  testWidgets('file tiles are keyed by path; the chosen one is selected',
+      (tester) async {
+    await _pump(
+        tester,
+        GgufPickerViewModel(
+            gguf: FakeGgufRepository(), providers: FakeAiProviderRepository()));
+    await _load(tester, 'o/m');
+
+    final recommended = find.byKey(const ValueKey('gguf-file-m-Q4_K_M.gguf'));
+    final large = find.byKey(const ValueKey('gguf-file-m-Q8_0.gguf'));
+    expect(tester.getSemantics(recommended), isSemantics(isSelected: true));
+    expect(tester.getSemantics(large), isSemantics(isSelected: false));
+
+    await tester.tap(large);
+    await tester.pumpAndSettle();
+    expect(tester.getSemantics(large), isSemantics(isSelected: true));
+    expect(find.text('ollama pull hf.co/o/m:Q8_0'), findsOneWidget);
   });
 }

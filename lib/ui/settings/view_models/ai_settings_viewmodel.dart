@@ -20,6 +20,7 @@ class AiSettingsViewModel extends ChangeNotifier {
 
   Map<String, Result<void>> _tests = const {};
   String? _testing;
+  bool _disposed = false;
 
   List<AiProvider> get providers => _providers.providers;
   String? get activeId => _providers.active?.id;
@@ -40,6 +41,7 @@ class AiSettingsViewModel extends ChangeNotifier {
     _testing = provider.id;
     notifyListeners();
     final result = await _providers.testConnection(provider);
+    if (_disposed) return;
     _tests = Map.unmodifiable({..._tests, provider.id: result});
     _testing = null;
     notifyListeners();
@@ -56,7 +58,13 @@ class AiSettingsViewModel extends ChangeNotifier {
 
   Future<Result<void>> _thenNotify(Future<Result<void>> action) async {
     final result = await action;
-    notifyListeners();
+    if (!_disposed) notifyListeners();
     return result;
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
   }
 }

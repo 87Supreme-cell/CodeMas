@@ -119,6 +119,7 @@ class _AiTeacherSectionState extends State<AiTeacherSection> {
         ListTile(
           key: ValueKey('ai-provider-${provider.id}'),
           contentPadding: EdgeInsets.zero,
+          selected: isActive,
           leading: Icon(isActive
               ? Icons.radio_button_checked
               : Icons.radio_button_unchecked),

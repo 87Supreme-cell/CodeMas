@@ -662,6 +662,13 @@ class FakeAiProviderRepository implements AiProviderRepository {
   /// The key each Test connection or Fetch models call was given.
   final List<String?> keysUsed = [];
 
+  /// When set, Test connection, Fetch models and setActive wait for it.
+  Completer<void>? holdRequests;
+
+  Future<void> _held() async {
+    if (holdRequests case final hold?) await hold.future;
+  }
+
   @override
   List<AiProvider> get providers => _providers;
 
@@ -703,6 +710,7 @@ class FakeAiProviderRepository implements AiProviderRepository {
 
   @override
   Future<Result<void>> setActive(String providerId) async {
+    await _held();
     _activeId = providerId;
     return const Result.ok(null);
   }
@@ -720,6 +728,7 @@ class FakeAiProviderRepository implements AiProviderRepository {
   Future<Result<void>> testConnection(AiProvider provider,
       {String? key}) async {
     keysUsed.add(key);
+    await _held();
     return testResult;
   }
 
@@ -727,6 +736,7 @@ class FakeAiProviderRepository implements AiProviderRepository {
   Future<Result<List<String>>> listModels(AiProvider provider,
       {String? key}) async {
     keysUsed.add(key);
+    await _held();
     return modelsResult;
   }
 }

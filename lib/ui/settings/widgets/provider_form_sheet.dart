@@ -47,10 +47,12 @@ class _ProviderFormSheetState extends State<ProviderFormSheet> {
   }
 
   /// The view model changes URL and model when a preset or a fetched model
-  /// is chosen; keep the text fields in step.
+  /// is chosen, and clears the key when the preset changes; keep the text
+  /// fields in step.
   void _syncFields() {
     if (_baseUrl.text != _vm.baseUrl) _baseUrl.text = _vm.baseUrl;
     if (_model.text != _vm.model) _model.text = _vm.model;
+    if (_key.text != _vm.key) _key.text = _vm.key;
   }
 
   @override
@@ -184,8 +186,11 @@ class _ProviderFormSheetState extends State<ProviderFormSheet> {
         Padding(
           padding: const EdgeInsets.only(top: 4),
           child: Text(
-            'Your key is stored in this browser and sent only to '
-            '${preset.name}.',
+            _vm.rememberKey
+                ? 'Your key is stored in this browser and sent only to '
+                    '${preset.name}.'
+                : 'Your key is kept only for this visit and sent only to '
+                    '${preset.name}.',
             key: const ValueKey('provider-key-note'),
             style: Theme.of(context).textTheme.bodySmall,
           ),
@@ -227,7 +232,8 @@ class _ProviderFormSheetState extends State<ProviderFormSheet> {
               child: Text(text, key: const ValueKey('provider-test-result')),
             ),
           if (_vm.save.result case Error(:final error))
-            Text("Couldn't save: $error"),
+            Text(saveErrorText(error),
+                key: const ValueKey('provider-save-error')),
         ],
       );
 
@@ -253,3 +259,9 @@ class _ProviderFormSheetState extends State<ProviderFormSheet> {
         )
       : '$error';
 }
+
+/// Why a provider couldn't be saved, without exception type names.
+String saveErrorText(Exception error) => switch (error) {
+      FormatException(:final message) => "Couldn't save: $message",
+      _ => "Couldn't save. Please try again.",
+    };

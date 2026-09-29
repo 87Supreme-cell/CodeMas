@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reading_good_code/domain/models/ai_provider.dart';
 import 'package:reading_good_code/domain/models/chat.dart';
@@ -111,5 +113,26 @@ void main() {
     await form.testConnection.execute();
     expect(
         (form.testConnection.result! as Error<void>).error, isA<KeyRejected>());
+  });
+
+  test('choosing another preset drops the typed key', () async {
+    final repository = FakeAiProviderRepository();
+    final form = _form(repository)
+      ..setKey('sk-ant-1')
+      ..choosePreset(ProviderPresetId.openAi)
+      ..setModel('gpt-5-mini');
+    await form.testConnection.execute();
+    expect(repository.keysUsed, [null]);
+  });
+
+  test('disposing while Fetch models runs does not throw', () async {
+    final repository = FakeAiProviderRepository()..holdRequests = Completer();
+    final form = ProviderFormViewModel(repository: repository)
+      ..choosePreset(ProviderPresetId.ollama);
+    final fetching = form.fetchModels.execute();
+    await pumpEventQueue();
+    form.dispose();
+    repository.holdRequests!.complete();
+    await fetching;
   });
 }

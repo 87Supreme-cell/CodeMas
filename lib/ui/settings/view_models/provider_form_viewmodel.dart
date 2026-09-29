@@ -38,6 +38,7 @@ class ProviderFormViewModel extends ChangeNotifier {
   String _key = '';
   bool _rememberKey;
   List<String> _models = const [];
+  bool _disposed = false;
 
   late final Command0<List<String>> fetchModels;
   late final Command0<void> testConnection;
@@ -47,6 +48,7 @@ class ProviderFormViewModel extends ChangeNotifier {
   ProviderPreset get preset => presetFor(_presetId);
   String get baseUrl => _baseUrl;
   String get model => _model;
+  String get key => _key;
   bool get rememberKey => _rememberKey;
   List<String> get models => _models;
 
@@ -92,6 +94,7 @@ class ProviderFormViewModel extends ChangeNotifier {
     _presetId = id;
     _baseUrl = preset.baseUrl;
     _model = preset.defaultModel;
+    _key = '';
     _models = const [];
     testConnection.clearResult();
     fetchModels.clearResult();
@@ -110,11 +113,18 @@ class ProviderFormViewModel extends ChangeNotifier {
 
   Future<Result<List<String>>> _fetchModels() async {
     final result = await _repository.listModels(_draft, key: _typedKey);
+    if (_disposed) return result;
     if (result case Ok(:final value)) {
       _models = value;
       notifyListeners();
     }
     return result;
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
   }
 
   Future<Result<void>> _save() async {
