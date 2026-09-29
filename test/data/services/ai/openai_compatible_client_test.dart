@@ -1,0 +1,168 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:reading_good_code/data/services/ai/openai_compatible_client.dart';
+import 'package:reading_good_code/domain/models/chat.dart';
+import 'package:reading_good_code/utils/result.dart';
+
+http.StreamedResponse _sse(List<String> events) => http.StreamedResponse(
+      Stream.fromIterable(
+          [for (final e in events) utf8.encode('data: $e\n\n')]),
+      200,
+      headers: {'content-type': 'text/event-stream'},
+    );
+
+OpenAiCompatibleClient _client(
+  http.Client mock, {
+  String? key = 'sk-test',
+  bool isLocal = false,
+  Duration idleTimeout = const Duration(seconds: 60),
+}) =>
+    OpenAiCompatibleClient(
+      httpClient: mock,
+      baseUrl: 'https://api.example.com/v1/',
+      model: 'm1',
+      apiKey: key,
+      isLocal: isLocal,
+      idleTimeout: idleTimeout,
+    );
+
+const _turns = [ChatTurn(ChatRole.user, 'Why?')];
+
+Future<List<ReplyEvent>> _reply(OpenAiCompatibleClient client) =>
+    client.streamReply(system: 'Rules', turns: _turns).toList();
+
+Matcher _failedWith(Matcher error) =>
+    isA<ReplyFailed>().having((e) => e.error, 'error', error);
+
+void main() {
+  test('streams text and sends the prompt, turns, model and key', () async {
+    late http.BaseRequest sent;
+    late Map<String, Object?> body;
+    final mock = MockClient.streaming((request, bodyStream) async {
+      sent = request;
+      body =
+          jsonDecode(await bodyStream.bytesToString()) as Map<String, Object?>;
+      return _sse([
+        '{"choices":[{"delta":{"content":"Hel"}}]}',
+        '{"choices":[{"delta":{"role":"assistant"}}]}',
+        '{"choices":[{"delta":{"content":"lo"}}]}',
+        '[DONE]',
+      ]);
+    });
+
+    final events = await _reply(_client(mock));
+
+    expect(events.whereType<ReplyText>().map((e) => e.text).join(), 'Hello');
+    expect(events.whereType<ReplyFailed>(), isEmpty);
+    expect(sent.url.toString(), 'https://api.example.com/v1/chat/completions');
+    expect(sent.headers['authorization'], 'Bearer sk-test');
+    expect(body['model'], 'm1');
+    expect(body['stream'], true);
+    expect(body['max_tokens'], 1024);
+    expect(body['messages'], [
+      {'role': 'system', 'content': 'Rules'},
+      {'role': 'user', 'content': 'Why?'},
+    ]);
+  });
+
+  test('sends no authorization header without a key', () async {
+    late http.BaseRequest sent;
+    final mock = MockClient.streaming((request, _) async {
+      sent = request;
+      return _sse(['[DONE]']);
+    });
+    await _reply(_client(mock, key: null));
+    expect(sent.headers.containsKey('authorization'), isFalse);
+  });
+
+  test('reads a whole JSON reply when the server does not stream', () async {
+    final mock = MockClient.streaming((_, __) async => http.StreamedResponse(
+          Stream.value(utf8.encode(
+              '{"choices":[{"message":{"role":"assistant","content":"Hi"}}]}')),
+          200,
+          headers: {'content-type': 'application/json'},
+        ));
+    final events = await _reply(_client(mock));
+    expect(events.single, isA<ReplyText>().having((e) => e.text, 'text', 'Hi'));
+  });
+
+  test('maps HTTP statuses to AI errors', () async {
+    final cases = <(int, Map<String, String>, Matcher)>[
+      (401, {}, isA<KeyRejected>()),
+      (403, {}, isA<KeyRejected>()),
+      (404, {}, isA<ModelNotFound>()),
+      (
+        429,
+        {'retry-after': '7'},
+        isA<RateLimited>().having(
+            (e) => e.retryAfter, 'retryAfter', const Duration(seconds: 7)),
+      ),
+      (500, {}, isA<BadResponse>()),
+    ];
+    for (final (status, headers, matcher) in cases) {
+      final mock = MockClient.streaming((_, __) async => http.StreamedResponse(
+            Stream.value(utf8.encode('{}')),
+            status,
+            headers: headers,
+          ));
+      final events = await _reply(_client(mock));
+      expect(events.single, _failedWith(matcher), reason: 'status $status');
+    }
+  });
+
+  test('a network failure is Unreachable, marked local for local servers',
+      () async {
+    final mock = MockClient.streaming(
+        (_, __) async => throw http.ClientException('refused'));
+    final events = await _reply(_client(mock, isLocal: true));
+    expect(
+      events.single,
+      _failedWith(isA<Unreachable>().having((e) => e.isLocal, 'isLocal', true)),
+    );
+  });
+
+  test('an error event ends the reply', () async {
+    final mock = MockClient.streaming((_, __) async => _sse([
+          '{"choices":[{"delta":{"content":"Par"}}]}',
+          '{"error":{"message":"overloaded"}}',
+          '{"choices":[{"delta":{"content":"never"}}]}',
+        ]));
+    final events = await _reply(_client(mock));
+    expect(events, hasLength(2));
+    expect(events.last, _failedWith(isA<BadResponse>()));
+  });
+
+  test('no data for too long is TimedOut', () async {
+    final silent = StreamController<List<int>>();
+    addTearDown(silent.close);
+    final mock = MockClient.streaming((_, __) async => http.StreamedResponse(
+          silent.stream,
+          200,
+          headers: {'content-type': 'text/event-stream'},
+        ));
+    final events = await _reply(
+        _client(mock, idleTimeout: const Duration(milliseconds: 50)));
+    expect(events.single, _failedWith(isA<TimedOut>()));
+  });
+
+  test('listModels returns the ids, sorted', () async {
+    late Uri asked;
+    final mock = MockClient((request) async {
+      asked = request.url;
+      return http.Response('{"data":[{"id":"b"},{"id":"a"},{"x":1}]}', 200);
+    });
+    final result = await _client(mock).listModels();
+    expect(asked.toString(), 'https://api.example.com/v1/models');
+    expect((result as Ok<List<String>>).value, ['a', 'b']);
+  });
+
+  test('listModels maps a rejected key', () async {
+    final mock = MockClient((_) async => http.Response('{}', 401));
+    final result = await _client(mock).listModels();
+    expect((result as Error<List<String>>).error, isA<KeyRejected>());
+  });
+}
