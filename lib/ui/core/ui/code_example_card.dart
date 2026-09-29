@@ -101,10 +101,11 @@ class CodeExampleCard extends StatelessWidget {
             _OutputBlock(text: code.expectedOutput!.trimRight()),
             const SizedBox(height: 12),
           ],
-          Text(
-            code.explanation,
-            style: textTheme.bodyMedium?.copyWith(height: 1.5),
-          ),
+          if (code.explanation case final explanation?)
+            Text(
+              explanation,
+              style: textTheme.bodyMedium?.copyWith(height: 1.5),
+            ),
           if (code.realWorld case final example?) ...[
             const SizedBox(height: 12),
             RealWorldCard(

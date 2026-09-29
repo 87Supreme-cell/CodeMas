@@ -71,6 +71,21 @@ extension type const JsonFields(Map<String, Object?> _json) {
   List<int>? optionalIntegers(String key, {required int length, int min = 0}) =>
       _json[key] == null ? null : integers(key, length: length, min: min);
 
+  /// A required list of at least [minLength] integers, each at least [min].
+  List<int> integerList(String key, {int minLength = 1, int min = 0}) {
+    final value = _json[key];
+    final isValid = value is List &&
+        value.length >= minLength &&
+        value.every((item) => item is int && item >= min);
+    if (!isValid) {
+      throw FormatException(
+        '"$key" must hold at least $minLength integers >= $min',
+        value,
+      );
+    }
+    return List.unmodifiable(value.cast<int>());
+  }
+
   List<JsonFields> objects(String key, {int minLength = 1}) {
     final value = _json[key];
     if (value is! List || value.length < minLength) {

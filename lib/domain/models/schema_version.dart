@@ -5,8 +5,9 @@
 /// 3: adds language profiles, library guides, and the csharp, html and
 ///    json code languages.
 /// 4: adds teacher notes, one file per lesson.
+/// 5: adds `findMistake` lesson sections.
 const int oldestSchemaVersion = 1;
-const int newestSchemaVersion = 4;
+const int newestSchemaVersion = 5;
 
 /// The first version whose files may carry `realWorld`.
 const int realWorldSinceVersion = 2;
@@ -16,3 +17,6 @@ const int languageFilesSinceVersion = 3;
 
 /// The version teacher notes are written in.
 const int teacherNotesSinceVersion = 4;
+
+/// The first version whose lessons may have `findMistake` sections.
+const int findMistakeSinceVersion = 5;
