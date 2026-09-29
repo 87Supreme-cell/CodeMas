@@ -34,7 +34,7 @@
         "[ ] is an array: values in order, separated by commas",
         "Keys and text use double quotes; single quotes aren't allowed",
         "No comma after the last item in an object or array",
-        "Numbers, true, false and null have no quotes; \"12\" is text, not a number",
+        "Numbers, true, false and null have no quotes, and the last three are lowercase; \"12\" is text, not a number",
         "JSON has no comments, so every line is data"
       ]
     }
