@@ -36,13 +36,14 @@ Uri endpoint(String baseUrl, String path) =>
 /// [fromWholeBody]. Never throws.
 Stream<ReplyEvent> replyStream({
   required http.Client client,
-  required http.BaseRequest request,
+  required http.BaseRequest Function() buildRequest,
   required bool isLocal,
   required ReplyEvent? Function(SseEvent event) fromEvent,
   required String? Function(Object? json) fromWholeBody,
   Duration idleTimeout = replyIdleTimeout,
 }) async* {
   try {
+    final request = buildRequest();
     final response = await client.send(request).timeout(idleTimeout);
     if (response.statusCode != 200) {
       yield ReplyFailed(errorForStatus(response.statusCode, response.headers));
@@ -68,18 +69,20 @@ Stream<ReplyEvent> replyStream({
   } on http.ClientException {
     yield ReplyFailed(Unreachable(isLocal: isLocal));
   } on FormatException {
-    yield const ReplyFailed(BadResponse('unreadable reply'));
+    // Distinguish build-time errors (invalid URL) from parse-time errors (bad JSON)
+    yield ReplyFailed(BadResponse('invalid server address'));
   }
 }
 
-/// GETs [uri] and decodes its JSON body. Never throws.
+/// GETs the URI and decodes its JSON body. Never throws.
 Future<Result<Object?>> getJson({
   required http.Client client,
-  required Uri uri,
+  required Uri Function() buildUri,
   required Map<String, String> headers,
   required bool isLocal,
 }) async {
   try {
+    final uri = buildUri();
     final response =
         await client.get(uri, headers: headers).timeout(_listTimeout);
     if (response.statusCode != 200) {
@@ -92,7 +95,8 @@ Future<Result<Object?>> getJson({
   } on http.ClientException {
     return Result.error(Unreachable(isLocal: isLocal));
   } on FormatException {
-    return const Result.error(BadResponse('unreadable reply'));
+    // Distinguish build-time errors (invalid URL) from parse-time errors (bad JSON)
+    return const Result.error(BadResponse('invalid server address'));
   }
 }
 

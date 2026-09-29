@@ -43,22 +43,24 @@ class OpenAiCompatibleClient implements ChatClient {
     required String system,
     required List<ChatTurn> turns,
   }) {
-    final request =
-        http.Request('POST', endpoint(_baseUrl, '/chat/completions'))
-          ..headers.addAll(_headers)
-          ..body = jsonEncode({
-            'model': _model,
-            'stream': true,
-            'max_tokens': answerMaxTokens,
-            'messages': [
-              {'role': 'system', 'content': system},
-              for (final turn in turns)
-                {'role': turn.role.name, 'content': turn.text},
-            ],
-          });
     return replyStream(
       client: _http,
-      request: request,
+      buildRequest: () {
+        final request =
+            http.Request('POST', endpoint(_baseUrl, '/chat/completions'))
+              ..headers.addAll(_headers)
+              ..body = jsonEncode({
+                'model': _model,
+                'stream': true,
+                'max_tokens': answerMaxTokens,
+                'messages': [
+                  {'role': 'system', 'content': system},
+                  for (final turn in turns)
+                    {'role': turn.role.name, 'content': turn.text},
+                ],
+              });
+        return request;
+      },
       isLocal: _isLocal,
       fromEvent: _fromEvent,
       fromWholeBody: _fromWholeBody,
@@ -80,7 +82,9 @@ class OpenAiCompatibleClient implements ChatClient {
   }
 
   static String? _fromWholeBody(Object? json) => switch (json) {
-        {'choices': [{'message': {'content': final String text}}, ...]} => text,
+        {'choices': [{'message': {'content': final String text}}, ...]}
+            when text.isNotEmpty =>
+          text,
         _ => null,
       };
 
@@ -88,7 +92,7 @@ class OpenAiCompatibleClient implements ChatClient {
   Future<Result<List<String>>> listModels() async {
     final result = await getJson(
       client: _http,
-      uri: endpoint(_baseUrl, '/models'),
+      buildUri: () => endpoint(_baseUrl, '/models'),
       headers: _headers,
       isLocal: _isLocal,
     );

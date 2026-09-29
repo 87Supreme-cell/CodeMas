@@ -165,4 +165,33 @@ void main() {
     final result = await _client(mock).listModels();
     expect((result as Error<List<String>>).error, isA<KeyRejected>());
   });
+
+  test(
+      'streamReply with malformed baseUrl yields BadResponse and does not throw',
+      () async {
+    final mock = MockClient.streaming((_, __) async => _sse([]));
+    final client = OpenAiCompatibleClient(
+      httpClient: mock,
+      baseUrl: 'http://localhost:abc/v1',
+      model: 'm1',
+      apiKey: 'sk-test',
+      isLocal: false,
+    );
+    final events = await _reply(client);
+    expect(events, hasLength(1));
+    expect(events.single, _failedWith(isA<BadResponse>()));
+  });
+
+  test('listModels with malformed baseUrl returns error', () async {
+    final mock = MockClient((_) async => http.Response('{}', 200));
+    final client = OpenAiCompatibleClient(
+      httpClient: mock,
+      baseUrl: 'http://localhost:abc/v1',
+      model: 'm1',
+      apiKey: 'sk-test',
+      isLocal: false,
+    );
+    final result = await client.listModels();
+    expect((result as Error<List<String>>).error, isA<BadResponse>());
+  });
 }
