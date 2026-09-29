@@ -59,7 +59,8 @@ gets a "Teacher notes" section and a version-table row.
 | `questions` | LearnerQuestion[] | 2–4 |
 
 Walkthrough: `lines` (int[2], 1-based, inclusive, within the code's line
-count, start ≤ end) and `text` (non-empty). Mistake: `mistake`, `why`
+count, start ≤ end; lines are counted as the code card shows them, with
+trailing blank lines dropped) and `text` (non-empty). Mistake: `mistake`, `why`
 (non-empty). LearnerQuestion: `question`, `answer` (non-empty).
 
 ### QuestionCoaching
