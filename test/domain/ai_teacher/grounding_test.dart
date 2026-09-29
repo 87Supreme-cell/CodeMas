@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reading_good_code/domain/ai_teacher/grounding.dart';
 import 'package:reading_good_code/domain/models/lesson.dart';
+import 'package:reading_good_code/domain/models/teacher_notes.dart';
 
 import '../../testing/fakes.dart';
 
@@ -80,5 +81,73 @@ void main() {
     expect(grounding.system, isNot(contains('main calls print')));
     expect(grounding.citable.containsKey('dart-sample-guide.key'), isFalse);
     expect(grounding.citable.containsKey('sample.code'), isTrue);
+  });
+
+  test('unanswered round with notes excludes hints, walkthrough, and questions',
+      () {
+    final roundHelp = SectionHelp(
+      sectionId: _round.id,
+      hints: ['First hint', 'The fix is to quote the key.'],
+      walkthrough: [
+        Walkthrough(lines: LineRange(1, 1), text: 'Walkthrough text here.')
+      ],
+      mistakes: [
+        Mistake(mistake: 'Single quotes', why: 'JSON needs double quotes')
+      ],
+      questions: [
+        LearnerQuestion(
+          question: 'What is the fix?',
+          answer: 'The fix is to quote the key.',
+        ),
+      ],
+    );
+    final system = buildGrounding(
+      AskContext(
+        lesson: sampleRoundLesson,
+        section: _round,
+        help: roundHelp,
+        roundAnswered: false,
+      ),
+    ).system;
+    expect(system, contains('First hint')); // First hint is shown
+    expect(system,
+        isNot(contains('The fix is to quote the key.'))); // Last hint not shown
+    expect(system, isNot(contains('Walkthrough text here.')));
+    expect(system, isNot(contains('Single quotes'))); // Mistake text not shown
+    expect(system, isNot(contains('What is the fix?')));
+  });
+
+  test(
+      'answered round with notes includes hints, walkthrough, mistakes, and questions',
+      () {
+    final roundHelp = SectionHelp(
+      sectionId: _round.id,
+      hints: ['First hint', 'The fix is to quote the key.'],
+      walkthrough: [
+        Walkthrough(lines: LineRange(1, 1), text: 'Walkthrough text here.')
+      ],
+      mistakes: [
+        Mistake(mistake: 'Single quotes', why: 'JSON needs double quotes')
+      ],
+      questions: [
+        LearnerQuestion(
+          question: 'What is the fix?',
+          answer: 'The fix is to quote the key.',
+        ),
+      ],
+    );
+    final system = buildGrounding(
+      AskContext(
+        lesson: sampleRoundLesson,
+        section: _round,
+        help: roundHelp,
+        roundAnswered: true,
+      ),
+    ).system;
+    expect(system, contains('First hint'));
+    expect(system, contains('The fix is to quote the key.')); // All hints shown
+    expect(system, contains('Walkthrough text here.'));
+    expect(system, contains('Single quotes')); // Mistake text shown
+    expect(system, contains('What is the fix?'));
   });
 }

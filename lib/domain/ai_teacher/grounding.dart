@@ -167,13 +167,13 @@ String _sectionText(
 }
 
 String _notesText(SectionHelp help, _Trim trim, {required bool isOpenRound}) {
-  // In an open round the last hint names the line, and the walkthrough and
-  // common mistakes can give the answer away.
+  // In an open round the last hint names the line, and the walkthrough,
+  // common mistakes, and learner questions can give the answer away.
   final hints = isOpenRound && help.hints.isNotEmpty
       ? help.hints.sublist(0, help.hints.length - 1)
       : help.hints;
   final keepWalkthrough = !isOpenRound && trim.index < _Trim.walkthrough.index;
-  final keepQuestions = trim.index < _Trim.questions.index;
+  final keepQuestions = !isOpenRound && trim.index < _Trim.questions.index;
   final out = StringBuffer()..writeln('## Teacher notes for this section');
   if (hints.isNotEmpty) {
     out.writeln('Hints:');
