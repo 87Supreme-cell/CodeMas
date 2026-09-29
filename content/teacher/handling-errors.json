@@ -1,0 +1,790 @@
+{
+  "schemaVersion": 4,
+  "lessonId": "handling-errors",
+  "sections": [
+    {
+      "sectionId": "handling-errors.intro",
+      "hints": [],
+      "walkthrough": [],
+      "mistakes": [],
+      "questions": [
+        {
+          "question": "What is the difference between missing and broken?",
+          "answer": "Missing means there is honestly no value, like a tenant ID with no tenant. Broken means an action was tried and failed for a reason, like reading an age from text that isn't a number. When something breaks, the caller needs to know what went wrong and why, so someone can fix it."
+        },
+        {
+          "question": "Why use an age as the example?",
+          "answer": "Because a person types it, so anything can arrive: letters, a blank, or a number no person could be. That gives two different ways to fail, and good code reports which one happened."
+        },
+        {
+          "question": "What does \"fail loudly\" mean?",
+          "answer": "When something goes wrong, the code says so clearly, with what went wrong and why, instead of carrying on with a made-up value. A loud failure gets noticed and fixed; a quiet one spreads."
+        }
+      ]
+    },
+    {
+      "sectionId": "handling-errors.java-bad",
+      "hints": [
+        "Imagine a person types abc, and follow what happens on line 3.",
+        "Integer.parseInt can't read abc as a whole number, so it throws an exception, Java's way of reporting that something failed. Which line catches it, and what does that line hand back?",
+        "The catch on line 4 grabs every kind of exception, and line 5 returns -1: a fake age that looks like a real int, with the reason thrown away. And -5 typed by a person never fails at all, so it comes straight back as an age."
+      ],
+      "walkthrough": [
+        {
+          "lines": [
+            1,
+            1
+          ],
+          "text": "parseAge takes the text a person typed and promises to return an int, a whole number. Nothing in this line warns that it might fail, so a caller expects every answer to be a real age."
+        },
+        {
+          "lines": [
+            2,
+            3
+          ],
+          "text": "try means: run the lines inside, and if an exception happens, jump to catch. An exception is how Java reports that something failed. Integer.parseInt reads the text as a whole number and throws one for text like abc, but -5 is a whole number, so it comes back unchecked."
+        },
+        {
+          "lines": [
+            4,
+            5
+          ],
+          "text": "catch (Exception e) catches every kind of exception, not only bad input, so unrelated bugs land here too. e holds the details of what went wrong, and the code never looks at it. Line 5 returns -1, a fake age with the same type as a real one."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Reading -1 as \"the text wasn't a number\".",
+          "why": "It often is, but catch (Exception e) turns every failure inside the try into -1, and a person who typed -1 gets the same answer. Nothing about -1 says which one happened."
+        },
+        {
+          "mistake": "Thinking parseAge rejects impossible ages.",
+          "why": "It only fails when the text isn't a whole number. -5 is a whole number, so it passes straight through as if it were a real age."
+        },
+        {
+          "mistake": "Thinking the try and catch make the function safe.",
+          "why": "They stop the exception from reaching the caller, but by swapping it for a fake value. The caller gets no warning unless it remembers to check for -1."
+        }
+      ],
+      "questions": [
+        {
+          "question": "What is an exception?",
+          "answer": "It's how Java reports that something failed. The normal flow stops, and Java jumps to the nearest catch that matches. If nothing catches it, the program stops with an error saying what went wrong, which is loud but honest."
+        },
+        {
+          "question": "What is e in catch (Exception e)?",
+          "answer": "It's the exception that was caught, and it carries the details: what kind of failure it was and a message. This code names it e and then never uses it, so those details are thrown away."
+        },
+        {
+          "question": "Why is -1 so bad, if an age can't be negative anyway?",
+          "answer": "Because nothing makes the caller check for it. -1 is an int like any real age, so a caller who forgets stores it, as in the gym signup example, where it later turns up as a strange under 0 age group."
+        },
+        {
+          "question": "Why is there no output for this version?",
+          "answer": "It's only a function, with no code that calls it, so it can't run on its own. The good versions include a loop that tries three inputs, so you can see what they print."
+        }
+      ]
+    },
+    {
+      "sectionId": "handling-errors.python-good",
+      "hints": [
+        "Follow the text -5 through parse_age. Does line 7 fail for it?",
+        "int can read -5, since it's a whole number, so the except on line 8 doesn't run. What does line 10 ask about the age?",
+        "Line 10 checks that the age is between 0 and 150. -5 isn't, so line 11 raises InvalidAgeError, which means it stops parse_age and reports that error with a reason. The except on line 18 catches it, and line 19 prints the reason."
+      ],
+      "walkthrough": [
+        {
+          "lines": [
+            1,
+            2
+          ],
+          "text": "InvalidAgeError is a new error class with a name made for this one kind of failure. (ValueError) means it is a kind of ValueError, Python's usual error for a value of the wrong form. Line 2 is a docstring, a short description saying when it's raised."
+        },
+        {
+          "lines": [
+            5,
+            5
+          ],
+          "text": "parse_age takes text, a str, and promises an int. When it can't keep that promise, it doesn't return anything at all: it raises an error, which stops the function and reports what went wrong, so there's no fake int for a caller to store by mistake."
+        },
+        {
+          "lines": [
+            6,
+            9
+          ],
+          "text": "int(text) turns the text into a whole number and raises ValueError when it can't, as for abc. The except catches only ValueError and raises InvalidAgeError instead, with a message naming the text that was wrong. from error keeps the original ValueError attached as the cause, for debugging."
+        },
+        {
+          "lines": [
+            10,
+            12
+          ],
+          "text": "Line 10 is the range check: \"if age is not between 0 and 150\". For -5 that's true, so line 11 raises InvalidAgeError with a different reason. Only an age that passes both checks reaches return age."
+        },
+        {
+          "lines": [
+            15,
+            19
+          ],
+          "text": "The loop tries three texts: 34, abc and -5. Each call sits inside try, and except InvalidAgeError catches only that one class and prints its reason. Any other error, such as a bug inside parse_age, isn't caught, so it still stops the program loudly."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Thinking -5 is caught on line 8 because of the minus sign.",
+          "why": "int reads -5 as a whole number without any trouble. It's the range check on line 10 that rejects it, with its own reason."
+        },
+        {
+          "mistake": "Thinking from error is what makes the reason appear.",
+          "why": "The reason is the message given to InvalidAgeError, and line 19 prints it. from error keeps the original ValueError attached as the cause, which helps whoever debugs it later."
+        }
+      ],
+      "questions": [
+        {
+          "question": "What does raise do?",
+          "answer": "raise reports an error on purpose. The function stops right there, and Python looks outward for an except that matches that kind of error. Here, the except on line 18 is the one that matches InvalidAgeError."
+        },
+        {
+          "question": "Why make a new error class instead of using ValueError?",
+          "answer": "The name says exactly what kind of failure this is, and the caller can catch just that. In this program only parse_age raises InvalidAgeError, so catching it can't swallow some unrelated ValueError by accident."
+        },
+        {
+          "question": "What does the f before the quotes mean?",
+          "answer": "It makes an f-string: text that fills in values written in curly braces. On line 11, {age} is replaced by the actual age, so the message names the exact number that was wrong."
+        },
+        {
+          "question": "What does 0 <= age <= 150 mean?",
+          "answer": "It checks that age is at least 0 and at most 150, both ends included. The not in front flips it, so line 11 runs only when the age is outside that range."
+        }
+      ]
+    },
+    {
+      "sectionId": "handling-errors.rust",
+      "hints": [
+        "Read the return type on line 6, Result<u8, AgeError>. What two things can come back?",
+        "A Result is either Ok, holding the age, or Err, holding an AgeError. The ? at the end of line 9 hands back the Err straight away if parse fails. Which input fails there, and which one reaches line 10?",
+        "abc can't be parsed, so ? returns Err(AgeError::NotANumber) from line 9. -5 parses fine but fails the range check on line 10, so line 11 returns Err(AgeError::OutOfRange). The match in main has an arm, a case with its own code, for each of them."
+      ],
+      "walkthrough": [
+        {
+          "lines": [
+            1,
+            4
+          ],
+          "text": "AgeError is an enum, a type that is always exactly one of a fixed list of choices. It lists every way parsing can fail: NotANumber carries the text, and OutOfRange carries the number as an i64, a whole number that can be negative."
+        },
+        {
+          "lines": [
+            6,
+            6
+          ],
+          "text": "Result<u8, AgeError> reads: either Ok with a u8, or Err with an AgeError. A u8 is a small whole number from 0 to 255, so it can't be negative. Failure is part of the type, so every caller has to plan for it."
+        },
+        {
+          "lines": [
+            7,
+            9
+          ],
+          "text": "text.parse() tries to read the text as an i64, which allows negatives, so -5 parses. map_err swaps a parse failure for AgeError::NotANumber holding the text. The ? then returns that Err to the caller straight away, or takes the number out if parsing worked."
+        },
+        {
+          "lines": [
+            10,
+            13
+          ],
+          "text": "0..=150 is the range from 0 to 150, both ends included. If age isn't in it, line 11 returns Err(AgeError::OutOfRange) with the number. Otherwise line 13 wraps it in Ok, and as u8 converts it to a u8, which is safe because the range check already passed."
+        },
+        {
+          "lines": [
+            16,
+            19
+          ],
+          "text": "main tries three texts. match must handle every shape the Result can take, and line 19 is the arm for Ok, which prints the age."
+        },
+        {
+          "lines": [
+            20,
+            25
+          ],
+          "text": "The two Err arms match each AgeError choice and pull out what it carries, t for the text and n for the number, to print a reason. If a new AgeError choice were added, this match would stop compiling until it had an arm for it."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Reading the ? as \"this value might be missing\", as Tenant? meant in the first lesson.",
+          "why": "In Rust, a ? after a Result means: if this is an Err, return it from the function now; if it's Ok, take the value out and carry on."
+        },
+        {
+          "mistake": "Worrying that age as u8 could mangle a negative age.",
+          "why": "Line 13 only runs after the range check on line 10, so age is always between 0 and 150 there, and that fits in a u8."
+        }
+      ],
+      "questions": [
+        {
+          "question": "What are Ok and Err?",
+          "answer": "They are the two shapes a Result can take. Ok holds the answer when it worked; Err holds the reason when it failed. You can't use the answer without first handling both."
+        },
+        {
+          "question": "Why parse into an i64 and then return a u8?",
+          "answer": "A u8 can't be negative, so parsing -5 straight into one would fail and be reported as not a number. Parsing into an i64 first reads -5 as a number, so the range check can give the right reason."
+        },
+        {
+          "question": "What does |_| mean on line 9?",
+          "answer": "It starts a closure, a small function written inline. The underscore means it takes one input, the original parse error, and ignores it; the closure just builds AgeError::NotANumber from the text."
+        },
+        {
+          "question": "Where are the try and catch?",
+          "answer": "Rust has no try and catch. Failure comes back as an ordinary value, Err, and match makes the caller handle it alongside Ok."
+        }
+      ]
+    },
+    {
+      "sectionId": "handling-errors.dart",
+      "hints": [
+        "Look at the word sealed on line 1. Which classes extend AgeResult?",
+        "int.tryParse on line 16 gives null, Dart's \"no value here\", when the text isn't a whole number. Which lines return InvalidAge, and why?",
+        "abc makes tryParse give null, so line 17 returns InvalidAge with a reason; -5 parses but fails the check on line 18. The switch on lines 24 to 27 has one arm, one case with its own result, for ValidAge and one for InvalidAge, and it must cover both."
+      ],
+      "walkthrough": [
+        {
+          "lines": [
+            1,
+            3
+          ],
+          "text": "sealed means every class that extends AgeResult has to be written in this same file, so Dart knows the complete list of outcomes. Line 2 is the constructor the outcomes build on."
+        },
+        {
+          "lines": [
+            5,
+            13
+          ],
+          "text": "ValidAge and InvalidAge are the only two outcomes. ValidAge carries an int age; InvalidAge carries a String reason. final means neither field can be changed once it's set."
+        },
+        {
+          "lines": [
+            15,
+            20
+          ],
+          "text": "parseAge returns an AgeResult instead of throwing an error. int.tryParse gives null for text that isn't a whole number, so line 17 returns InvalidAge with a reason. Line 18 rejects ages below 0 or above 150, and only a good age reaches ValidAge on line 19."
+        },
+        {
+          "lines": [
+            22,
+            30
+          ],
+          "text": "The switch on line 24 picks one arm and produces the message. ValidAge(:final age) matches a ValidAge and pulls its age out into a variable, and InvalidAge(:final reason) does the same for the reason. Because AgeResult is sealed, leaving out either arm won't compile."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Thinking parseAge throws an error for bad input.",
+          "why": "It never throws. It returns an InvalidAge, an ordinary value holding the reason, and the switch decides what to do with it."
+        },
+        {
+          "mistake": "Thinking the switch needs a catch-all arm to be safe.",
+          "why": "Because AgeResult is sealed, Dart knows ValidAge and InvalidAge are the only outcomes, so two arms cover everything. A catch-all arm would stop Dart from pointing at this switch when a new outcome is added."
+        }
+      ],
+      "questions": [
+        {
+          "question": "What does sealed mean?",
+          "answer": "A sealed class can only be extended in its own file, so the compiler knows every outcome. That lets it check that a switch covers them all, and refuse to compile one that doesn't."
+        },
+        {
+          "question": "What does :final age mean inside ValidAge(:final age)?",
+          "answer": "It pulls the age field out of the ValidAge and names it age for that arm, so the arm can use it right away."
+        },
+        {
+          "question": "How is this like the app I'm using?",
+          "answer": "The lesson notes that this app loads its lessons the same way: its content service returns an ok or an error result instead of throwing, so the code that asks for a lesson has to handle both."
+        }
+      ]
+    },
+    {
+      "sectionId": "handling-errors.typescript",
+      "hints": [
+        "Look at the ok field in each shape of AgeResult, on lines 2 and 3.",
+        "When result.ok is true, TypeScript knows it has the shape with age; when it's false, the shape with reason. What does Number give for abc, and which check on line 7 catches it?",
+        "Number turns abc into NaN, a special value meaning \"not a number\", which isn't an integer, so line 8 returns ok: false with a reason. -5 is an integer but fails line 10, and the if on line 18 sends each failure to the else branch."
+      ],
+      "walkthrough": [
+        {
+          "lines": [
+            1,
+            3
+          ],
+          "text": "AgeResult is a union: every value is one of the shapes listed, separated by |. The first has ok: true and an age; the second has ok: false and a reason. readonly means no field can be changed after the object is made."
+        },
+        {
+          "lines": [
+            5,
+            9
+          ],
+          "text": "Number(text) turns the text into a number; for abc that's NaN, a special value meaning \"not a number\". Number.isInteger rules out NaN and fractions. The text.trim() check catches blank text, which Number would otherwise turn into 0."
+        },
+        {
+          "lines": [
+            10,
+            13
+          ],
+          "text": "Line 10 rejects ages below 0 or above 150, with a reason. Line 13 returns the success shape; { ok: true, age } is short for { ok: true, age: age }."
+        },
+        {
+          "lines": [
+            16,
+            23
+          ],
+          "text": "The loop tries three texts. Checking result.ok tells TypeScript which shape it has, so result.age can only be read in the if branch and result.reason only in the else branch."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Reading result.age without checking result.ok first.",
+          "why": "TypeScript won't accept it: until ok is checked, the result might be the failure shape, which has no age. The check on line 18 is what makes line 19 allowed."
+        },
+        {
+          "mistake": "Thinking Number throws an error for text like abc.",
+          "why": "It doesn't throw; it quietly gives NaN. That's why line 7 checks Number.isInteger instead of waiting for an error."
+        }
+      ],
+      "questions": [
+        {
+          "question": "What is NaN?",
+          "answer": "NaN stands for Not a Number. It's the special number value TypeScript gives when text can't be read as a number, as with abc. It isn't an integer, so Number.isInteger rules it out."
+        },
+        {
+          "question": "Why does line 7 check text.trim() first?",
+          "answer": "trim removes spaces from both ends of the text. Number turns empty or all-space text into 0, which would pass as a real age, so the code rejects blank text first."
+        },
+        {
+          "question": "What does the | at the start of lines 2 and 3 do?",
+          "answer": "It separates the shapes in the union; read it as \"or\". The one before the first shape is optional, and just lets both shapes line up neatly."
+        }
+      ]
+    },
+    {
+      "sectionId": "handling-errors.reading-key",
+      "hints": [],
+      "walkthrough": [],
+      "mistakes": [
+        {
+          "mistake": "Treating any catch or except as a warning sign.",
+          "why": "Catching is fine when you catch the one error you expect, like except InvalidAgeError. The warning signs are catching everything, as catch (Exception e) does, or swapping the failure for a fake value like -1."
+        }
+      ],
+      "questions": [
+        {
+          "question": "What is the unhappy path?",
+          "answer": "It's the route the code takes when something goes wrong, like bad input. Good code makes that route as easy to follow as the happy path, where everything works."
+        },
+        {
+          "question": "What does except: pass mean?",
+          "answer": "It's a Python warning sign. except with nothing after it catches every error, and pass means do nothing, so the failure vanishes without a trace."
+        },
+        {
+          "question": "Why is returning an empty string a warning sign?",
+          "answer": "An empty string is a fake value, just like -1. It looks like a real answer, so the caller carries on without noticing that anything went wrong."
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "questionId": "q1",
+      "choices": [
+        {
+          "choiceId": "a",
+          "tempting": "Ages are never below zero, so -1 really is too small to be an age, and that feels like the whole problem. The trouble is that it still looks like an ordinary int, and nothing says why it came back.",
+          "reread": "handling-errors.java-bad"
+        },
+        {
+          "choiceId": "c",
+          "tempting": "It's fair to wonder, since -1 seems like an odd thing to hand back. Java allows negative ints, which is exactly why -1 slips through as if it were a real answer.",
+          "reread": "handling-errors.java-bad"
+        },
+        {
+          "choiceId": "d",
+          "tempting": "try and catch do sound like extra work, so guessing they cost speed is reasonable. The lesson's worry is what the -1 hides, not how fast it runs.",
+          "reread": "handling-errors.java-bad"
+        }
+      ]
+    },
+    {
+      "questionId": "q2",
+      "choices": [
+        {
+          "choiceId": "a",
+          "tempting": "Catching a narrower error does sound like less work for Python, so speed is a natural guess. The real reason is which errors get caught, not how quickly.",
+          "reread": "handling-errors.python-good"
+        },
+        {
+          "choiceId": "c",
+          "tempting": "It's warned against so often that it can feel forbidden. Python does allow it, and Java's catch (Exception e) shows the same habit; nothing stops you, which is the danger.",
+          "reread": "handling-errors.python-good"
+        },
+        {
+          "choiceId": "d",
+          "tempting": "The messages really are clearer, so it's easy to credit the except for that. They come from the reasons given to raise on lines 9 and 11; catching only InvalidAgeError is about letting other errors through.",
+          "reread": "handling-errors.python-good"
+        }
+      ]
+    },
+    {
+      "questionId": "q3",
+      "choices": [
+        {
+          "choiceId": "a",
+          "tempting": "In the first lesson, a ? after a type such as Tenant? meant the value might be missing, so reading this one the same way makes sense. In Rust, a ? after a Result is about passing an error up.",
+          "reread": "handling-errors.rust"
+        },
+        {
+          "choiceId": "c",
+          "tempting": "The ? is so small that it can look like it just waves the error away, and |_| on the same line does ignore the original parse error. But the ? returns an Err to the caller, so nothing is ignored.",
+          "reread": "handling-errors.rust"
+        },
+        {
+          "choiceId": "d",
+          "tempting": "The failures do get printed in the end, so it's easy to link that to the ?. The printing happens in main's match; the ? only hands the Err back to whoever called parse_age.",
+          "reread": "handling-errors.rust"
+        }
+      ]
+    },
+    {
+      "questionId": "q4",
+      "choices": [
+        {
+          "choiceId": "a",
+          "tempting": "In lots of code, a case nobody wrote simply gets skipped, so expecting the switch to ignore it is reasonable. A sealed class lets Dart know every outcome, so it notices the missing one.",
+          "reread": "handling-errors.dart"
+        },
+        {
+          "choiceId": "c",
+          "tempting": "Many mistakes in code only show up when the program runs, so a crash is a fair guess. Here the check happens earlier: Dart refuses to build the program at all.",
+          "reread": "handling-errors.dart"
+        },
+        {
+          "choiceId": "d",
+          "tempting": "Falling back to the first case sounds like a sensible default. Dart doesn't guess, though: a switch over a sealed class must name every outcome.",
+          "reread": "handling-errors.dart"
+        }
+      ]
+    },
+    {
+      "questionId": "q5",
+      "choices": [
+        {
+          "choiceId": "a",
+          "tempting": "-5 really is a whole number, and the Java version lets it pass straight through, so this is what that version would do. The good versions add a range check after parsing.",
+          "reread": "handling-errors.python-good"
+        },
+        {
+          "choiceId": "b",
+          "tempting": "The minus sign makes -5 look less like a plain number, so this is an easy mix-up. int reads -5 without trouble; it's the range check on line 10 that rejects it, and the reason says so.",
+          "reread": "handling-errors.python-good"
+        },
+        {
+          "choiceId": "d",
+          "tempting": "A failed value might seem to just get skipped. But the loop prints one line for each of the three texts, and a rejected age gets its reason printed.",
+          "reread": "handling-errors.python-good"
+        }
+      ]
+    }
+  ],
+  "session": {
+    "start": "meet-parse",
+    "steps": [
+      {
+        "id": "meet-parse",
+        "kind": "say",
+        "text": "Let's read a small Java function that reads an age a person typed, and ask one question: when it goes wrong, what does the caller learn? Here's its first line. parseAge takes the text and promises to return an int, a whole number. Nothing here warns that it might fail.",
+        "next": "read-try",
+        "sectionId": "handling-errors.java-bad",
+        "lines": [
+          1,
+          1
+        ]
+      },
+      {
+        "id": "read-try",
+        "kind": "say",
+        "text": "Inside, try means: run these lines, and if an exception happens, jump to catch. An exception is how Java reports that something failed. Line 3 asks Integer.parseInt to read the text as a whole number, and it throws an exception when it can't.",
+        "next": "read-catch",
+        "sectionId": "handling-errors.java-bad",
+        "lines": [
+          2,
+          3
+        ]
+      },
+      {
+        "id": "read-catch",
+        "kind": "say",
+        "text": "Here's the catch. catch (Exception e) catches every kind of exception, and e holds the details of what went wrong. Then line 5 returns -1.",
+        "next": "ask-abc",
+        "sectionId": "handling-errors.java-bad",
+        "lines": [
+          4,
+          5
+        ]
+      },
+      {
+        "id": "ask-abc",
+        "kind": "ask",
+        "text": "A person types abc. What does parseAge give back?",
+        "choices": [
+          {
+            "text": "-1, from line 5",
+            "correct": true,
+            "reaction": "Yes. parseInt throws for abc, the catch grabs the exception, and line 5 hands back -1.",
+            "next": "ask-reason"
+          },
+          {
+            "text": "An error the caller has to deal with",
+            "correct": false,
+            "reaction": "Good instinct: parseInt really does throw for abc. The catch is that line 3 sits inside try, so the exception never leaves parseAge.",
+            "next": "abc-backup"
+          },
+          {
+            "text": "0, since abc has no number in it",
+            "correct": false,
+            "reaction": "0 is a natural guess for \"no number\". But nothing in this code ever writes 0.",
+            "next": "abc-returns"
+          }
+        ]
+      },
+      {
+        "id": "abc-backup",
+        "kind": "say",
+        "text": "Think of it as plan A and plan B. Plan A is line 3: read the number and return it. If plan A throws, Java drops it and runs plan B, the catch. Plan B always returns -1, whatever went wrong, so the caller only ever sees a number.",
+        "next": "ask-reason",
+        "sectionId": "handling-errors.java-bad",
+        "lines": [
+          2,
+          5
+        ]
+      },
+      {
+        "id": "abc-returns",
+        "kind": "say",
+        "text": "Try counting the ways out of this function. There are only two return lines. Line 3 returns the number parseInt read, and abc isn't one, so that line throws instead of returning. That leaves line 5, which returns -1.",
+        "next": "ask-reason",
+        "sectionId": "handling-errors.java-bad",
+        "lines": [
+          3,
+          5
+        ]
+      },
+      {
+        "id": "ask-reason",
+        "kind": "ask",
+        "text": "parseAge gave back -1. What does the caller actually know?",
+        "choices": [
+          {
+            "text": "Almost nothing: not what went wrong, or why",
+            "correct": true,
+            "reaction": "Exactly. The details were in e, and the code threw them away. All that's left is a number.",
+            "next": "bad-range"
+          },
+          {
+            "text": "That the text wasn't a number",
+            "correct": false,
+            "reaction": "That's often what happened, so it's a fair reading. But this catch grabs every kind of exception, so -1 can't say which one it was.",
+            "next": "reason-e"
+          },
+          {
+            "text": "Nothing is wrong: -1 is just a number",
+            "correct": false,
+            "reaction": "It does look like one, and that's the trap: -1 is an int like any real age, so nothing forces the caller to check it.",
+            "next": "reason-gym"
+          }
+        ]
+      },
+      {
+        "id": "reason-e",
+        "kind": "say",
+        "text": "Look at what the catch receives: e, the exception itself, carrying what kind of failure it was and a message. Line 5 never touches e. And a person who types -1 gets -1 too, with no exception at all. The caller can't tell any of these apart.",
+        "next": "bad-range",
+        "sectionId": "handling-errors.java-bad",
+        "lines": [
+          4,
+          5
+        ]
+      },
+      {
+        "id": "reason-gym",
+        "kind": "say",
+        "text": "The lesson has a story for this. A gym signup form stores -1 as the age whenever parsing fails. Months later, a report of members by age group shows a strange under 0 group, and nobody knows which inputs caused it. The fake value spread quietly.",
+        "next": "bad-range"
+      },
+      {
+        "id": "bad-range",
+        "kind": "say",
+        "text": "One more gap. A person types -5. parseInt reads it happily, because -5 is a whole number, and line 3 returns it. Nothing in these lines checks that the age is one a person could be, so -5 passes straight through.",
+        "next": "good-class",
+        "sectionId": "handling-errors.java-bad",
+        "lines": [
+          3,
+          3
+        ]
+      },
+      {
+        "id": "good-class",
+        "kind": "say",
+        "text": "Now the good version, in Python. It starts by naming the failure: InvalidAgeError is a new error class, a kind of ValueError, Python's usual error for a value of the wrong form. The name alone tells you what went wrong.",
+        "next": "good-parse",
+        "sectionId": "handling-errors.python-good",
+        "lines": [
+          1,
+          2
+        ]
+      },
+      {
+        "id": "good-parse",
+        "kind": "say",
+        "text": "int(text) reads the number and raises ValueError when it can't. To raise an error is to stop the function and report that error. The except turns it into InvalidAgeError with a message saying which text was wrong, and from error keeps the original error attached as the cause.",
+        "next": "good-range",
+        "sectionId": "handling-errors.python-good",
+        "lines": [
+          6,
+          9
+        ]
+      },
+      {
+        "id": "good-range",
+        "kind": "say",
+        "text": "Then the check the Java version never made. Line 10 asks whether the age is outside 0 to 150, and if so, line 11 raises InvalidAgeError with a different reason. Only an age that passes both checks is returned.",
+        "next": "ask-predict",
+        "sectionId": "handling-errors.python-good",
+        "lines": [
+          10,
+          12
+        ]
+      },
+      {
+        "id": "ask-predict",
+        "kind": "ask",
+        "text": "A person types -5. Which part of parse_age stops it?",
+        "choices": [
+          {
+            "text": "The range check on lines 10 and 11",
+            "correct": true,
+            "reaction": "Right. int reads -5 fine, so it gets past line 7, and then the range check rejects it with its own reason.",
+            "next": "good-output"
+          },
+          {
+            "text": "The except on line 8, because -5 isn't a number",
+            "correct": false,
+            "reaction": "The minus sign does make it look odd. But int can read -5: it's a whole number, just below zero.",
+            "next": "predict-split"
+          },
+          {
+            "text": "Nothing: parse_age returns -5",
+            "correct": false,
+            "reaction": "That's exactly what the Java version did, so it's a sensible thing to expect. This version adds something Java didn't have.",
+            "next": "predict-compare"
+          }
+        ]
+      },
+      {
+        "id": "predict-split",
+        "kind": "say",
+        "text": "Let's split it into two questions. First, line 7: can int read -5 as a whole number? Yes, so no ValueError and line 8 is skipped. Second, line 10: is -5 between 0 and 150? No.",
+        "next": "predict-retry",
+        "sectionId": "handling-errors.python-good",
+        "lines": [
+          7,
+          10
+        ]
+      },
+      {
+        "id": "predict-compare",
+        "kind": "say",
+        "text": "Put the two versions side by side. Java's parseAge returns whatever parseInt reads, with no line after it. Python's parse_age has line 10 waiting after the parse, asking whether the number is an age a person could be.",
+        "next": "predict-retry",
+        "sectionId": "handling-errors.python-good",
+        "lines": [
+          10,
+          11
+        ]
+      },
+      {
+        "id": "predict-retry",
+        "kind": "ask",
+        "text": "With that in mind: which line raises the error for -5?",
+        "choices": [
+          {
+            "text": "Line 11, after the range check on line 10",
+            "correct": true,
+            "reaction": "That's it. -5 parses, fails the range check, and gets its own reason.",
+            "next": "good-output"
+          },
+          {
+            "text": "Line 9, inside the except",
+            "correct": false,
+            "reaction": "Not quite, and that's fine. Line 9 only runs when int can't read the text at all. -5 gets past that and is stopped by the range check, so line 11 raises the error.",
+            "next": "good-output"
+          }
+        ]
+      },
+      {
+        "id": "good-output",
+        "kind": "say",
+        "text": "The loop at the bottom tries three texts: 34, abc and -5. Here's what the good version prints. Each failure gets a line of its own, and the reason says exactly what was wrong.",
+        "next": "ask-narrow",
+        "showOutput": "handling-errors.python-good"
+      },
+      {
+        "id": "ask-narrow",
+        "kind": "ask",
+        "text": "Line 18 catches only InvalidAgeError, not every error. Why?",
+        "choices": [
+          {
+            "text": "So real bugs still stop the program loudly instead of being hidden",
+            "correct": true,
+            "reaction": "Yes. It handles the failure it expected and lets every surprise be seen.",
+            "next": "wrap-up"
+          },
+          {
+            "text": "To print nicer messages",
+            "correct": false,
+            "reaction": "The messages are clearer, so that's a fair connection. They come from the reasons given to raise on lines 9 and 11, though, not from which error is caught.",
+            "next": "narrow-typo"
+          },
+          {
+            "text": "Python doesn't allow catching every error",
+            "correct": false,
+            "reaction": "It does allow it, and Java's catch (Exception e) is the same habit. Python just doesn't stop you.",
+            "next": "narrow-compare"
+          }
+        ]
+      },
+      {
+        "id": "narrow-typo",
+        "kind": "say",
+        "text": "Imagine someone misspells text on line 7. Python raises a different kind of error, not InvalidAgeError. The except on line 18 lets it through, so the program stops and points at the typo instead of printing a polite reason for bad input.",
+        "next": "wrap-up",
+        "sectionId": "handling-errors.python-good",
+        "lines": [
+          15,
+          19
+        ]
+      },
+      {
+        "id": "narrow-compare",
+        "kind": "say",
+        "text": "Compare the two nets. Java's catch (Exception e) catches every exception and turns it into -1, bugs included. Python's except InvalidAgeError catches only the one failure parse_age reports on purpose. Anything else falls through and gets noticed.",
+        "next": "wrap-up",
+        "sectionId": "handling-errors.python-good",
+        "lines": [
+          16,
+          19
+        ]
+      },
+      {
+        "id": "wrap-up",
+        "kind": "end",
+        "text": "You can now spot code that hides a failure behind a fake value like -1, and read code that fails loudly with a named error and a reason. Open the good version in your language to see the same idea.",
+        "openFocusedGood": true
+      }
+    ]
+  }
+}
