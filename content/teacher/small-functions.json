@@ -68,7 +68,7 @@
       "questions": [
         {
           "question": "Why is there no output for this version?",
-          "answer": "The code only defines process; nothing ever calls it. So there is nothing to run and no output to show. The lesson is about how the function is built, not what it prints."
+          "answer": "The code only defines process; nothing ever calls it. Running it would print nothing, so there is no output to show."
         },
         {
           "question": "What are order[\"items\"] and order[\"member\"]?",
@@ -89,12 +89,12 @@
       "hints": [
         "Start at line 25 and read it from the inside out.",
         "subtotal(items) runs first, and its answer becomes the amount for apply_member_discount. is_member=True means this customer gets the discount.",
-        "The two items add up to 10 before the discount, and line 25 takes 10 percent off. format_receipt then builds two lines: one naming the customer, and one with the total shown to two decimal places."
+        "Add up the two items from line 24 before the discount, then line 25 takes 10 percent off. format_receipt then builds two lines: one naming the customer, and one with the total shown to two decimal places."
       ],
       "walkthrough": [
         {
           "lines": [1, 1],
-          "text": "This brings in dataclass, a Python helper that builds a simple record class from a list of fields, so you don't write that code by hand. Line 6 uses it."
+          "text": "This brings in dataclass, a Python helper that builds a simple record class (a class is a blueprint for making values of one kind) from a list of fields, so you don't write that code by hand. Line 6 uses it."
         },
         {
           "lines": [3, 3],
@@ -106,7 +106,7 @@
         },
         {
           "lines": [12, 13],
-          "text": "subtotal has one job: add up price times quantity for every item and return the result. The types say it takes a list of LineItem and gives back a float."
+          "text": "subtotal has one job: add up price times quantity for every item and return the result. list[LineItem] and -> float are type hints: notes on what goes in and comes out. It takes a list of LineItem and gives back a float."
         },
         {
           "lines": [16, 17],
@@ -132,7 +132,7 @@
         },
         {
           "mistake": "Expecting the good version to check for an empty order, like the bad one.",
-          "why": "It doesn't have that check. It shows the adding up, the discount and the receipt, each as its own small function."
+          "why": "It doesn't have that check. The lesson's task is to total, discount and print, so the good version shows just those jobs, each as its own small function."
         }
       ],
       "questions": [
@@ -324,7 +324,7 @@
         },
         {
           "choiceId": "d",
-          "tempting": "The rounding on line 11 sits right next to the discount, so it's easy to blame it. Rounding only changes how the total is printed; the real problem is that the discount can't be run on its own.",
+          "tempting": "The rounding on line 11 comes just after the discount, so it's easy to blame it. Rounding only changes how the total is printed; the real problem is that the discount can't be run on its own.",
           "reread": "small-functions.python-bad"
         }
       ]
@@ -394,12 +394,12 @@
       "choices": [
         {
           "choiceId": "a",
-          "tempting": "That's what the items add up to, 2 × 2.50 plus 5.00, so it's easy to stop there. Line 25 also applies the member discount, because is_member=True.",
+          "tempting": "That's what the items add up to, 2 times 2.50 plus 5.00, so it's easy to stop there. Line 25 also applies the member discount, because is_member=True.",
           "reread": "small-functions.python-good"
         },
         {
           "choiceId": "c",
-          "tempting": "The total is the line with the number in it, so it's the one you focus on. But format_receipt's text starts with the customer's name, and the \\n puts the total on a second line.",
+          "tempting": "The total is the line with the number in it, so it's the one you focus on. But format_receipt's first line names the customer, and the \\n puts the total on a second line.",
           "reread": "small-functions.python-good"
         },
         {
@@ -432,10 +432,18 @@
       {
         "id": "job-total",
         "kind": "say",
-        "text": "Lines 5 to 7 add up the price times the quantity of every item. Lines 8 and 9 then give members a discount: multiplying by 0.9 keeps 90 percent of the total, so members pay 10 percent less.",
+        "text": "Lines 5 to 7 add up the order: total starts at 0, and the loop adds the price times the quantity of every item. That's a second job: adding up.",
+        "next": "job-discount",
+        "sectionId": "small-functions.python-bad",
+        "lines": [5, 7]
+      },
+      {
+        "id": "job-discount",
+        "kind": "say",
+        "text": "Lines 8 and 9 then give members a discount: multiplying by 0.9 keeps 90 percent of the total, so members pay 10 percent less. Working out a price rule is a different job from adding up.",
         "next": "job-print",
         "sectionId": "small-functions.python-bad",
-        "lines": [5, 9]
+        "lines": [8, 9]
       },
       {
         "id": "job-print",
@@ -473,7 +481,7 @@
       {
         "id": "jobs-name",
         "kind": "say",
-        "text": "Try the reading key's test: give process an honest name, one that says everything it does. You'd end up with something like check_and_total_and_discount_and_print. Every \"and\" in that name marks a separate job.",
+        "text": "Try the reading key's test: give process an honest name, one that says everything it does. You'd end up with something like check_and_total_and_discount_and_print. Each part joined by \"and\" is a separate job: check, total, discount and print.",
         "next": "ask-jobs-retry"
       },
       {
@@ -493,6 +501,12 @@
             "text": "Four",
             "correct": true,
             "reaction": "That's it: checking, adding up, discounting and printing.",
+            "next": "why-hard"
+          },
+          {
+            "text": "Three",
+            "correct": false,
+            "reaction": "So close, and it's an easy pair to merge. Adding up (lines 5 to 7) and applying the discount rule (lines 8 and 9) are separate jobs, so with checking and printing that makes four.",
             "next": "why-hard"
           },
           {
@@ -547,7 +561,7 @@
       {
         "id": "test-copy",
         "kind": "say",
-        "text": "You can call a whole function by its name, but not a few lines from the middle of one. So the only way to reuse these two lines is to copy them. That's what happened at the lesson's café: the rule got copied, and later the two copies disagreed.",
+        "text": "You can call a whole function by its name, but not a few lines from the middle of one. Without changing process, the only way to reuse these two lines is to copy them. That's what happened at the lesson's café: the rule got copied, and later the two copies disagreed.",
         "next": "good-steps",
         "sectionId": "small-functions.python-bad",
         "lines": [8, 9]
@@ -555,7 +569,7 @@
       {
         "id": "good-steps",
         "kind": "say",
-        "text": "Now the good version. Each job gets its own function, named after it. subtotal adds up price times quantity. apply_member_discount takes the discount off only when is_member is true. Both take plain values and return a number.",
+        "text": "Now the good version. Each job gets its own function, named after it. subtotal adds up price times quantity. apply_member_discount takes the discount off only when is_member is true. Both take values passed in, never print, and return a number.",
         "next": "good-format",
         "sectionId": "small-functions.python-good",
         "lines": [12, 17]
