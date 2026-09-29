@@ -1,0 +1,722 @@
+{
+  "schemaVersion": 4,
+  "lessonId": "missing-values",
+  "sections": [
+    {
+      "sectionId": "missing-values.intro",
+      "hints": [],
+      "walkthrough": [],
+      "mistakes": [],
+      "questions": [
+        {
+          "question": "Why show the same task in six languages?",
+          "answer": "Because the idea stays the same while the spelling changes. Once you know what the code is trying to do, find a tenant and handle the case where there isn't one, you can match each language's words to that idea instead of decoding everything from scratch."
+        },
+        {
+          "question": "What is a tenant here?",
+          "answer": "Just a small record with an ID number and a name, like a person renting a flat. The lesson is not about tenants; they are a simple example of something you look up by ID that might not be there."
+        },
+        {
+          "question": "Why is a missing value such a big deal?",
+          "answer": "Code that assumes a value is there works fine until the day it isn't. Then it either crashes or quietly shows something wrong. Good languages make you say, in the code, what happens when the value is missing, so that day is planned for."
+        }
+      ]
+    },
+    {
+      "sectionId": "missing-values.python-bad",
+      "hints": [
+        "Imagine calling get with an ID that has no tenant, and follow line 3.",
+        "Line 3 fails when there is no tenant at i. Where does Python go next, and what does line 5 hand back?",
+        "The except on line 4 catches that failure, and every other error too, then line 5 returns an empty string that looks like a normal answer. A missing tenant and a typo end up looking exactly the same."
+      ],
+      "walkthrough": [
+        {
+          "lines": [1, 1],
+          "text": "A function named get that takes t and i. None of these names tell you anything: get what, from where? You have to read the body to guess that t holds tenants and i is an ID, and nothing says what comes back."
+        },
+        {
+          "lines": [2, 3],
+          "text": "try means: run the lines inside, and if anything goes wrong, jump to except. Line 3 looks up t[i] and returns its name. If there is no tenant at i, that lookup fails with an error."
+        },
+        {
+          "lines": [4, 5],
+          "text": "This is a bare except: nothing after the word except, so it catches every error, not just a missing tenant. A typo in line 3 would be caught too. Line 5 then returns an empty string, which pretends the lookup worked, so the caller never learns anything went wrong."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Reading the empty string as \"tenant not found\".",
+          "why": "It might mean that, but it might also mean line 3 has a typo or some other bug. Because the except catches everything, the empty string can't tell you which."
+        },
+        {
+          "mistake": "Thinking the try is there to handle the missing tenant, so the function is careful.",
+          "why": "It does handle a missing tenant, but by hiding it. The caller gets a blank that looks like success instead of a clear sign that there was no tenant."
+        }
+      ],
+      "questions": [
+        {
+          "question": "What does \"bare\" mean in bare except?",
+          "answer": "It means the except has nothing after it naming which error to catch. Without a name, it catches every error, including ones caused by mistakes in the code itself."
+        },
+        {
+          "question": "Isn't catching errors a good thing?",
+          "answer": "Catching an error you expected and handling it on purpose can be. Catching everything is the problem: real bugs, like a typo, get swallowed and turned into a blank, so nobody sees them and nobody fixes them."
+        },
+        {
+          "question": "Why is an empty string worse than a crash?",
+          "answer": "A crash is loud: someone sees it and fixes it. An empty string looks like a real answer, so the program carries on showing blank names, as in the support tool example, and the bug hides for a long time."
+        }
+      ]
+    },
+    {
+      "sectionId": "missing-values.python-good",
+      "hints": [
+        "Start with the return type at the end of line 10. What two kinds of thing can come back?",
+        "tenants.get gives back None when the ID isn't in the dict. Which IDs are in the dict on line 15, and which one does line 16 ask for?",
+        "Only 42 is in the dict and line 16 asks for 7, so tenant is None and the if branch on lines 17 and 18 runs."
+      ],
+      "walkthrough": [
+        {
+          "lines": [1, 1],
+          "text": "This brings in dataclass, a Python helper that builds a simple record class from a list of fields, so you don't have to write that code by hand. Line 4 uses it."
+        },
+        {
+          "lines": [4, 7],
+          "text": "Tenant is a record with an id, a whole number (int), and a name, text (str). frozen=True means a tenant can't be changed after it's created, so no other line can quietly edit it."
+        },
+        {
+          "lines": [10, 12],
+          "text": "The name find_tenant and the types say what goes in and what comes out. Tenant | None admits the result might be missing: None is Python's way of saying \"no value here\". tenants.get returns None when the ID isn't in the dict, instead of failing."
+        },
+        {
+          "lines": [15, 16],
+          "text": "The dict holds a single tenant, stored under ID 42. Line 16 asks for ID 7, which isn't there, so find_tenant gives back None."
+        },
+        {
+          "lines": [17, 20],
+          "text": "The caller checks for the missing case first and gives it its own clear message. The else branch is the only place that uses tenant.name, where tenant is known to be a real Tenant. mypy --strict flags any line that uses .name without this check."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Thinking Tenant | None makes Python itself stop you from using .name on None.",
+          "why": "The type describes the result; a checker such as mypy --strict is what flags a line that uses .name without the None check. The if on line 17 is what keeps the program safe when it runs."
+        },
+        {
+          "mistake": "Thinking frozen=True has something to do with the missing value.",
+          "why": "It is the lesson's second idea: a tenant can't be changed after it's created. Tenant | None is the part that says the tenant might be missing."
+        }
+      ],
+      "questions": [
+        {
+          "question": "What is None?",
+          "answer": "None is Python's way of saying \"no value here\". find_tenant returns it on purpose when there is no tenant with that ID, and the return type Tenant | None warns every caller that this can happen."
+        },
+        {
+          "question": "What does the | in Tenant | None mean?",
+          "answer": "Read it as \"or\". The function returns a Tenant or None, and you can't know which until you check, which is exactly what line 17 does."
+        },
+        {
+          "question": "Why check for None before using the name?",
+          "answer": "None has no name. By handling the missing case first, the code makes sure line 20 only ever runs with a real tenant, and mypy --strict flags any line that uses .name without that check."
+        },
+        {
+          "question": "What does the line in triple quotes do?",
+          "answer": "Line 11 is a docstring: a short description of the function, written right under its first line. It doesn't change what the code does; it tells the reader, in words, that the function returns None when there's no tenant."
+        }
+      ]
+    },
+    {
+      "sectionId": "missing-values.dart",
+      "hints": [
+        "Look at the question mark right after Tenant at the start of line 7.",
+        "Looking up an ID that isn't in a Dart map gives null, Dart's word for \"no value here\". Which branch handles null?",
+        "Only 42 is in the map and line 11 asks for 7, so tenant is null and line 13 runs. Dart won't compile tenant.name until you've checked for null, which is why it only appears in the else branch."
+      ],
+      "walkthrough": [
+        {
+          "lines": [1, 5],
+          "text": "Tenant has two final fields, id and name. final means a field can't be changed once the tenant is built. required means you must give both when you create a tenant."
+        },
+        {
+          "lines": [7, 7],
+          "text": "Tenant? reads as \"a Tenant, or null\". tenants[tenantId] gives null when the ID isn't in the map, so the return type tells the truth; the arrow returns whatever follows it."
+        },
+        {
+          "lines": [10, 11],
+          "text": "The map holds a single tenant under ID 42, and line 11 asks for ID 7. So tenant is null here."
+        },
+        {
+          "lines": [12, 16],
+          "text": "if (tenant == null) handles the missing case with its own message. Dart's null safety refuses to compile tenant.name until you've checked for null, so the name is read only in the else branch."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Reading the ? as \"this might fail\" or \"this might throw an error\".",
+          "why": "The ? says the value might be null, meaning missing. Nothing fails: the function returns null on purpose and the caller checks for it."
+        }
+      ],
+      "questions": [
+        {
+          "question": "What is null?",
+          "answer": "null is Dart's way of saying \"no value here\", like None in Python. A type with a ? after it, such as Tenant?, is allowed to be null; a type without one is not."
+        },
+        {
+          "question": "What happens if I use tenant.name without checking?",
+          "answer": "The program doesn't compile. Dart sees that tenant has the type Tenant? and refuses to read .name until the code has ruled out null, so the mistake is caught before anyone runs the app."
+        },
+        {
+          "question": "Why is this app's own language in the lesson?",
+          "answer": "This study app is written in Dart, so this is the same pattern the app uses for values that might be missing."
+        }
+      ]
+    },
+    {
+      "sectionId": "missing-values.swift",
+      "hints": [
+        "Look at if let on line 11: it checks and names something in one step.",
+        "if let only enters the first branch when findTenant gives back a real tenant, and it names that tenant for the branch to use.",
+        "The dictionary on line 10 only has ID 42, so findTenant(7, in: tenants) gives back nothing and the else branch on line 14 runs."
+      ],
+      "walkthrough": [
+        {
+          "lines": [1, 4],
+          "text": "Tenant is a struct, a small record, with two fields declared with let. let means the value can't be changed after it's set."
+        },
+        {
+          "lines": [6, 8],
+          "text": "The return type Tenant? means \"a Tenant, or nothing\": Swift calls this an optional. A dictionary lookup for a missing key gives nothing, so the type is honest, and with one expression in the body Swift returns it without the word return."
+        },
+        {
+          "lines": [10, 12],
+          "text": "The dictionary holds a single tenant under ID 42. if let calls findTenant with 7 and only enters the first branch if a tenant came back, naming it tenant so line 12 can use it safely."
+        },
+        {
+          "lines": [13, 15],
+          "text": "The else branch is the plan for the missing case. Here ID 7 isn't in the dictionary, so this branch is the one that runs."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Reading if let as \"declare a constant\" because it contains let.",
+          "why": "if let is a check: it unwraps the optional and runs the first branch only when there is a value. The plain let on lines 2 and 3 is what marks a value as unchangeable."
+        }
+      ],
+      "questions": [
+        {
+          "question": "What does unwrap mean?",
+          "answer": "An optional is like a box that might be empty. Unwrapping means opening it to get the value out, and it only works if something is inside. if let opens the box and runs the first branch only when it finds a tenant."
+        },
+        {
+          "question": "Why is the argument order findTenant(7, in: tenants)?",
+          "answer": "Swift lets a function choose labels for its arguments so a call reads like a sentence: find tenant 7 in tenants. The underscore before tenantId on line 6 means the first argument has no label."
+        },
+        {
+          "question": "What is the difference between let and var?",
+          "answer": "let makes a value that can't be changed; var makes one that can. This code uses only let, so nothing about a tenant can change after it's created."
+        }
+      ]
+    },
+    {
+      "sectionId": "missing-values.java",
+      "hints": [
+        "What does the return type Optional<Tenant> on line 7 promise the caller?",
+        "ifPresentOrElse on line 13 takes two parts: one to run when there is a tenant, and one to run when there isn't.",
+        "Tenant 7 isn't in the map, so the Optional is empty and the second part, on line 15, runs."
+      ],
+      "walkthrough": [
+        {
+          "lines": [5, 5],
+          "text": "A record is a small class for holding data, here an id and a name. Once a record is created, its values can't be changed."
+        },
+        {
+          "lines": [7, 9],
+          "text": "Optional<Tenant> is a wrapper that either holds a Tenant or is empty, so the missing case is part of the type. tenants.get gives null (Java's \"no value here\") for a missing ID, and Optional.ofNullable turns that null into an empty Optional."
+        },
+        {
+          "lines": [12, 12],
+          "text": "Map.of builds a map with a single tenant under ID 42. A map made this way can't be changed afterwards."
+        },
+        {
+          "lines": [13, 16],
+          "text": "ifPresentOrElse makes the caller say what happens in both cases. The first part, tenant -> ..., runs with the tenant if there is one. The second part, () -> ..., runs when the Optional is empty, which is what happens for ID 7."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Thinking an Optional is the tenant itself.",
+          "why": "It is a wrapper around a tenant that might be empty. You get at the tenant through methods like ifPresentOrElse, which make you handle the empty case too."
+        }
+      ],
+      "questions": [
+        {
+          "question": "What does the arrow -> mean?",
+          "answer": "It writes a small function inline. tenant -> ... means \"given a tenant, do this\", and () -> ... means \"given nothing, do this\". ifPresentOrElse picks which one to run."
+        },
+        {
+          "question": "Why not just return null?",
+          "answer": "A plain Tenant return type doesn't warn anyone that it might be null, so it's easy to forget the check. Optional<Tenant> puts the missing case in the type, and ifPresentOrElse asks for a plan for both cases."
+        },
+        {
+          "question": "What does Optional.ofNullable do?",
+          "answer": "It takes a value that might be null and wraps it: a real tenant becomes a full Optional, and null becomes an empty one."
+        }
+      ]
+    },
+    {
+      "sectionId": "missing-values.rust",
+      "hints": [
+        "Option<&Tenant> on line 8 is always one of two things. Which two?",
+        "match on line 16 needs an arm for Some and an arm for None. Which one fits an ID that isn't in the map?",
+        "Only 42 was inserted on line 14, so find_tenant(&tenants, 7) gives None and the None arm on line 18 runs."
+      ],
+      "walkthrough": [
+        {
+          "lines": [3, 6],
+          "text": "Tenant is a struct, a small record with an id and a name. In Rust, values can't be changed unless they are declared mut."
+        },
+        {
+          "lines": [8, 10],
+          "text": "Option<&Tenant> is either Some, holding a tenant, or None. The & means it refers to the tenant stored in the map instead of copying it. tenants.get returns None when the ID isn't there."
+        },
+        {
+          "lines": [13, 14],
+          "text": "let mut makes a map that can be changed, which it has to be so line 14 can insert tenant 42. Without mut, Rust would refuse the insert."
+        },
+        {
+          "lines": [16, 19],
+          "text": "match lists every possibility with its own plan: Some(tenant) names the tenant for its line, and None handles the missing case. The compiler rejects a match that forgets either one. For ID 7, the None arm runs."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Thinking you can leave out the None arm if you're sure the tenant exists.",
+          "why": "The compiler rejects a match that forgets Some or None, so every caller has to write a plan for the missing case."
+        }
+      ],
+      "questions": [
+        {
+          "question": "What are Some and None?",
+          "answer": "They are the two shapes an Option can take. Some(tenant) means there is a tenant, and it's inside. None means there isn't one."
+        },
+        {
+          "question": "Why does only the map use mut?",
+          "answer": "Rust values are immutable unless declared mut. The map needs mut because line 14 adds a tenant to it; nothing else in the program changes, so nothing else needs it."
+        },
+        {
+          "question": "What does the => in the match mean?",
+          "answer": "Read it as \"then do\". Some(tenant) => ... means \"if there is a tenant, then do this\", and None => ... means \"if there isn't, then do that\"."
+        }
+      ]
+    },
+    {
+      "sectionId": "missing-values.typescript",
+      "hints": [
+        "Read the return type on line 9 out loud.",
+        "Map.get gives undefined for a key that isn't there. Which keys are in the map on line 13, and which does line 14 ask for?",
+        "Only 42 is in the map and line 14 asks for 7, so tenant is undefined and line 16 runs."
+      ],
+      "walkthrough": [
+        {
+          "lines": [1, 4],
+          "text": "Tenant is a type describing an object with an id and a name. readonly means neither field can be changed after the object is made."
+        },
+        {
+          "lines": [6, 11],
+          "text": "Tenant | undefined reads as \"a Tenant, or undefined\", TypeScript's \"no value here\". ReadonlyMap means the function promises not to change the map. tenants.get returns undefined when the ID isn't in it."
+        },
+        {
+          "lines": [13, 14],
+          "text": "The map holds a single tenant under ID 42, and line 14 asks for ID 7. So tenant is undefined here."
+        },
+        {
+          "lines": [15, 19],
+          "text": "The if handles the missing case first. tsc --strict refuses tenant.name until undefined has been ruled out, so the name is read only in the else branch."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Thinking TypeScript checks for undefined when the program runs.",
+          "why": "The checking happens before it runs: tsc --strict refuses code that reads tenant.name without ruling out undefined. The if on line 15 is what handles the missing case at run time."
+        }
+      ],
+      "questions": [
+        {
+          "question": "Why three equals signs in ===?",
+          "answer": "=== checks that two things are exactly equal, without any conversion between types. Here it asks: is tenant exactly undefined?"
+        },
+        {
+          "question": "Is undefined the same as None or null?",
+          "answer": "It plays the same role here: it's how this TypeScript code says \"no value here\". The type Tenant | undefined is the TypeScript way of writing \"might be missing\"."
+        },
+        {
+          "question": "Why is findTenant split over several lines?",
+          "answer": "Only to keep lines short. Lines 6 to 9 are one function heading: its name, its two inputs, and its return type."
+        }
+      ]
+    },
+    {
+      "sectionId": "missing-values.reading-key",
+      "hints": [],
+      "walkthrough": [],
+      "mistakes": [
+        {
+          "mistake": "Mixing up the two ideas, for example reading Tenant? as \"can be changed\".",
+          "why": "Each language has one way to say \"might be missing\" and a separate way to say \"can't be changed\". Tenant?, Optional and Option are about missing; final, let, readonly, record and frozen are about change."
+        }
+      ],
+      "questions": [
+        {
+          "question": "What are the two ideas?",
+          "answer": "First: the value might be missing, so the type says so and the caller must check. Second: some values can't be changed once they're made. Every line of the key shows how one language writes both."
+        },
+        {
+          "question": "Do I need to memorize this table?",
+          "answer": "No. Use it as a lookup while you read. After a few lessons, the patterns start to jump out on their own."
+        },
+        {
+          "question": "Why does Rust say \"immutable by default\" instead of naming a keyword?",
+          "answer": "In Rust, values can't be changed unless you add mut, so there's no keyword to write for \"can't be changed\". You'll notice the opposite instead: mut marks the values that can."
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "questionId": "q1",
+      "choices": [
+        {
+          "choiceId": "a",
+          "tempting": "try and except do sound like extra work for the computer, so it's fair to guess they cost speed. But the lesson's worry is what the except hides, not how fast it runs.",
+          "reread": "missing-values.python-bad"
+        },
+        {
+          "choiceId": "c",
+          "tempting": "It's warned against so often that it can feel like it must be illegal. Python does run it, and that's exactly the danger: nothing stops you.",
+          "reread": "missing-values.python-bad"
+        },
+        {
+          "choiceId": "d",
+          "tempting": "The lesson also talks about values that can't be changed, so it's easy to blend the two ideas together. The bare except only reads the tenant; the trouble is which errors it swallows.",
+          "reread": "missing-values.python-bad"
+        }
+      ]
+    },
+    {
+      "questionId": "q2",
+      "choices": [
+        {
+          "choiceId": "a",
+          "tempting": "The lesson pairs two ideas, might be missing and can't be changed, and a single ? is easy to attach to the wrong one. In the Dart code, final is what handles change.",
+          "reread": "missing-values.dart"
+        },
+        {
+          "choiceId": "b",
+          "tempting": "A missing tenant sounds like an error, and errors often mean something gets thrown, so this is a reasonable guess. Here nothing is thrown: the function hands back null on purpose.",
+          "reread": "missing-values.dart"
+        },
+        {
+          "choiceId": "d",
+          "tempting": "Dart does work out types by itself elsewhere in this code, like final tenant = ..., so a symbol next to a type could look related to that.",
+          "reread": "missing-values.dart"
+        }
+      ]
+    },
+    {
+      "questionId": "q3",
+      "choices": [
+        {
+          "choiceId": "b",
+          "tempting": "var sounds like a good word for declaring a value, and it's Swift's other keyword for it, so it's easy to mix up which of the two locks the value.",
+          "reread": "missing-values.swift"
+        },
+        {
+          "choiceId": "c",
+          "tempting": "if let has let right in it, so it's natural to think it does the same job. It's a check: it unwraps the optional and runs the first branch only when there's a tenant.",
+          "reread": "missing-values.swift"
+        },
+        {
+          "choiceId": "d",
+          "tempting": "Tenant? is the most eye-catching type in the Swift code and it does describe the value, so it can look like the marker. It says the value might be missing, not that it can't change.",
+          "reread": "missing-values.reading-key"
+        }
+      ]
+    },
+    {
+      "questionId": "q4",
+      "choices": [
+        {
+          "choiceId": "a",
+          "tempting": "The bad version hands back an empty string when there's no tenant, so expecting a blank makes sense if that's the version still in your head.",
+          "reread": "missing-values.python-good"
+        },
+        {
+          "choiceId": "b",
+          "tempting": "Every version creates tenant 42 and has a line that prints a name and an ID, so it's easy to picture that line running. But the code asks for 7, not 42.",
+          "reread": "missing-values.python-good"
+        },
+        {
+          "choiceId": "c",
+          "tempting": "Looking up something that isn't there really does fail in plenty of code, like t[i] in the bad version. The good versions use lookups that return a missing value instead of failing.",
+          "reread": "missing-values.python-good"
+        }
+      ]
+    },
+    {
+      "questionId": "q5",
+      "choices": [
+        {
+          "choiceId": "a",
+          "tempting": "Rust is known for fast programs, so it's easy to credit Option with speed too. The lesson's point is about safety: the compiler checks both cases.",
+          "reread": "missing-values.rust"
+        },
+        {
+          "choiceId": "c",
+          "tempting": "It feels safer to be handed your own copy, and the & in the type is easy to guess at. But the safety comes from the match having to cover both Some and None.",
+          "reread": "missing-values.rust"
+        },
+        {
+          "choiceId": "d",
+          "tempting": "Some tools do report problems for you, so hoping Option does too is reasonable. Option doesn't log anything; it makes the caller write a plan for None.",
+          "reread": "missing-values.rust"
+        }
+      ]
+    }
+  ],
+  "session": {
+    "start": "meet-get",
+    "steps": [
+      {
+        "id": "meet-get",
+        "kind": "say",
+        "text": "Let's read a small Python function that looks up a tenant, and ask one question: what happens when the tenant isn't there? Here's its first line. Notice the names: get, t and i tell you almost nothing. You have to guess that t holds tenants and i is an ID.",
+        "next": "read-try",
+        "sectionId": "missing-values.python-bad",
+        "lines": [1, 1]
+      },
+      {
+        "id": "read-try",
+        "kind": "say",
+        "text": "Here's the body. try means: run line 3, and if anything goes wrong, jump to except instead. Line 3 looks up the tenant at t[i] and returns its name.",
+        "next": "ask-missing",
+        "sectionId": "missing-values.python-bad",
+        "lines": [2, 5]
+      },
+      {
+        "id": "ask-missing",
+        "kind": "ask",
+        "text": "Suppose there is no tenant with ID i. What does get give back?",
+        "choices": [
+          {
+            "text": "An empty string, from line 5",
+            "correct": true,
+            "reaction": "Yes. The lookup on line 3 fails, the except catches it, and line 5 hands back an empty string.",
+            "next": "catch-all"
+          },
+          {
+            "text": "An error the caller can see",
+            "correct": false,
+            "reaction": "Good instinct: t[i] on its own would fail with an error. The catch is that line 3 sits inside try, so that error never gets out.",
+            "next": "missing-trace"
+          },
+          {
+            "text": "Nothing, because line 3 never finishes",
+            "correct": false,
+            "reaction": "You're right that line 3 doesn't finish. But the function doesn't stop there: Python jumps to except, and that part still returns something.",
+            "next": "missing-trace"
+          }
+        ]
+      },
+      {
+        "id": "missing-trace",
+        "kind": "say",
+        "text": "Let's walk it like a path with a safety net. Python steps onto line 3 and it gives way: there's no tenant. The net underneath is except, on line 4. Python lands there and carries on to line 5, which returns an empty string. The caller gets that string and never hears about the fall.",
+        "next": "catch-all",
+        "sectionId": "missing-values.python-bad",
+        "lines": [3, 5]
+      },
+      {
+        "id": "catch-all",
+        "kind": "say",
+        "text": "Now the sneaky part. The except on line 4 has nothing after it, so it catches every error, not only a missing tenant. If line 3 had a typo, say nmae instead of name, that error would be caught the same way and return the same empty string.",
+        "next": "ask-blank",
+        "sectionId": "missing-values.python-bad",
+        "lines": [3, 4]
+      },
+      {
+        "id": "ask-blank",
+        "kind": "ask",
+        "text": "So get returns an empty string. What do you actually know?",
+        "choices": [
+          {
+            "text": "Not much: the tenant might be missing, or the code might have a bug",
+            "correct": true,
+            "reaction": "Exactly. The empty string looks like an answer, but it can't tell you which of those happened.",
+            "next": "good-lookup"
+          },
+          {
+            "text": "The tenant doesn't exist",
+            "correct": false,
+            "reaction": "That's what the function would like you to believe, and sometimes it's true. But a typo on line 3 produces exactly the same empty string.",
+            "next": "blank-story"
+          },
+          {
+            "text": "The lookup worked",
+            "correct": false,
+            "reaction": "It really does look that way: no error, and a string comes back. That's the trap this version sets.",
+            "next": "blank-story"
+          }
+        ]
+      },
+      {
+        "id": "blank-story",
+        "kind": "say",
+        "text": "Picture this function inside a customer support tool, as in the lesson's example. Someone adds a typo to line 3. Now every lookup lands in the except and returns an empty name. Agents see blank records all day, but no error ever appears, so nobody knows there is a bug to fix.",
+        "next": "good-lookup"
+      },
+      {
+        "id": "good-lookup",
+        "kind": "say",
+        "text": "Now the good version. Its name and types say what goes in and what comes out. Tenant | None admits the answer might be None, Python's way of saying \"no value here\". And tenants.get gives back None when the ID isn't there, instead of failing.",
+        "next": "good-caller",
+        "sectionId": "missing-values.python-good",
+        "lines": [10, 12]
+      },
+      {
+        "id": "good-caller",
+        "kind": "say",
+        "text": "Here's the code that uses it. The dict holds one tenant, stored under ID 42. Then it asks for ID 7 and checks the result with if tenant is None.",
+        "next": "ask-branch",
+        "sectionId": "missing-values.python-good",
+        "lines": [15, 20]
+      },
+      {
+        "id": "ask-branch",
+        "kind": "ask",
+        "text": "Which branch runs when the code asks for ID 7?",
+        "choices": [
+          {
+            "text": "The if branch, because tenant is None",
+            "correct": true,
+            "reaction": "Right. 7 isn't in the dict, so find_tenant gives back None and the if branch runs.",
+            "next": "good-output"
+          },
+          {
+            "text": "The else branch, which prints the tenant's name",
+            "correct": false,
+            "reaction": "The else branch is the one with tenant.name in it, so it's natural to expect a name. But look again at which ID the dict holds and which one the code asks for.",
+            "next": "branch-keys"
+          },
+          {
+            "text": "Neither: the program crashes",
+            "correct": false,
+            "reaction": "In the bad version a missing tenant made line 3 fail, so a crash is a fair worry. This version looks the tenant up differently.",
+            "next": "branch-compare"
+          }
+        ]
+      },
+      {
+        "id": "branch-keys",
+        "kind": "say",
+        "text": "Let's break it into two small questions. First, line 15: which ID is stored in the dict? Only 42. Second, line 16: which ID does it ask for? 7. Since 7 isn't a key, get gives back None, and line 17 checks for exactly that.",
+        "next": "ask-branch-retry",
+        "sectionId": "missing-values.python-good",
+        "lines": [15, 17]
+      },
+      {
+        "id": "branch-compare",
+        "kind": "say",
+        "text": "Put the two lookups side by side. The bad version writes t[i], which demands the tenant and fails if it's missing. The good version writes tenants.get(tenant_id), which asks for the tenant and answers None if it's missing. Nothing fails, so nothing crashes.",
+        "next": "ask-branch-retry",
+        "sectionId": "missing-values.python-good",
+        "lines": [12, 12]
+      },
+      {
+        "id": "ask-branch-retry",
+        "kind": "ask",
+        "text": "With that in mind: tenant is None for ID 7. Which branch runs?",
+        "choices": [
+          {
+            "text": "The if branch on lines 17 and 18",
+            "correct": true,
+            "reaction": "That's it. The missing case gets its own branch and its own message.",
+            "next": "good-output"
+          },
+          {
+            "text": "The else branch on lines 19 and 20",
+            "correct": false,
+            "reaction": "Not quite, and that's fine. Line 17 asks \"is tenant None?\", and for ID 7 the answer is yes, so the if branch runs and the else is skipped.",
+            "next": "good-output"
+          }
+        ]
+      },
+      {
+        "id": "good-output",
+        "kind": "say",
+        "text": "Here's what the good version prints. The missing tenant isn't hidden behind a blank: it gets a clear message of its own.",
+        "next": "good-safety",
+        "showOutput": "missing-values.python-good"
+      },
+      {
+        "id": "good-safety",
+        "kind": "say",
+        "text": "Why is this safer? Line 20 is the only line that uses tenant.name, and it sits in the else branch, where tenant can't be None. A checker such as mypy --strict flags any line that uses .name without that check, so forgetting it gets caught.",
+        "next": "good-frozen",
+        "sectionId": "missing-values.python-good",
+        "lines": [17, 20]
+      },
+      {
+        "id": "good-frozen",
+        "kind": "say",
+        "text": "One more detail at the top. @dataclass(frozen=True) makes Tenant a small record whose fields can't be changed after it's created. \"Might be missing\" and \"can't be changed\" are the two ideas you'll find in every language in this lesson.",
+        "next": "ask-compare",
+        "sectionId": "missing-values.python-good",
+        "lines": [4, 7]
+      },
+      {
+        "id": "ask-compare",
+        "kind": "ask",
+        "text": "What's the most important difference between the two versions?",
+        "choices": [
+          {
+            "text": "The good one says in its type that the tenant might be missing, and the caller checks",
+            "correct": true,
+            "reaction": "Yes. The missing case is out in the open, in the type and in the if, instead of hidden behind a blank.",
+            "next": "wrap-up"
+          },
+          {
+            "text": "The good one uses a dict",
+            "correct": false,
+            "reaction": "It does name a dict in its type, which the bad one never tells you. But the bad one's t could hold tenants in a dict too.",
+            "next": "compare-question"
+          },
+          {
+            "text": "The good one is longer",
+            "correct": false,
+            "reaction": "It is longer, and that's a fair thing to notice. The question is what those extra lines buy you.",
+            "next": "compare-lines"
+          }
+        ]
+      },
+      {
+        "id": "compare-question",
+        "kind": "say",
+        "text": "Ask each version the same question: when the tenant is missing, how would I know? The bad one gives you an empty string that looks like a real answer. The good one gives you None, its type warns you, and the caller writes what to do.",
+        "next": "wrap-up"
+      },
+      {
+        "id": "compare-lines",
+        "kind": "say",
+        "text": "Count what the extra lines give you. The Tenant class names the fields. The type hints say what goes in and comes out. The if and else write down the plan for a missing tenant. Each answers something the bad version left you guessing.",
+        "next": "wrap-up"
+      },
+      {
+        "id": "wrap-up",
+        "kind": "end",
+        "text": "You can now spot a function that hides a missing value behind a fake success, and read one that admits it with Tenant | None and checks for it. Open the good version in your language to see the same idea.",
+        "openFocusedGood": true
+      }
+    ]
+  }
+}
