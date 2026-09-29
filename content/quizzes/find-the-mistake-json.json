@@ -25,7 +25,12 @@
         }
       ],
       "correctChoiceId": "c",
-      "explanation": "JSON needs double quotes around every key and every string. Single quotes and bare keys are fine in some programming languages, but a JSON parser rejects them."
+      "explanation": "JSON needs double quotes around every key and every string. Single quotes and bare keys are fine in some programming languages, but a JSON parser rejects them.",
+      "realWorld": {
+        "setting": "Weather app",
+        "scenario": "A developer pastes a JavaScript object with a bare key into the app's list of cities. The next release can't read the list, and every user sees an empty city picker.",
+        "takeaway": "Before shipping hand-written JSON, check that every key and string uses double quotes."
+      }
     },
     {
       "id": "q2",
@@ -58,31 +63,31 @@
     },
     {
       "id": "q3",
-      "prompt": "An order has \"unitPrice\": \"3.50\". The JSON is valid, so what is the problem?",
+      "prompt": "A basket has \"quantity\": \"2\". The JSON is valid, so what is the problem?",
       "choices": [
         {
           "id": "a",
-          "text": "Nothing: a price in quotes and a price without them mean the same"
+          "text": "Nothing: a count in quotes and a count without them mean the same"
         },
         {
           "id": "b",
-          "text": "JSON can't store decimals"
+          "text": "The parser turns it into a number automatically, so there is no problem"
         },
         {
           "id": "c",
-          "text": "It's text, not a number, so code that adds it up can join strings instead of adding"
+          "text": "It's text, not a number, so code that adds to it can join strings instead of adding"
         },
         {
           "id": "d",
-          "text": "The parser will round it to 3"
+          "text": "JSON doesn't allow digits inside strings"
         }
       ],
       "correctChoiceId": "c",
-      "explanation": "In quotes, 3.50 is a string. In JavaScript, \"3.50\" + 1 gives \"3.501\" with no error. Storing it as the number 3.50 means every reader gets something it can calculate with.",
+      "explanation": "In quotes, 2 is a string, and the parser keeps it as one. In JavaScript, \"2\" + 1 gives \"21\" with no error. Storing it as the number 2 means every reader gets a count it can add to. (Some payment systems send money as a string on purpose, to keep it exact; that's a choice the sender documents, not an accident.)",
       "realWorld": {
         "setting": "Takeaway ordering app",
-        "scenario": "Menu prices arrive as strings, and the basket screen adds a delivery fee to them. Customers see a total of \"8.502.00\" and ring the restaurant to ask what they owe.",
-        "takeaway": "If you'll calculate with it, store it as a JSON number."
+        "scenario": "Item quantities arrive as strings. A customer with 2 portions of rice taps + once and the basket shows 21, with a total to match.",
+        "takeaway": "Store counts and quantities as JSON numbers."
       }
     },
     {
@@ -136,7 +141,12 @@
         }
       ],
       "correctChoiceId": "c",
-      "explanation": "JSON has no date type, so any text is valid. But 03/04 is 3 April in the UK and March 4 in the US. The ISO 8601 format, YYYY-MM-DD, has only one reading."
+      "explanation": "JSON has no date type, so any text is valid. But 03/04 is 3 April in the UK and March 4 in the US. The ISO 8601 format, YYYY-MM-DD, has only one reading.",
+      "realWorld": {
+        "setting": "Event ticketing",
+        "scenario": "A concert on 05/06 is listed by a UK promoter and shown by a US ticket site as May 6 instead of 5 June. Fans turn up a month early to a locked venue.",
+        "takeaway": "Year-month-day dates mean the same day to every reader."
+      }
     }
   ]
 }

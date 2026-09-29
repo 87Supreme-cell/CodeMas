@@ -9,7 +9,7 @@
       "id": "find-the-mistake-json.intro",
       "kind": "text",
       "title": "What JSON is for",
-      "body": "JSON (JavaScript Object Notation) is a plain-text way to write data as keys and values inside curly braces. Apps use it to send data to servers, save settings and swap information with other programs, so both people and programs need to read it.\n\nHow to play: each round shows a short piece of JSON with exactly one mistake. Tap the line you think is wrong; you get one tap per round. Some mistakes break the JSON so no program can read it. Others are valid JSON that still trips up a reader or the code that uses it. After you tap, you'll see why, and the fixed version with the changed line marked."
+      "body": "JSON (JavaScript Object Notation) is a plain-text way to write data: keys and values inside curly braces, and lists inside square brackets. Text goes in double quotes; numbers, true, false and null are written without quotes. Apps use JSON to send data to servers, save settings and swap information with other programs, so both people and programs need to read it.\n\nHow to play: each round shows a short piece of JSON with exactly one mistake. Tap the line you think is wrong; you get one tap per round. Some mistakes break the JSON so a parser, the part of a program that reads JSON, rejects it. Others are valid JSON that still trips up a reader or the code that uses it. After you tap, you'll see why, and the fixed version with the changed line marked."
     },
     {
       "id": "find-the-mistake-json.unquoted-key",
@@ -48,7 +48,7 @@
         "source": "{\n  \"name\": \"Sam Patel\",\n  \"street\": \"12 Mill Lane\",\n  \"city\": 'Leeds',\n  \"postcode\": \"LS1 4AB\"\n}",
         "realWorld": {
           "setting": "Online shop",
-          "scenario": "An address typed into a config file by hand uses single quotes around one city. The courier's system rejects the whole delivery request, and the parcel sits in the warehouse until someone reads the error log.",
+          "scenario": "A developer hand-writes a test delivery request and puts single quotes around one city. The courier's system rejects the whole delivery request, and the parcel sits in the warehouse until someone reads the error log.",
           "takeaway": "One wrongly quoted value can reject a whole message, not just that field."
         }
       },
@@ -80,7 +80,7 @@
       },
       "mistake": {
         "line": 5,
-        "explanation": "JSON's true and false are lowercase. True with a capital T is how Python spells it, not JSON, so the parser doesn't recognise it as a value at all. Writing true fixes it. (Letting a JSON library write the file, such as Python's json.dumps, avoids this mistake entirely.)",
+        "explanation": "JSON's true and false are lowercase. True with a capital T is how Python spells it, not JSON, so the parser doesn't recognise it as a value at all. Writing true fixes it. (Letting a JSON library write the JSON, such as Python's json.dumps, avoids this mistake entirely.)",
         "checkedBy": "validator",
         "fixed": "{\n  \"sku\": \"MUG-042\",\n  \"title\": \"Blue mug\",\n  \"price\": 8.5,\n  \"inStock\": true\n}",
         "changedLines": [
@@ -144,24 +144,24 @@
       "id": "find-the-mistake-json.number-as-string",
       "kind": "findMistake",
       "title": "Round 6: a shopping basket",
-      "body": "The parser reads this basket fine. But the code that adds up the total gets a strange answer. Which value is stored the wrong way?",
+      "body": "The parser reads this basket fine. But when the shopper taps + to add one more, the count comes out strange. Which value is stored the wrong way?",
       "code": {
         "language": "json",
         "variant": "bad",
-        "source": "{\n  \"basketId\": \"B-889\",\n  \"item\": \"Notebook\",\n  \"quantity\": 2,\n  \"unitPrice\": \"3.50\",\n  \"currency\": \"GBP\"\n}",
+        "source": "{\n  \"basketId\": \"B-889\",\n  \"item\": \"Notebook\",\n  \"quantity\": \"2\",\n  \"unitPrice\": 3.50,\n  \"currency\": \"GBP\"\n}",
         "realWorld": {
           "setting": "Online stationery shop",
-          "scenario": "The basket page adds a delivery charge to a price stored as text and shows a total of \"3.502.99\". Customers screenshot it, and support spends the day apologising.",
-          "takeaway": "Store numbers you calculate with as JSON numbers, not strings."
+          "scenario": "The basket stores quantities as text. A shopper with 2 notebooks taps + once and the basket shows 21 notebooks, with a total to match.",
+          "takeaway": "Store counts and quantities as JSON numbers, not strings."
         }
       },
       "mistake": {
-        "line": 5,
-        "explanation": "The price is in quotes, so it's a string of text, not a number. Code that does maths with it can go wrong without any error: in JavaScript, \"3.50\" + 1 gives \"3.501\", because + joins text instead of adding. Writing it as the number 3.50 means every program reading it gets a number it can calculate with. (IDs like \"B-889\" are fine as strings: nobody adds them up.)",
+        "line": 4,
+        "explanation": "The quantity is in quotes, so it's a string of text, not a number. Code that does maths with it can go wrong without any error: in JavaScript, \"2\" + 1 gives \"21\", because + joins text instead of adding. Writing it as the number 2 means every program reading it gets a count it can add to. (IDs like \"B-889\" are fine as strings: nobody adds them up.)",
         "checkedBy": "review",
         "fixed": "{\n  \"basketId\": \"B-889\",\n  \"item\": \"Notebook\",\n  \"quantity\": 2,\n  \"unitPrice\": 3.50,\n  \"currency\": \"GBP\"\n}",
         "changedLines": [
-          5
+          4
         ]
       }
     },
@@ -177,7 +177,7 @@
         "realWorld": {
           "setting": "Email newsletter service",
           "scenario": "Preferences are stored as \"yes\" and \"no\", and a new feature checks the field with a plain if. Everyone who opted out starts getting emails, and complaints pour in.",
-          "takeaway": "Use true and false for yes-or-no values; text like \"no\" still counts as true."
+          "takeaway": "Use true and false for yes-or-no values; in JavaScript or Python, text like \"no\" still passes an if check."
         }
       },
       "mistake": {
@@ -223,8 +223,8 @@
       "items": [
         "Every key and every string is in double quotes.",
         "true, false and null are lowercase.",
-        "Key names say what the value means, and use one naming style throughout (all camelCase, for example).",
-        "Numbers you calculate with are numbers, not strings.",
+        "Key names say what the value means, and use one naming style throughout (for example camelCase, like orderId).",
+        "Quantities and counts are numbers, not strings. (Money is sometimes sent as a string on purpose, to keep it exact; if you do that, document it.)",
         "Yes-or-no values are true or false, not \"yes\" or \"no\".",
         "Dates are written as YYYY-MM-DD.",
         "When a program writes JSON, use a JSON library instead of gluing text together."
