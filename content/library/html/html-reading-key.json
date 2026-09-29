@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 3,
+  "id": "html-reading-key",
+  "languageId": "html",
+  "title": "Reading HTML at a glance",
+  "summary": "The shapes you'll see in almost every web page, and how to read them.",
+  "sections": [
+    {
+      "id": "html-reading-key.overview",
+      "kind": "text",
+      "title": "How HTML looks",
+      "body": "HTML isn't a programming language: it marks up a page's content so the browser knows what each part is. Most elements are a start tag, some content and an end tag with a slash, like <p>Hello</p>. Attributes in the start tag add details, like the address in <a href=\"dune.html\">.\n\nIn CodeMas, HTML appears in Find the mistake: HTML, where the W3C HTML checker catches some of the mistakes."
+    },
+    {
+      "id": "html-reading-key.shape",
+      "kind": "code",
+      "title": "A typical page",
+      "body": "A short, complete page with a heading, a list, a link and an image.",
+      "code": {
+        "language": "html",
+        "variant": "good",
+        "source": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>Book club</title>\n</head>\n<body>\n  <h1>This month's books</h1>\n  <ul>\n    <li><a href=\"dune.html\">Dune</a>, 412 pages</li>\n    <li>Coraline, 162 pages</li>\n  </ul>\n  <img src=\"shelf.jpg\" alt=\"A shelf of paperbacks\">\n</body>\n</html>\n",
+        "expectedOutput": null,
+        "explanation": "<!DOCTYPE html> says this is a modern HTML page. lang=\"en\" says the page is in English, and charset=\"utf-8\" says how its text is stored. head holds facts about the page, like its title; body holds what you see. The indentation shows which elements sit inside which; the browser ignores it, and it's there for people reading the code. img has no end tag, and its alt text describes the picture for people who can't see it."
+      }
+    },
+    {
+      "id": "html-reading-key.syntax",
+      "kind": "checklist",
+      "title": "Reading key",
+      "body": "Spot these and most HTML reads itself.",
+      "items": [
+        "<p>...</p> is an element: a start tag, content, and an end tag with a slash",
+        "name=\"value\" in a start tag is an attribute, like href on a link or alt on an image",
+        "Void elements such as <img>, <br>, <meta> and <input> have no end tag",
+        "Elements nest like boxes: close the inner one before the outer one",
+        "<!-- ... --> is a comment the browser doesn't show",
+        "Elements carry meaning: <h1> is the main heading, <a> a link, <button> an action"
+      ]
+    }
+  ]
+}

@@ -1,6 +1,8 @@
 import 'json_fields.dart';
 import 'schema_version.dart';
 
+export 'code_lines.dart';
+
 const int _minAskChoices = 2;
 const int _maxAskChoices = 4;
 const int _lineRangeLength = 2;
@@ -39,11 +41,6 @@ const Set<String> _sayStepKeys = {
 const Set<String> _askStepKeys = {'id', 'kind', 'text', 'choices'};
 const Set<String> _endStepKeys = {'id', 'kind', 'text', 'openFocusedGood'};
 const Set<String> _tutorChoiceKeys = {'text', 'correct', 'reaction', 'next'};
-
-/// The lines of [source] as the lesson's code card shows them, with trailing
-/// blank lines dropped, so line numbers in teacher notes match the card.
-List<String> codeLines(String source) =>
-    List.unmodifiable(source.trimRight().split('\n'));
 
 /// A lesson's teacher notes, as described in `docs/contract.md`: help for
 /// every section, coaching for every quiz question, and a tutor session.

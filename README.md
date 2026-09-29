@@ -23,11 +23,17 @@ offline.
   showing the real output. Every output is verified in CI, so the app never
   shows a wrong answer.
 - **Bad and good versions side by side.** Each lesson is one task shown
-  across several languages (Python, Dart, Swift, Java, Rust and TypeScript):
+  across several languages (Python, Dart, Swift, Java, Rust, TypeScript and
+  C#, plus SQL for the first two):
   1. The value might be missing
   2. Names that explain themselves
   3. One function, one job
   4. Fail loudly, with a reason
+- **Find the mistake.** HTML and JSON get their own track. Each round
+  shows a short snippet with one planted mistake: tap the line you think
+  is wrong, then see why, who checked it (the W3C HTML validator, Python's
+  JSON parser, or a reviewer for readability mistakes) and the fixed
+  version with its changed lines marked.
 - **In the real world.** After a reveal or an answer, a short card shows the
   idea in a real product or process, which makes it easier to remember.
 - **A landing page to start from.** A short splash, then a page that says
@@ -101,6 +107,16 @@ offline.
   </tr>
 </table>
 
+### Find the mistake and C#
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/find-the-mistake-round.png" width="200" alt="An HTML find-the-mistake round asking which line would leave some visitors with nothing"><br>Find-the-mistake round</td>
+    <td align="center"><img src="docs/screenshots/find-the-mistake-reveal.png" width="200" alt="The reveal: the missing alt attribute found, checked by the HTML validator, with the fixed line marked"><br>Reveal and fix</td>
+    <td align="center"><img src="docs/screenshots/csharp-lesson.png" width="200" alt="The C# good version in The value might be missing, with its real output"><br>C# lesson</td>
+  </tr>
+</table>
+
 ### Recent lessons and Progress
 
 <table>
@@ -121,12 +137,19 @@ flutter test              # unit, widget and architecture tests
 flutter analyze
 ```
 
-To check every lesson snippet prints exactly its expected output, install the
-languages the lessons use (Python, Dart, Swift, Java, Rust, Node) and run:
+To check every lesson snippet prints exactly its expected output, and every
+find-the-mistake round's mistake is real, install the languages the lessons
+use (Python, Dart, Swift, Java 17+, Rust, Node, the .NET 9 SDK and sqlite3)
+and run:
 
 ```bash
 dart run tool/verify_snippets.dart
 ```
+
+HTML rounds also need the W3C Nu HTML checker: download `vnu.jar` (CI takes
+it from the `vnu-jar` npm package) and set `VNU_JAR` to its path. Anything
+not installed is reported as `SKIP`; pass `--allow-missing` to let skips
+pass locally, and `--only=csharp,sql` to check some languages only.
 
 `dart run tool/check_links.dart` checks every official link still answers
 (needs network; not run in CI).
@@ -149,7 +172,7 @@ lib/
   config/            Dependency wiring
   routing/           go_router routes
 content/             Lesson and quiz JSON, bundled as assets
-tool/                Snippet verifier used by CI
+tool/                Snippet and round verifier used by CI (runners in tool/snippets/)
 ```
 
 `test/architecture/layering_test.dart` enforces the rules: widgets never
@@ -164,6 +187,10 @@ the optional `realWorld` examples, is defined in
 [docs/contract.md](docs/contract.md) and enforced by
 `test/content/contract_test.dart`. Don't add, remove or rename a field without
 the project owner's approval.
+
+Find-the-mistake rounds (HTML and JSON) are `findMistake` sections; how to
+write one that passes CI is in
+[docs/find-the-mistake-guide.md](docs/find-the-mistake-guide.md).
 
 ## Themes
 

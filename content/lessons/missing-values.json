@@ -1,15 +1,15 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "missing-values",
   "order": 1,
   "title": "The value might be missing",
-  "summary": "See how six languages force you to handle a value that might not exist, and why that prevents crashes.",
+  "summary": "See how different languages make you plan for a value that might not exist, and why that prevents crashes.",
   "sections": [
     {
       "id": "missing-values.intro",
       "kind": "text",
       "title": "One task, every language",
-      "body": "The fastest way to learn to read a new language is to see one small task written in all of them. The task: find a tenant by ID, and handle the case where there isn't one on purpose.\n\nThat single idea, \"the value might be missing,\" causes a large share of real crashes, and every good language has a way to force you to handle it."
+      "body": "The fastest way to learn to read a new language is to see one small task written in all of them. The task: find a tenant by ID, and handle the case where there isn't one on purpose.\n\nThat single idea, \"the value might be missing,\" causes a large share of real crashes, and every language in this lesson has a way to make the missing case visible, and most make you handle it."
     },
     {
       "id": "missing-values.python-bad",
@@ -138,17 +138,55 @@
       }
     },
     {
+      "id": "missing-values.csharp",
+      "kind": "code",
+      "title": "C#",
+      "body": "C# marks the maybe-missing value with a question mark, like Dart.",
+      "code": {
+        "language": "csharp",
+        "variant": "good",
+        "source": "var tenants = new Dictionary<int, Tenant> { [42] = new Tenant(42, \"Ada Lopez\") };\nTenant? tenant = FindTenant(tenants, 7);\nif (tenant is null)\n{\n    Console.WriteLine(\"No tenant with ID 7\");\n}\nelse\n{\n    Console.WriteLine($\"{tenant.Name} ({tenant.Id})\");\n}\n\nstatic Tenant? FindTenant(IReadOnlyDictionary<int, Tenant> tenants, int tenantId) =>\n    tenants.GetValueOrDefault(tenantId);\n\nrecord Tenant(int Id, string Name);\n",
+        "expectedOutput": "No tenant with ID 7\n",
+        "explanation": "Tenant? says the result might be missing, and with Nullable on the compiler warns about any line that reads tenant.Name before checking for null. A record's properties can't be changed after it's created, and is null gives the missing case its own branch.",
+        "realWorld": {
+          "setting": "Parcel tracking website",
+          "scenario": "A customer types a tracking number for a parcel that hasn't been scanned yet. The lookup returns null, so the page shows \"We haven't received this parcel yet\" instead of an error page.",
+          "takeaway": "A nullable return type makes the \"not found\" message part of the plan."
+        }
+      }
+    },
+    {
+      "id": "missing-values.sql",
+      "kind": "code",
+      "title": "SQL",
+      "body": "In a database, a missing value is NULL. This query asks for tenant 7 and says so clearly when there isn't one.",
+      "code": {
+        "language": "sql",
+        "variant": "good",
+        "source": "CREATE TABLE tenants (\n  tenant_id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL\n);\n\nINSERT INTO tenants (tenant_id, name) VALUES (42, 'Ada Lopez');\n\nSELECT COALESCE(\n  (SELECT name || ' (' || tenant_id || ')' FROM tenants WHERE tenant_id = 7),\n  'No tenant with ID 7'\n);\n",
+        "expectedOutput": "No tenant with ID 7\n",
+        "explanation": "A plain query for an ID that isn't there returns no rows at all, which is easy to mistake for success. Wrapped in brackets as a subquery, that empty result becomes NULL, and COALESCE returns the first of its values that isn't NULL, so the missing case gets its own clear message. NOT NULL on name means a stored tenant can never be missing its name. COALESCE works the same on any column that might be NULL.",
+        "realWorld": {
+          "setting": "Property management reports",
+          "scenario": "A monthly report lists every flat with its current tenant. COALESCE shows \"Vacant\" for an empty flat, instead of a blank cell that someone mistakes for a data error.",
+          "takeaway": "Decide what a missing value should say before anyone has to guess."
+        }
+      }
+    },
+    {
       "id": "missing-values.reading-key",
       "kind": "checklist",
       "title": "Reading key: the same two ideas everywhere",
-      "body": "Once you can spot these two ideas, you can read the core of most modern code in any of these languages.",
+      "body": "Once you can spot these two ideas, you can read the core of most modern code in any of these languages. SQL has no 'can't be changed' marker, so its line shows NOT NULL instead.",
       "items": [
         "Python: Tenant | None might be missing; @dataclass(frozen=True) can't be changed; check with if tenant is None:",
         "Dart: Tenant? might be missing; final fields can't be changed; check with if (tenant == null)",
         "Swift: Tenant? might be missing; let can't be changed; check with if let tenant = ...",
         "Java: Optional<Tenant> might be missing; record can't be changed; check with .ifPresentOrElse(...)",
         "Rust: Option<&Tenant> might be missing; immutable by default; check with match ... { Some / None }",
-        "TypeScript: Tenant | undefined might be missing; readonly can't be changed; check with if (tenant === undefined)"
+        "TypeScript: Tenant | undefined might be missing; readonly can't be changed; check with if (tenant === undefined)",
+        "C#: Tenant? might be missing; record can't be changed; check with if (tenant is null)",
+        "SQL: NULL means missing; NOT NULL means a column can never be missing; replace NULL with COALESCE(value, 'fallback')"
       ]
     }
   ],

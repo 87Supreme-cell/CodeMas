@@ -9,6 +9,7 @@ import 'package:reading_good_code/domain/models/language_profile.dart';
 import 'package:reading_good_code/domain/models/lesson.dart';
 import 'package:reading_good_code/domain/models/library_guide.dart';
 import 'package:reading_good_code/domain/models/quiz.dart';
+import 'package:reading_good_code/domain/models/schema_version.dart';
 import 'package:reading_good_code/domain/models/teacher_notes.dart';
 import 'package:reading_good_code/domain/teacher_notes_check.dart';
 
@@ -74,6 +75,41 @@ void main() {
     });
   });
 
+  group('find the mistake', () {
+    // Every rule inside a round (line, fixed, changedLines,
+    // validatorMessage) is checked by Lesson.fromJson above; these are the
+    // rules that need to see a whole lesson or guide.
+    final lessons = {
+      for (final entry in lessonJson.entries)
+        entry.key: Lesson.fromJson(entry.value),
+    };
+
+    test('html and json code appears in lessons only in findMistake rounds',
+        () {
+      for (final lesson in lessons.values) {
+        for (final section in lesson.sections) {
+          final language = section.code?.language;
+          if (!findMistakeLanguages.contains(language)) continue;
+          expect(section.kind, SectionKind.findMistake,
+              reason: '${section.id}: ${language!.name} code belongs in a '
+                  'findMistake round');
+        }
+      }
+    });
+
+    test('only lessons with a findMistake round use schemaVersion 5', () {
+      for (final MapEntry(key: fileName, value: lesson) in lessons.entries) {
+        final hasRound =
+            lesson.sections.any((s) => s.kind == SectionKind.findMistake);
+        final usesRoundVersion =
+            lessonJson[fileName]!['schemaVersion'] == findMistakeSinceVersion;
+        expect(usesRoundVersion, hasRound,
+            reason: 'content/lessons/$fileName.json: schemaVersion '
+                '$findMistakeSinceVersion is for lessons with rounds');
+      }
+    });
+  });
+
   group('quizzes', () {
     test('each id equals its file name and points at a real lesson', () {
       for (final MapEntry(key: fileName, value: json) in quizJson.entries) {
@@ -119,6 +155,25 @@ void main() {
         final [folder, fileName] = path.split('/');
         expect(guide.id, fileName);
         expect(guide.language.name, folder);
+      }
+    });
+
+    test('guides have no findMistake rounds', () {
+      for (final guide in guides.values) {
+        for (final section in guide.sections) {
+          expect(section.kind, isNot(SectionKind.findMistake),
+              reason: '${section.id}: rounds belong in lessons');
+        }
+      }
+    });
+
+    test('guide code has no expectedOutput: CI never runs it', () {
+      for (final guide in guides.values) {
+        for (final section in guide.sections) {
+          expect(section.code?.expectedOutput, isNull,
+              reason: '${section.id}: guide code is not run, so its output '
+                  'would be unverified');
+        }
       }
     });
 

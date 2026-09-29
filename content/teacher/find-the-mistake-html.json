@@ -1,0 +1,631 @@
+{
+  "schemaVersion": 4,
+  "lessonId": "find-the-mistake-html",
+  "sections": [
+    {
+      "sectionId": "find-the-mistake-html.intro",
+      "hints": [],
+      "walkthrough": [],
+      "mistakes": [
+        {
+          "mistake": "Assuming a page that looks right in the browser has no mistakes.",
+          "why": "Browsers are forgiving and render broken pages anyway, so a mistake often causes no visible difference until you check with a validator or read the page as a real visitor would."
+        }
+      ],
+      "questions": [
+        {
+          "question": "What is a validator?",
+          "answer": "The W3C Nu HTML checker, a free tool that reads a page and lists everything that breaks HTML's rules. The lesson uses it to prove some of these mistakes automatically."
+        },
+        {
+          "question": "What's the difference between a validator mistake and a review mistake?",
+          "answer": "A validator mistake breaks a rule of HTML itself, so the checker reports it. A review mistake is still valid code; it only causes trouble for a real reader, so a person has to catch it."
+        },
+        {
+          "question": "Why do all the pages start with the same four lines?",
+          "answer": "They're the short, valid opening every page needs: the doctype, the language, the character set and the title. They stay identical round to round, so you can start reading each one from line 5."
+        },
+        {
+          "question": "Can a browser show a broken page as if it were fine?",
+          "answer": "Yes. Browsers guess what you meant and carry on instead of refusing to show a page, so a mistake often looks fine to you while still causing real trouble for someone else."
+        }
+      ]
+    },
+    {
+      "sectionId": "find-the-mistake-html.team-photo",
+      "hints": [
+        "Picture a visitor who can't see the photo at all. What would tell them what it shows?",
+        "A screen reader announces an image using words attached to it, not its file name. Check the img tag for that kind of wording.",
+        "Line 6, the img tag, is the one to tap: check what's missing from it."
+      ],
+      "walkthrough": [
+        {
+          "lines": [1, 4],
+          "text": "The doctype, the html tag with its language, the meta charset and the title: the same four-line opening every round in this lesson starts with, so you can begin reading at line 5."
+        },
+        {
+          "lines": [5, 6],
+          "text": "An h1 heading welcomes the reader, then an img tag shows a photo of Ada, with a src pointing at the file and width and height fixing its size on the page."
+        },
+        {
+          "lines": [7, 7],
+          "text": "A paragraph names Ada and says what she does in the kitchen."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Assuming the page is fine because the photo still shows up.",
+          "why": "The photo displays normally for anyone who can see it; the missing alt only matters to a visitor using a screen reader or whose image fails to load, so the mistake is invisible unless you check for it directly."
+        }
+      ],
+      "questions": [
+        {
+          "question": "Is alt required on every image?",
+          "answer": "It's required by HTML's rules whenever the image isn't pure decoration. If an image is only decorative, alt=\"\" is the correct, valid alt to give it, telling a screen reader to skip it."
+        },
+        {
+          "question": "Why does width and height matter here if the mistake isn't about them?",
+          "answer": "They already tell the browser how much space to leave for the photo before it loads, which is good practice on its own. They say nothing to someone who can't see the photo; that's a separate job, done by alt."
+        },
+        {
+          "question": "Would a sighted visitor ever notice this mistake?",
+          "answer": "Not usually. The photo still shows, so this mistake stays invisible unless you use a screen reader or the image fails to load."
+        }
+      ]
+    },
+    {
+      "sectionId": "find-the-mistake-html.click-here",
+      "hints": [
+        "Imagine hearing only the words inside each link, not the sentence around it.",
+        "Compare the link's own wording with what it needs to tell a listener on its own: does it say where it leads?",
+        "Line 7's link text is the one to tap: on its own it doesn't say where it goes."
+      ],
+      "walkthrough": [
+        {
+          "lines": [1, 4],
+          "text": "The same opening four lines, ending with the title Welcome."
+        },
+        {
+          "lines": [5, 6],
+          "text": "An h1 heading greets the reader, then a paragraph says what the café serves every day."
+        },
+        {
+          "lines": [7, 7],
+          "text": "A paragraph invites the reader to see the menu, with a link inside it pointing at menu.html."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Thinking the link text is wrong only because it sounds informal.",
+          "why": "The trouble isn't tone: link text is meant to work when heard on its own, and this wording tells a listener nothing about where the link goes, however it's phrased."
+        }
+      ],
+      "questions": [
+        {
+          "question": "Who actually jumps link to link like this?",
+          "answer": "Screen reader users often do: many screen readers can list every link on a page, or let you jump from one to the next, so you hear only the words inside each link's own tags."
+        },
+        {
+          "question": "What's wrong with this link text for a sighted mouse user?",
+          "answer": "Less, since they usually see the sentence around it. The lesson's example shows the real trouble is for anyone who meets the link on its own, away from that sentence."
+        },
+        {
+          "question": "Is this kind of link text always wrong?",
+          "answer": "It's a review mistake, not a broken rule, so the page is valid HTML either way. But link text that names the destination works for everyone, including people who never see the words around it."
+        }
+      ]
+    },
+    {
+      "sectionId": "find-the-mistake-html.sign-up",
+      "hints": [
+        "Look at what names each of the two email boxes: not what gets sent, but how each one is found on the page.",
+        "An id is supposed to name exactly one element on the page. Compare the id on each of the two inputs.",
+        "Line 7's input repeats an id from line 6: that's the line to tap."
+      ],
+      "walkthrough": [
+        {
+          "lines": [1, 4],
+          "text": "The same opening four lines, ending with the title Sign up."
+        },
+        {
+          "lines": [5, 5],
+          "text": "The form opens."
+        },
+        {
+          "lines": [6, 6],
+          "text": "A label wraps an email input, with an id, a type and a name all set for the main email address."
+        },
+        {
+          "lines": [7, 7],
+          "text": "A second label wraps a second input, meant to confirm the first email, with its own type and name."
+        },
+        {
+          "lines": [8, 9],
+          "text": "A button submits the form, then the form closes."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Assuming the duplicate id breaks the form's submission.",
+          "why": "The two inputs have different name attributes, so the form still submits two separate values. The duplicate id only breaks anything that looks the input up by that id: a script, a link to #email, or the browser's autofill. It doesn't affect tapping these labels, since each one wraps its own input instead of using for."
+        }
+      ],
+      "questions": [
+        {
+          "question": "What is an id actually for?",
+          "answer": "It names exactly one element on the page, so a script, a link, or a label using for can find that one element and no other. These labels wrap their inputs directly, so tapping them isn't affected by the duplicate id here."
+        },
+        {
+          "question": "Isn't name enough to tell the two boxes apart?",
+          "answer": "name is what gets sent when the form is submitted, and here the two boxes already have different names. id does a separate job, finding an element on the page, and both boxes were given the same one."
+        },
+        {
+          "question": "Would the form still submit with a duplicate id?",
+          "answer": "Yes, since name tells the two values apart at submission. The trouble is for anything that looks an element up by its id: it always finds the first match."
+        }
+      ]
+    },
+    {
+      "sectionId": "find-the-mistake-html.div-button",
+      "hints": [
+        "Try reaching every pressable thing on this page using only the Tab key. Which one would you skip right past?",
+        "A real button comes with keyboard focus and keypress handling built in. Does the element that looks like a button actually give you that?",
+        "Line 7 is the one to tap: it acts like a button but isn't one."
+      ],
+      "walkthrough": [
+        {
+          "lines": [1, 4],
+          "text": "The same opening four lines, ending with the title Tomato soup."
+        },
+        {
+          "lines": [5, 6],
+          "text": "An h1 heading names the soup, then a paragraph gives its price and how fresh it is."
+        },
+        {
+          "lines": [7, 7],
+          "text": "A div, styled with a class, carries an onclick handler and the words Add to basket."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Assuming the validator would catch this because it looks like an accessibility problem.",
+          "why": "A styled div with onclick is perfectly valid HTML, which is exactly why the checker has nothing to report here. Only trying the page with a keyboard reveals the trouble."
+        }
+      ],
+      "questions": [
+        {
+          "question": "Does onclick work here?",
+          "answer": "With a mouse, yes: clicking the div runs addToBasket(). The trouble is for anyone who can't point and click it: it never gets keyboard focus, and a screen reader doesn't announce it as a button."
+        },
+        {
+          "question": "What does a real button give you for free?",
+          "answer": "It can be reached with Tab, pressed with Enter or Space, and a screen reader announces it as a button, all without any extra code."
+        },
+        {
+          "question": "Could CSS make the div look exactly like a button?",
+          "answer": "Yes, styling is separate from behaviour. Looking like a button doesn't give it a button's keyboard behaviour or announcement; only a real button element does."
+        }
+      ]
+    },
+    {
+      "sectionId": "find-the-mistake-html.phone-field",
+      "hints": [
+        "Compare the two input tags' type values. One names something HTML doesn't define.",
+        "A browser that meets a type it doesn't recognise quietly falls back to plain text, so nothing looks broken. Check both type values against ones you already know, like text and email.",
+        "Line 9's type value is the one to tap: HTML has no input type by that name."
+      ],
+      "walkthrough": [
+        {
+          "lines": [1, 5],
+          "text": "The same opening four lines, ending with the title Contact us, then the form opens."
+        },
+        {
+          "lines": [6, 7],
+          "text": "A label asks for a name, paired with a text input for it."
+        },
+        {
+          "lines": [8, 9],
+          "text": "A label asks for a phone number, paired with an input carrying its own type attribute."
+        },
+        {
+          "lines": [10, 11],
+          "text": "A button submits the form, then the form closes."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Assuming the page is broken because nothing looks different on screen.",
+          "why": "A browser that doesn't recognise a type value quietly shows a plain text box instead, so the field looks and mostly works the same; the only visible difference is which keyboard a phone offers."
+        }
+      ],
+      "questions": [
+        {
+          "question": "What happens if a browser meets a type value it doesn't know?",
+          "answer": "It quietly treats the input as a plain text box. Nothing on screen looks wrong, which is why this mistake is easy to miss."
+        },
+        {
+          "question": "What does the right type value actually change?",
+          "answer": "Mainly which keyboard a phone shows: the correct value brings up a number pad, where a plain text box would show the full letter keyboard."
+        },
+        {
+          "question": "Why not use a numeric type for a phone number?",
+          "answer": "A phone number isn't used for arithmetic and can include things like a leading plus sign, so HTML gives it its own dedicated type instead of treating it as a number."
+        }
+      ]
+    },
+    {
+      "sectionId": "find-the-mistake-html.class-name",
+      "hints": [
+        "Imagine this page's colours change next month, but nobody renames anything. Which line would start telling a small lie?",
+        "A class name can describe what an element is, or how it currently looks. Check what the message's class is named after.",
+        "Line 8's class name is the one to tap: it names a colour, not what the paragraph is for."
+      ],
+      "walkthrough": [
+        {
+          "lines": [1, 4],
+          "text": "The same opening four lines, ending with the title Payment."
+        },
+        {
+          "lines": [5, 7],
+          "text": "The form opens, a label asks for the card number, and the input for it sets inputmode to numeric so phones show a number pad."
+        },
+        {
+          "lines": [8, 8],
+          "text": "A paragraph with a class attribute shows a message about the card number."
+        },
+        {
+          "lines": [9, 10],
+          "text": "A button submits the form, then it closes."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Assuming a page that looks right today has no mistake to find.",
+          "why": "This class name is a review mistake, not a broken rule, so the page works and looks fine right now. The trouble only shows up later, when the design changes and the name stops matching reality."
+        }
+      ],
+      "questions": [
+        {
+          "question": "What is a class actually used for?",
+          "answer": "It's a name you give an element so CSS or a script can find every element with that name and style or use them together."
+        },
+        {
+          "question": "Is this page valid HTML?",
+          "answer": "Yes. Any name is a legal class name to HTML, which is exactly why the validator can't catch this one; it's a review mistake."
+        },
+        {
+          "question": "What should a good name for this class describe?",
+          "answer": "What the element is for, such as being an error message, rather than a detail of today's design, such as its colour."
+        }
+      ]
+    },
+    {
+      "sectionId": "find-the-mistake-html.opening-hours",
+      "hints": [
+        "Read each paragraph's opening tag, then find the tag that closes it. Which pair doesn't match?",
+        "One paragraph closes with a tag that was never opened anywhere on this page. Which one?",
+        "Line 7 is the one to tap: it closes with a tag that doesn't belong to it."
+      ],
+      "walkthrough": [
+        {
+          "lines": [1, 4],
+          "text": "The same opening four lines, ending with the title Opening hours."
+        },
+        {
+          "lines": [5, 5],
+          "text": "An h1 heading names the page."
+        },
+        {
+          "lines": [6, 6],
+          "text": "A paragraph gives the Monday to Friday hours, opened and closed with p."
+        },
+        {
+          "lines": [7, 7],
+          "text": "A paragraph gives the Saturday hours, opened with p."
+        },
+        {
+          "lines": [8, 8],
+          "text": "A paragraph gives the Sunday hours, opened and closed with p."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Assuming a mismatched closing tag would stop the page from loading.",
+          "why": "Browsers are forgiving: they guess what a stray end tag meant and carry on rendering the page, which is why this round's page still looks right despite the mistake."
+        }
+      ],
+      "questions": [
+        {
+          "question": "What does the checker call this kind of mistake?",
+          "answer": "A stray end tag: a closing tag that doesn't match any tag that was opened, or that has already been closed."
+        },
+        {
+          "question": "Why does the page still look right in this round?",
+          "answer": "Because there's nothing after the mismatched tag to render differently. On a longer page, the browser's guess about what you meant can quietly move later content into the wrong element."
+        },
+        {
+          "question": "Does the browser refuse to show a page with a stray end tag?",
+          "answer": "No. Browsers guess what you meant and carry on, which is exactly why this kind of mistake can hide in a page that looks fine."
+        }
+      ]
+    },
+    {
+      "sectionId": "find-the-mistake-html.placeholder-label",
+      "hints": [
+        "Start typing an email address in your head. What happens to the grey hint text as you go?",
+        "A placeholder disappears once you start typing, and isn't read aloud by every screen reader. Check what actually names this field.",
+        "Line 7 is the one to tap: the only name this field has is its placeholder."
+      ],
+      "walkthrough": [
+        {
+          "lines": [1, 4],
+          "text": "The same opening four lines, ending with the title Newsletter."
+        },
+        {
+          "lines": [5, 6],
+          "text": "An h1 heading invites the reader to sign up, then the form opens."
+        },
+        {
+          "lines": [7, 7],
+          "text": "An email input carries a placeholder attribute giving a typing hint."
+        },
+        {
+          "lines": [8, 9],
+          "text": "A button submits the form, then it closes."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Assuming the placeholder text counts as the field's label because it's visible when the page loads.",
+          "why": "It's only visible before you start typing. As soon as the box has a value, the only name the field ever had disappears along with it."
+        }
+      ],
+      "questions": [
+        {
+          "question": "Isn't a placeholder still text on the page?",
+          "answer": "Only while the box is empty. As soon as you type, or if the box already has a value, the placeholder disappears, unlike a real label."
+        },
+        {
+          "question": "Do all screen readers read out a placeholder?",
+          "answer": "Not reliably; support varies, so it can't be counted on as the only name for a field."
+        },
+        {
+          "question": "What's the fix here?",
+          "answer": "Wrapping the input in a label with visible text, so the field's name stays on screen and is read out by screen readers no matter what's typed."
+        }
+      ]
+    },
+    {
+      "sectionId": "find-the-mistake-html.checklist",
+      "hints": [],
+      "walkthrough": [],
+      "mistakes": [],
+      "questions": [
+        {
+          "question": "Why run the validator first?",
+          "answer": "It catches every rule-breaking mistake in seconds, like a missing alt or a duplicate id, so you can spend your own attention on the review mistakes it can't see."
+        },
+        {
+          "question": "What can the validator never catch?",
+          "answer": "Anything that's still valid HTML but still trips up a reader: vague link text, a div used as a button, a class named after a colour, or a placeholder standing in for a label."
+        },
+        {
+          "question": "Do I need to check every item on this list for every page?",
+          "answer": "Treating it as a checklist is a good habit while you're learning; with practice, most of these start to jump out on their own as you read."
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "questionId": "q1",
+      "choices": [
+        {
+          "choiceId": "a",
+          "tempting": "alt does add a little text to the file, so it's easy to assume it's related to performance somehow. Its actual job is what's read aloud or shown when the image can't be seen, not speed.",
+          "reread": "find-the-mistake-html.team-photo"
+        },
+        {
+          "choiceId": "c",
+          "tempting": "Round 1's img tag does carry width and height right next to where alt belongs, so it's easy to credit alt with the same job. Size comes from width and height; alt is the words for anyone who can't see the picture.",
+          "reread": "find-the-mistake-html.team-photo"
+        },
+        {
+          "choiceId": "d",
+          "tempting": "Some browsers do show a small box on hover for text like this, so it can feel like alt's whole job. Its real audience is anyone using a screen reader or whose image fails to load, hover or not.",
+          "reread": "find-the-mistake-html.team-photo"
+        }
+      ]
+    },
+    {
+      "questionId": "q2",
+      "choices": [
+        {
+          "choiceId": "a",
+          "tempting": "It's such a common phrase on the web that it's easy to assume it must be fine. Read alone, it says nothing about where the link goes.",
+          "reread": "find-the-mistake-html.click-here"
+        },
+        {
+          "choiceId": "b",
+          "tempting": "It sounds more descriptive than the other vague option, so it can feel like an improvement. On its own it still doesn't say what you'd be reading more of.",
+          "reread": "find-the-mistake-html.click-here"
+        },
+        {
+          "choiceId": "d",
+          "tempting": "It does honestly describe what the text is, a link, which can feel like useful information. It still tells you nothing about where that link leads.",
+          "reread": "find-the-mistake-html.click-here"
+        }
+      ]
+    },
+    {
+      "questionId": "q3",
+      "choices": [
+        {
+          "choiceId": "a",
+          "tempting": "A div alone doesn't look like a control, so it's easy to guess text is the problem. A div can hold any text just fine; the missing piece is keyboard behaviour, not content.",
+          "reread": "find-the-mistake-html.div-button"
+        },
+        {
+          "choiceId": "b",
+          "tempting": "Round 4 says the validator is happy with the page, which can make this answer feel like a trick worth picking anyway. It really is valid HTML; the trouble only shows up for someone using a keyboard.",
+          "reread": "find-the-mistake-html.div-button"
+        },
+        {
+          "choiceId": "d",
+          "tempting": "Buttons do often get their own default styling, so appearance is a fair first guess. Looks are entirely up to CSS either way; the real difference is what you get for free without writing any.",
+          "reread": "find-the-mistake-html.div-button"
+        }
+      ]
+    },
+    {
+      "questionId": "q4",
+      "choices": [
+        {
+          "choiceId": "a",
+          "tempting": "ids are often used for styling, so it's a reasonable guess that's their only job. They're just as often used by labels, links and scripts to find one specific element, which is where a duplicate causes trouble.",
+          "reread": "find-the-mistake-html.sign-up"
+        },
+        {
+          "choiceId": "c",
+          "tempting": "A duplicate id does break a rule of HTML, so expecting the browser to reject the page isn't unreasonable. Browsers are forgiving: they show the page anyway and just pick the first match whenever something looks up that id.",
+          "reread": "find-the-mistake-html.sign-up"
+        },
+        {
+          "choiceId": "d",
+          "tempting": "The two inputs do look almost identical, so it's easy to assume submitting would blur them together too. They have different name attributes, so the form still sends two separate values; only the id is duplicated.",
+          "reread": "find-the-mistake-html.sign-up"
+        }
+      ]
+    },
+    {
+      "questionId": "q5",
+      "choices": [
+        {
+          "choiceId": "a",
+          "tempting": "It's easy to think of alt as a nice-to-have rather than a rule, so this can look like the one the validator would miss. HTML actually requires alt on img, so the validator reports its absence.",
+          "reread": "find-the-mistake-html.team-photo"
+        },
+        {
+          "choiceId": "b",
+          "tempting": "The page still works and looks fine with the wrong type value, so it can seem like something only a person would notice. HTML defines a fixed list of input types, and this one isn't on it, so the validator reports the bad value.",
+          "reread": "find-the-mistake-html.phone-field"
+        },
+        {
+          "choiceId": "c",
+          "tempting": "The page can still look right when this happens, which makes it feel like the kind of thing only a careful reader would catch. A stray end tag breaks HTML's rules directly, so the validator reports it.",
+          "reread": "find-the-mistake-html.opening-hours"
+        }
+      ]
+    }
+  ],
+  "session": {
+    "start": "welcome",
+    "steps": [
+      {
+        "id": "welcome",
+        "kind": "say",
+        "text": "Let's practice spotting a planted mistake using two of the lesson's rounds. I'll show you a short page; you predict which line is wrong before we check it together.",
+        "next": "show-r1"
+      },
+      {
+        "id": "show-r1",
+        "kind": "say",
+        "text": "Round 1: a café's team page. Read it, then predict which line would leave a visitor who can't see the photo with nothing useful.",
+        "next": "ask-r1",
+        "sectionId": "find-the-mistake-html.team-photo",
+        "lines": [1, 7]
+      },
+      {
+        "id": "ask-r1",
+        "kind": "ask",
+        "text": "Which line is the one to tap?",
+        "choices": [
+          {
+            "text": "Line 6, the img tag",
+            "correct": true,
+            "reaction": "Right. It has no way to tell a screen reader what the photo shows.",
+            "next": "reveal-r1"
+          },
+          {
+            "text": "Line 4, the title",
+            "correct": false,
+            "reaction": "The title only names the browser tab; it has nothing to do with what a screen reader says about the photo.",
+            "next": "help-r1"
+          },
+          {
+            "text": "Line 7, the paragraph about Ada",
+            "correct": false,
+            "reaction": "That paragraph is plain text, and a screen reader reads plain text just fine. Look for the element that isn't text at all.",
+            "next": "help-r1"
+          }
+        ]
+      },
+      {
+        "id": "help-r1",
+        "kind": "say",
+        "text": "Try it from the other direction: read only what's written on line 6, as if you were a screen reader. src, width and height name a file and a size, not what the photo shows. What's missing?",
+        "next": "reveal-r1"
+      },
+      {
+        "id": "reveal-r1",
+        "kind": "say",
+        "text": "Line 6 is the mistake: the img has no alt attribute. Without it, a screen reader says only \"image\" or the file name, ada dot jpg.",
+        "next": "bridge-kinds",
+        "sectionId": "find-the-mistake-html.team-photo",
+        "lines": [6, 6]
+      },
+      {
+        "id": "bridge-kinds",
+        "kind": "say",
+        "text": "That mistake breaks a rule of HTML, so the checker reports it on its own. Not every mistake does: some pages are perfectly valid and still trip up a reader.",
+        "next": "show-r4"
+      },
+      {
+        "id": "show-r4",
+        "kind": "say",
+        "text": "Round 4: a soup shop's page. The validator is happy with it. Try using it with only a keyboard: which line could you never reach?",
+        "next": "ask-r4",
+        "sectionId": "find-the-mistake-html.div-button",
+        "lines": [1, 7]
+      },
+      {
+        "id": "ask-r4",
+        "kind": "ask",
+        "text": "Which line can't a keyboard-only visitor reach?",
+        "choices": [
+          {
+            "text": "Line 7, the div with onclick",
+            "correct": true,
+            "reaction": "Right. A div doesn't get keyboard focus, no matter what's attached to it.",
+            "next": "reveal-r4"
+          },
+          {
+            "text": "Line 6, the paragraph with the price",
+            "correct": false,
+            "reaction": "There's nothing to press there, so a keyboard doesn't need to reach it. Look for the one thing on the page meant to be pressed.",
+            "next": "help-r4"
+          }
+        ]
+      },
+      {
+        "id": "help-r4",
+        "kind": "say",
+        "text": "Set the styling aside for a moment: the class just makes it look like a button. Ask instead what kind of tag it is underneath: a div, or something the browser already treats as pressable?",
+        "next": "reveal-r4"
+      },
+      {
+        "id": "reveal-r4",
+        "kind": "say",
+        "text": "Line 7 is the mistake: a styled div is only a box to the browser. It can't be reached with Tab or pressed with Enter or Space, and it isn't announced as a button.",
+        "next": "wrap-up",
+        "sectionId": "find-the-mistake-html.div-button",
+        "lines": [7, 7]
+      },
+      {
+        "id": "wrap-up",
+        "kind": "end",
+        "text": "You've now used two different checks on a page: what a screen reader would say, and what a keyboard-only visitor could reach. Some mistakes like this trip the validator; others only show up when you read the page as a real visitor would."
+      }
+    ]
+  }
+}

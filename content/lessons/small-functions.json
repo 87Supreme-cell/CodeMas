@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "small-functions",
   "order": 3,
   "title": "One function, one job",
@@ -80,6 +80,24 @@
           "setting": "Payment processing",
           "scenario": "A payments service keeps every amount in whole cents and has one small function per rule. Auditors can check the discount rule by reading a four-line function instead of a 200-line one.",
           "takeaway": "Small functions are small enough to check with your eyes."
+        }
+      }
+    },
+    {
+      "id": "small-functions.csharp",
+      "kind": "code",
+      "title": "C#",
+      "body": "Each step is a small function, written below the lines that use it.",
+      "code": {
+        "language": "csharp",
+        "variant": "good",
+        "source": "using System.Globalization;\n\nconst decimal MemberDiscount = 0.10m;\n\nLineItem[] items =\n[\n    new LineItem(Price: 2.50m, Quantity: 2),\n    new LineItem(Price: 5.00m, Quantity: 1),\n];\ndecimal total = ApplyMemberDiscount(Subtotal(items), isMember: true);\nConsole.WriteLine(FormatReceipt(\"Ada Lopez\", total));\n\nstatic decimal Subtotal(IEnumerable<LineItem> items) =>\n    items.Sum(item => item.Price * item.Quantity);\n\nstatic decimal ApplyMemberDiscount(decimal amount, bool isMember) =>\n    isMember ? amount * (1 - MemberDiscount) : amount;\n\nstatic string FormatReceipt(string customer, decimal total) =>\n    $\"Receipt for {customer}\\nTotal: {total.ToString(\"F2\", CultureInfo.InvariantCulture)}\";\n\nrecord LineItem(decimal Price, int Quantity);\n",
+        "expectedOutput": "Receipt for Ada Lopez\nTotal: 9.00\n",
+        "explanation": "Subtotal, ApplyMemberDiscount and FormatReceipt each do one job and return a value; only the Console.WriteLine at the top prints. static means a function can't reach the variables around it, so each step depends only on what it's given, and isMember: true makes the call read like the rule. A record holds each item's price and quantity, which can't change after it's created. CultureInfo.InvariantCulture makes F2 always use a dot before the pennies, whatever country the computer is set to.",
+        "realWorld": {
+          "setting": "Bookshop tills",
+          "scenario": "A bookshop's till software has a quick test for ApplyMemberDiscount that runs without printing anything. When a change breaks the discount rule, the test fails before the change reaches a single shop.",
+          "takeaway": "A function that only returns a value can be tested on its own."
         }
       }
     },

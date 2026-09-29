@@ -12,6 +12,7 @@ import '../../core/ui/section_view.dart';
 import '../../core/ui/settings_button.dart';
 import '../../teacher/widgets/help_sheet.dart';
 import '../view_models/lesson_viewmodel.dart';
+import 'find_mistake_card.dart';
 
 const Duration _scrollDuration = Duration(milliseconds: 300);
 const Duration _expandDuration = Duration(milliseconds: 200);
@@ -276,7 +277,8 @@ class _LessonBodyState extends State<_LessonBody> {
 }
 
 /// A section in its own glass panel. Text and checklist sections count as
-/// viewed once built on screen; code sections once their output is revealed.
+/// viewed once built on screen; code sections once their output is revealed,
+/// and find-the-mistake rounds once a line is tapped.
 class _SectionPanel extends StatelessWidget {
   const _SectionPanel({
     required this.section,
@@ -289,7 +291,7 @@ class _SectionPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (section.kind != SectionKind.code) {
+    if (section.code == null) {
       WidgetsBinding.instance.addPostFrameCallback(
         (_) => viewModel.markSectionViewed(section.id),
       );
@@ -363,6 +365,18 @@ Widget _sectionWithHelp(Section section, LessonViewModel viewModel) => Column(
 Widget? _codeCard(Section section, LessonViewModel viewModel) {
   final code = section.code;
   if (code == null) return null;
+  if (section.mistake case final mistake?) {
+    return ListenableBuilder(
+      listenable: viewModel,
+      builder: (context, _) => FindMistakeCard(
+        sectionId: section.id,
+        code: code,
+        mistake: mistake,
+        round: viewModel.roundFor(section),
+        onTapLine: (line) => viewModel.tapLine(section, line),
+      ),
+    );
+  }
   return ListenableBuilder(
     listenable: viewModel,
     builder: (context, _) => CodeExampleCard(

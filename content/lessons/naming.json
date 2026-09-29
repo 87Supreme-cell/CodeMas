@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "naming",
   "order": 2,
   "title": "Names that explain themselves",
@@ -9,7 +9,7 @@
       "id": "naming.intro",
       "kind": "text",
       "title": "The name is the first comment",
-      "body": "Most of the time you spend reading code goes on working out what things are. A good name answers that before you read the body.\n\nThe task in this lesson: add up the prices in a basket, adding VAT when asked. Same logic every time; only the names change."
+      "body": "Most of the time you spend reading code goes on working out what things are. A good name answers that before you read the body.\n\nThe task in this lesson: add up the prices in a basket, adding VAT when asked. Same logic every time (the SQL version always adds VAT); only the names change."
     },
     {
       "id": "naming.python-bad",
@@ -84,6 +84,42 @@
       }
     },
     {
+      "id": "naming.csharp",
+      "kind": "code",
+      "title": "C#",
+      "body": "C# has named arguments, like Python.",
+      "code": {
+        "language": "csharp",
+        "variant": "good",
+        "source": "using System.Globalization;\n\nconst decimal VatRate = 0.20m;\n\ndecimal[] basket = [4.50m, 3.25m, 2.25m];\ndecimal total = OrderTotal(basket, includeVat: true);\nConsole.WriteLine($\"Total: {total.ToString(\"F2\", CultureInfo.InvariantCulture)}\");\n\nstatic decimal OrderTotal(IEnumerable<decimal> itemPrices, bool includeVat)\n{\n    decimal subtotal = itemPrices.Sum();\n    return includeVat ? subtotal * (1 + VatRate) : subtotal;\n}\n",
+        "expectedOutput": "Total: 12.00\n",
+        "explanation": "OrderTotal says what comes back, itemPrices says what goes in, and const VatRate names the tax rate in one place. The call writes includeVat: true, so the flag reads clearly where it's used. decimal, marked by the m after each number, is C#'s type for money: it stores amounts like 4.50 exactly. CultureInfo.InvariantCulture makes F2 always use a dot before the pennies, whatever country the computer is set to.",
+        "realWorld": {
+          "setting": "Invoicing software",
+          "scenario": "An invoicing app calls CreateInvoice(customer, sendEmail: false, includeVat: true). A reviewer sees which switch is which without opening the method, and spots a call with sendEmail: true that would have emailed a draft to a customer.",
+          "takeaway": "Named arguments let each flag say what it does at the call site."
+        }
+      }
+    },
+    {
+      "id": "naming.sql",
+      "kind": "code",
+      "title": "SQL",
+      "body": "In SQL, the names that matter are tables, columns and the short names (aliases) a query gives them. This query always adds VAT, so there's no flag to name.",
+      "code": {
+        "language": "sql",
+        "variant": "good",
+        "source": "CREATE TABLE basket_items (\n  item_name TEXT NOT NULL,\n  price REAL NOT NULL\n);\n\nCREATE TABLE tax_rates (\n  tax_name TEXT PRIMARY KEY,\n  rate REAL NOT NULL\n);\n\nINSERT INTO basket_items (item_name, price) VALUES\n  ('Bread', 4.50),\n  ('Cheese', 3.25),\n  ('Apples', 2.25);\n\nINSERT INTO tax_rates (tax_name, rate) VALUES ('VAT', 0.20);\n\nSELECT printf('Total: %.2f', SUM(item.price * (1 + vat.rate))) AS order_total\nFROM basket_items AS item\nCROSS JOIN tax_rates AS vat\nWHERE vat.tax_name = 'VAT';\n",
+        "expectedOutput": "Total: 12.00\n",
+        "explanation": "basket_items and tax_rates say what each table holds, and price and rate say what each column holds, instead of t1, c1 and v. The aliases item and vat keep the query short without turning it into a puzzle, and the 20% rate is a named row in tax_rates, not a 1.2 buried in the query. AS order_total names the result for anyone reading the query.",
+        "realWorld": {
+          "setting": "Sales reporting database",
+          "scenario": "An analyst opens a year-old query that joins a to b on a.c3 = b.c1. With tables named orders and customers and a column named customer_id, the same join would explain itself.",
+          "takeaway": "Tables and columns are read far more often than they are created, so name them for the reader."
+        }
+      }
+    },
+    {
       "id": "naming.reading-key",
       "kind": "checklist",
       "title": "Reading key: names that do their job",
@@ -94,7 +130,7 @@
         "A boolean reads clearly where it is used: include_vat=True, not True",
         "A number with meaning gets a name: VAT_RATE, not 1.2",
         "Short names are fine for tiny scopes: price inside a one-line fold",
-        "Constants look different: VAT_RATE (Python, Java), vatRate with const (Dart)"
+        "Constants look different: VAT_RATE (Python, Java), vatRate with const (Dart), VatRate with const (C#)"
       ]
     }
   ],

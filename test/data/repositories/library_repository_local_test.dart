@@ -19,10 +19,11 @@ void main() {
     expect(guides.map((g) => g.id), ['python-reading-key']);
   });
 
-  test('has no guides yet for C#', () async {
+  test('returns the reading key for C#', () async {
     final result = await repository.getGuides(CodeLanguage.csharp);
 
-    expect((result as Ok<List<LibraryGuide>>).value, isEmpty);
+    final guides = (result as Ok<List<LibraryGuide>>).value;
+    expect(guides.map((g) => g.id), ['csharp-reading-key']);
   });
 
   test('finds a guide by id, and reports an unknown one', () async {

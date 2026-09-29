@@ -8,7 +8,7 @@ Bump `schemaVersion` when a change is approved.
 
 ## Versions
 
-The app reads `schemaVersion` 1 to 4.
+The app reads `schemaVersion` 1 to 5.
 
 | Version | Change |
 |---|---|
@@ -16,6 +16,7 @@ The app reads `schemaVersion` 1 to 4.
 | 2 | Adds optional `realWorld` to CodeExample and Question (approved 2026-09-27) |
 | 3 | Adds language profiles, library guides and the csharp, html and json code languages (approved 2026-09-27) |
 | 4 | Adds teacher notes, one file per lesson (approved 2026-09-28) |
+| 5 | Adds `findMistake` lesson sections (approved 2026-09-29) |
 
 ## Lesson
 
@@ -23,7 +24,7 @@ File: `content/lessons/<id>.json`
 
 | Field | Type | Rules |
 |---|---|---|
-| `schemaVersion` | int | `1` or `2`; `2` if any `realWorld` is used |
+| `schemaVersion` | int | `1` to `5`; at least `2` if any `realWorld` is used, `3` if any csharp code; `5` if and only if the lesson has a `findMistake` section |
 | `id` | string | kebab-case, unique, equals the file name |
 | `order` | int | ≥ 1, unique across lessons; sets list order |
 | `title` | string | non-empty |
@@ -36,11 +37,13 @@ File: `content/lessons/<id>.json`
 | Field | Type | Rules |
 |---|---|---|
 | `id` | string | `<lessonId>.<slug>`, unique across all content; the AI teacher cites this |
-| `kind` | `"text"` \| `"checklist"` \| `"code"` | |
+| `kind` | `"text"` \| `"checklist"` \| `"code"` \| `"findMistake"` | `findMistake` only in lessons, schemaVersion ≥ 5; see [FindMistake section](#findmistake-section) |
 | `title` | string | non-empty |
 | `body` | string | plain text; paragraphs separated by a blank line |
 | `items` | string[] | required and non-empty when `kind` is `checklist`; absent otherwise |
-| `code` | CodeExample | required when `kind` is `code`; absent otherwise |
+| `code` | CodeExample | required when `kind` is `code` or `findMistake`; absent otherwise |
+
+In lessons, html and json code appears only in `findMistake` sections.
 
 ### CodeExample
 
@@ -48,10 +51,40 @@ File: `content/lessons/<id>.json`
 |---|---|---|
 | `language` | `"dart"` \| `"python"` \| `"swift"` \| `"java"` \| `"rust"` \| `"typescript"` \| `"sql"` \| `"csharp"` \| `"html"` \| `"json"` | csharp, html and json need schemaVersion ≥ 3 |
 | `variant` | `"bad"` \| `"good"` | |
-| `source` | string | the exact program; CI runs it when `expectedOutput` is set |
-| `expectedOutput` | string? | exact stdout; `null` for fragments that can't run alone |
+| `source` | string | the exact program; in lessons, CI runs it when `expectedOutput` is set |
+| `expectedOutput` | string? | exact stdout, verified by CI; `null` for fragments that can't run alone. Lessons only: guide code is never run, so in library guides it must be `null`. csharp: the snippet is the whole `Program.cs` of a default .NET 9 console project (top-level statements, `ImplicitUsings` and `Nullable` on), one file only, run with `dotnet run`. sql runs with `sqlite3 :memory:` (`\|` between columns, one row per line) |
 | `explanation` | string | why this code is bad or good |
 | `realWorld` | RealWorld? | optional, schemaVersion ≥ 2; shown after the reveal |
+
+### FindMistake section
+
+A find-the-mistake round: the learner taps the one line with a mistake,
+then sees why and the corrected snippet. Only these keys are allowed; any
+other key (for example `items`, or `expectedOutput` in `code`) is rejected.
+
+| Field | Type | Rules |
+|---|---|---|
+| `id`, `title`, `body` | string | as for every section; `body` is the prompt |
+| `kind` | `"findMistake"` | |
+| `code` | object | `language` `"html"` or `"json"`, `variant` `"bad"`, `source`, optional `realWorld`; no `expectedOutput`, no `explanation` |
+| `mistake` | Mistake | |
+
+Mistake:
+
+| Field | Type | Rules |
+|---|---|---|
+| `line` | int | 1-based, within the snippet (lines counted as the code card shows them, trailing blank lines dropped); must be one of `changedLines`. For `validator`, also the line the checker reports the error on |
+| `explanation` | string | non-empty; why that line is wrong |
+| `checkedBy` | `"validator"` \| `"review"` | `validator`: CI proves it with the W3C Nu HTML checker or Python's JSON parser; `review`: a readability mistake, checked by the reviewer |
+| `fixed` | string | the full corrected snippet |
+| `changedLines` | int[] | at least one, ascending, no repeats; each a line of `fixed` that differs from the same-numbered line of the snippet (or is added) |
+| `validatorMessage` | string | required and non-empty when `checkedBy` is `validator`, absent otherwise: a fragment of the validator's own error text |
+
+CI (`tool/verify_snippets.dart`) checks every round: for `validator`, the
+validator must report an error on `line` whose message contains
+`validatorMessage`, and for HTML no error on any other line (Python's JSON
+parser reports only its first error); the snippet of a `review` round and
+every `fixed` must have no errors.
 
 ### RealWorld
 
@@ -122,7 +155,7 @@ File: `content/library/<languageId>/<id>.json`
 | `languageId` | string | matches a language profile and the folder name |
 | `title` | string | non-empty |
 | `summary` | string | non-empty, one sentence |
-| `sections` | Section[] | at least one; the same Section shape as lessons, ids `<guideId>.<slug>` |
+| `sections` | Section[] | at least one; the same Section shape as lessons, ids `<guideId>.<slug>`; code `expectedOutput` must be `null` (guide code is not run) |
 
 Each `content/library/<languageId>/` folder must be listed under `assets`
 in `pubspec.yaml`, because Flutter asset folders aren't recursive.
@@ -138,7 +171,7 @@ under `assets` in `pubspec.yaml`.
 
 | Field | Type | Rules |
 |---|---|---|
-| `schemaVersion` | int | `4` |
+| `schemaVersion` | int | `4` (teacher files stay at 4 when lessons move to 5) |
 | `lessonId` | string | an existing lesson's `id`; equals the file name |
 | `sections` | SectionHelp[] | exactly one per section of the lesson, in lesson order |
 | `quiz` | QuestionCoaching[] | exactly one per question of the lesson's quiz, in quiz order |
@@ -149,8 +182,8 @@ under `assets` in `pubspec.yaml`.
 | Field | Type | Rules |
 |---|---|---|
 | `sectionId` | string | a section of this lesson |
-| `hints` | string[] | code sections: 2–3, from a nudge to nearly the answer; other sections: empty |
-| `walkthrough` | Walkthrough[] | code sections: at least 1, in line order, not overlapping; other sections: empty |
+| `hints` | string[] | code and findMistake sections: 2–3, from a nudge to nearly the answer; other sections: empty |
+| `walkthrough` | Walkthrough[] | code and findMistake sections: at least 1, in line order, not overlapping; other sections: empty |
 | `mistakes` | Mistake[] | 0–3 |
 | `questions` | LearnerQuestion[] | 2–4 |
 

@@ -1,8 +1,9 @@
 import 'json_fields.dart';
+import 'planted_mistake.dart';
 import 'real_world_example.dart';
 import 'schema_version.dart';
 
-enum SectionKind { text, checklist, code }
+enum SectionKind { text, checklist, code, findMistake }
 
 /// Languages a code example can be written in, in the order the home page
 /// lists them. Stored and read by [name], so renaming one breaks content.
@@ -28,6 +29,29 @@ enum CodeLanguage {
 }
 
 enum CodeVariant { bad, good }
+
+/// The only languages a `findMistake` round's snippet may be written in.
+const Set<CodeLanguage> findMistakeLanguages = {
+  CodeLanguage.html,
+  CodeLanguage.json,
+};
+
+// The keys a `findMistake` section and its `code` may have; any other key is
+// rejected, so a misplaced `expectedOutput` fails instead of being ignored.
+const Set<String> _findMistakeKeys = {
+  'id',
+  'kind',
+  'title',
+  'body',
+  'code',
+  'mistake',
+};
+const Set<String> _roundCodeKeys = {
+  'language',
+  'variant',
+  'source',
+  'realWorld',
+};
 
 /// One lesson, as described in `docs/contract.md`.
 class Lesson {
@@ -96,6 +120,7 @@ class Section {
     required this.body,
     this.items,
     this.code,
+    this.mistake,
   });
 
   /// Reads one section of a lesson or library guide. Its id must start with
@@ -110,6 +135,9 @@ class Section {
       throw FormatException('Section id must start with "$ownerId."', id);
     }
     final kind = fields.oneOf('kind', SectionKind.values);
+    if (kind == SectionKind.findMistake) {
+      return Section._findMistake(fields, id: id, schemaVersion: schemaVersion);
+    }
     final items = fields.optionalStrings('items');
     final code = fields.optionalObject('code');
 
@@ -137,12 +165,49 @@ class Section {
     );
   }
 
+  /// A find-the-mistake round: a bad snippet in html or json with one
+  /// planted mistake (schemaVersion 5 and later).
+  factory Section._findMistake(
+    JsonFields fields, {
+    required String id,
+    required int schemaVersion,
+  }) {
+    if (schemaVersion < findMistakeSinceVersion) {
+      throw FormatException(
+        '"findMistake" sections need schemaVersion $findMistakeSinceVersion '
+        'or later',
+        id,
+      );
+    }
+    fields.onlyKeys(_findMistakeKeys);
+    final code = CodeExample._fromRoundFields(
+      fields.object('code'),
+      schemaVersion,
+    );
+    return Section(
+      id: id,
+      kind: SectionKind.findMistake,
+      title: fields.string('title'),
+      body: fields.string('body'),
+      code: code,
+      mistake: PlantedMistake.fromFields(
+        fields.object('mistake'),
+        snippet: code.source,
+      ),
+    );
+  }
+
   final String id;
   final SectionKind kind;
   final String title;
   final String body;
   final List<String>? items;
+
+  /// The example for code sections, or the snippet for `findMistake` ones.
   final CodeExample? code;
+
+  /// The planted mistake; present exactly on `findMistake` sections.
+  final PlantedMistake? mistake;
 
   /// Whether this is a good version in a language other than [focus]. Bad
   /// versions never count: the contrast is the point of the lesson.
@@ -166,14 +231,7 @@ class CodeExample {
   });
 
   factory CodeExample._fromFields(JsonFields fields, int schemaVersion) {
-    final language = fields.oneOf('language', CodeLanguage.values);
-    if (schemaVersion < language.sinceVersion) {
-      throw FormatException(
-        '"${language.name}" needs schemaVersion ${language.sinceVersion} '
-        'or later',
-        schemaVersion,
-      );
-    }
+    final language = _language(fields, schemaVersion);
     return CodeExample(
       language: language,
       variant: fields.oneOf('variant', CodeVariant.values),
@@ -187,14 +245,56 @@ class CodeExample {
     );
   }
 
+  /// A `findMistake` round's snippet: always the bad variant in html or
+  /// json, with no output or explanation (the mistake explains itself).
+  factory CodeExample._fromRoundFields(JsonFields fields, int schemaVersion) {
+    fields.onlyKeys(_roundCodeKeys);
+    final language = _language(fields, schemaVersion);
+    if (!findMistakeLanguages.contains(language)) {
+      throw FormatException(
+        'A findMistake snippet must be html or json',
+        language.name,
+      );
+    }
+    if (fields.oneOf('variant', CodeVariant.values) != CodeVariant.bad) {
+      throw const FormatException('A findMistake snippet must be "bad"');
+    }
+    return CodeExample(
+      language: language,
+      variant: CodeVariant.bad,
+      source: fields.string('source'),
+      expectedOutput: null,
+      explanation: null,
+      realWorld: RealWorldExample.optionalFrom(
+        fields,
+        schemaVersion: schemaVersion,
+      ),
+    );
+  }
+
   final CodeLanguage language;
   final CodeVariant variant;
   final String source;
 
   /// Exact stdout, verified in CI. `null` when the snippet is a fragment.
   final String? expectedOutput;
-  final String explanation;
+
+  /// Why the code is bad or good. `null` only for a `findMistake` round's
+  /// snippet, which its `mistake` explains instead.
+  final String? explanation;
 
   /// Shown after the reveal, when the lesson has one.
   final RealWorldExample? realWorld;
+}
+
+CodeLanguage _language(JsonFields fields, int schemaVersion) {
+  final language = fields.oneOf('language', CodeLanguage.values);
+  if (schemaVersion < language.sinceVersion) {
+    throw FormatException(
+      '"${language.name}" needs schemaVersion ${language.sinceVersion} '
+      'or later',
+      schemaVersion,
+    );
+  }
+  return language;
 }

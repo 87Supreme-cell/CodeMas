@@ -11,6 +11,7 @@ import '../../../domain/models/teacher_notes.dart';
 import '../../../utils/clock.dart';
 import '../../../utils/command.dart';
 import '../../../utils/result.dart';
+import 'mistake_round.dart';
 
 class LessonViewModel extends ChangeNotifier {
   LessonViewModel({
@@ -57,6 +58,9 @@ class LessonViewModel extends ChangeNotifier {
   Map<String, String> _predictions = const {};
   Set<String> _revealed = const {};
 
+  /// The line tapped in each played find-the-mistake round, by section id.
+  Map<String, int> _tappedLines = const {};
+
   /// Progress writes run one after another. They're queued, not dropped,
   /// because several sections can be built in the same frame. A failed
   /// write is recovered so it never blocks the ones that follow.
@@ -99,6 +103,22 @@ class LessonViewModel extends ChangeNotifier {
     _revealed = Set.unmodifiable({..._revealed, sectionId});
     notifyListeners();
     markSectionViewed(sectionId);
+  }
+
+  /// The state of the find-the-mistake round in [section], which must have
+  /// a `mistake`.
+  MistakeRound roundFor(Section section) => MistakeRound(
+        mistakeLine: section.mistake!.line,
+        tappedLine: _tappedLines[section.id],
+      );
+
+  /// Plays the round in [section]: the first tap locks it, reveals the
+  /// answer and records the section as viewed; later taps are ignored.
+  void tapLine(Section section, int line) {
+    if (_tappedLines.containsKey(section.id)) return;
+    _tappedLines = Map.unmodifiable({..._tappedLines, section.id: line});
+    notifyListeners();
+    markSectionViewed(section.id);
   }
 
   /// Records [sectionId] as viewed, for progress. Queued so a failed write

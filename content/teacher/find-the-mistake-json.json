@@ -1,0 +1,621 @@
+{
+  "schemaVersion": 4,
+  "lessonId": "find-the-mistake-json",
+  "sections": [
+    {
+      "sectionId": "find-the-mistake-json.intro",
+      "hints": [],
+      "walkthrough": [],
+      "mistakes": [
+        {
+          "mistake": "Thinking every JSON mistake will make a program crash or show an error.",
+          "why": "Some do, when a parser can't read the file at all. Others are perfectly legal JSON that still leads a program, or a person, to the wrong conclusion, which this lesson also trains you to catch."
+        }
+      ],
+      "questions": [
+        {
+          "question": "What's the difference between the two kinds of mistake in this lesson?",
+          "answer": "Some break the file so a JSON parser refuses to read it at all. Others are legal JSON that still confuses a person or the program using it, like a date written in a format two countries read differently."
+        },
+        {
+          "question": "Why doesn't JSON allow single quotes?",
+          "answer": "JSON has exactly one rule for how a string looks: double quotes. That means any program, written in any language, reads a JSON file the same way; allowing some values to use single quotes would leave every parser guessing."
+        },
+        {
+          "question": "If I only get one tap per round, what should I check first?",
+          "answer": "Check every key and value against JSON's exact rules, quotes, and the spelling of true, false and null, before asking whether the value itself makes sense. CI plants exactly one mistake per round, so a rule-breaking line always comes first."
+        }
+      ]
+    },
+    {
+      "sectionId": "find-the-mistake-json.unquoted-key",
+      "hints": [
+        "Compare how each key is written: id, name, level, isOnline.",
+        "id, level and isOnline are each wrapped in double quotes as their key. Check whether name is too.",
+        "Line 3 is the one the parser stops on: look closely at how its key is written."
+      ],
+      "walkthrough": [
+        {
+          "lines": [1, 1],
+          "text": "Line 1 opens the object that will hold everything about this player. Every key that follows describes one fact about them, like their id or their level."
+        },
+        {
+          "lines": [2, 3],
+          "text": "Line 2 stores the player's numeric id, a plain number with no quotes needed. Line 3 is meant to store the player's name, the next fact about them."
+        },
+        {
+          "lines": [4, 6],
+          "text": "Lines 4 and 5 record the player's level and whether they're currently online, each written as its own key and value. Line 6 closes the object that the lines above it built up."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Assuming a missing comma is the problem because the file looks broken.",
+          "why": "This round has exactly one mistake, and it's about how a key is written, not punctuation between entries; every comma here is in the right place."
+        }
+      ],
+      "questions": [
+        {
+          "question": "Why does the server reject the whole profile instead of just skipping the bad key?",
+          "answer": "A JSON parser reads the file as one connected structure. The moment it hits something it can't make sense of, it has no safe way to guess what was meant, so it stops and reports an error instead of reading on."
+        },
+        {
+          "question": "Is a bare key like name ever valid JSON?",
+          "answer": "No. JSON has exactly one way to write a key: inside double quotes. Some programming languages, including JavaScript, allow a bare word as a key, which is likely where this mistake came from."
+        },
+        {
+          "question": "How do I know it's the key and not the value that's wrong?",
+          "answer": "Look at what's inside quotes already. \"Ada\" has its quotes; it's the word right before the colon, sitting outside any quotes at all, that breaks the rule."
+        }
+      ]
+    },
+    {
+      "sectionId": "find-the-mistake-json.single-quoted-string",
+      "hints": [
+        "Every value here is either a quoted piece of text or a plain number. Check that each quoted value uses the JSON kind of quotes.",
+        "name, street and postcode are all in double quotes. Look at what kind of quotes wrap the value on the city line.",
+        "Line 4 is the one to tap: look at the quote marks around its value."
+      ],
+      "walkthrough": [
+        {
+          "lines": [1, 1],
+          "text": "Line 1 opens the address object that the checkout is about to send to the courier. Everything that follows is one part of where the parcel should go."
+        },
+        {
+          "lines": [2, 3],
+          "text": "Line 2 names the recipient, and line 3 gives the street. Both are ordinary pieces of text, so each sits inside double quotes."
+        },
+        {
+          "lines": [4, 6],
+          "text": "Line 4 is meant to record the city. Line 5 gives the postcode, and line 6 closes the object once every part of the address is in."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Thinking single and double quotes are interchangeable because both are \"quotes\".",
+          "why": "Many languages accept either, but JSON defines a string as text inside double quotes specifically; a single-quoted value isn't a JSON string at all, so the parser can't find a value it recognises."
+        }
+      ],
+      "questions": [
+        {
+          "question": "Why does the whole delivery request fail because of one city name?",
+          "answer": "The parser reads top to bottom and stops at the first thing it can't parse. Everything after that point, even the correct postcode, never gets read, because the file as a whole no longer matches JSON's rules."
+        },
+        {
+          "question": "Could I fix this by using single quotes everywhere instead?",
+          "answer": "No. JSON strings must be double-quoted; there's no valid all-single-quotes version of JSON. The fix is to change the one quoted value, not to change every other line to match it."
+        }
+      ]
+    },
+    {
+      "sectionId": "find-the-mistake-json.python-true",
+      "hints": [
+        "JSON has its own spelling for a yes/no value. Check whether this file uses it consistently.",
+        "true and false in JSON are always written in lowercase. Look at how the value on the inStock line is capitalized.",
+        "Line 5 is the one the parser stops on: check the capital letter at the start of its value."
+      ],
+      "walkthrough": [
+        {
+          "lines": [1, 1],
+          "text": "Line 1 opens the object describing one product in the catalogue. Every line after it fills in one detail about that product."
+        },
+        {
+          "lines": [2, 4],
+          "text": "Line 2 gives the product's stock code, line 3 its title, and line 4 its price as a plain number."
+        },
+        {
+          "lines": [5, 6],
+          "text": "Line 5 is meant to say whether the product is currently in stock. Line 6 closes the object once every detail has been listed."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Assuming the parser understands a capitalized word because it clearly means the same thing as the lowercase one.",
+          "why": "A JSON parser only recognises the exact lowercase spellings true, false and null as values; anything else, however obvious its meaning to a person, isn't a value it knows how to read."
+        }
+      ],
+      "questions": [
+        {
+          "question": "Where would a capitalized true even come from?",
+          "answer": "Python spells its own true value True, with a capital letter. This file looks like it was built by joining Python text together instead of using a proper JSON library, which would have written true automatically."
+        },
+        {
+          "question": "Does this mean numbers or text could be capitalized wrong too?",
+          "answer": "Numbers like 8.5 don't have letters to capitalize, and text values are already inside quotes, so this slip only affects true, false and null, the three bare, unquoted words JSON defines."
+        }
+      ]
+    },
+    {
+      "sectionId": "find-the-mistake-json.single-quoted-key",
+      "hints": [
+        "Every key in this file should be written the same way. Check each one in turn.",
+        "theme, fontSize and notifications are each wrapped in double quotes as their key. Is the language key wrapped the same way?",
+        "Line 4 is the one to tap: look at the quote marks around its key."
+      ],
+      "walkthrough": [
+        {
+          "lines": [1, 1],
+          "text": "Line 1 opens the object holding this app's settings. Each line after it is one setting the app reads when it starts."
+        },
+        {
+          "lines": [2, 3],
+          "text": "Line 2 records which theme is selected, and line 3 records the chosen font size, both written as ordinary key and value pairs."
+        },
+        {
+          "lines": [4, 6],
+          "text": "Line 4 is meant to record the selected language. Line 5 records whether notifications are turned on, and line 6 closes the settings object."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Thinking this is the same kind of mistake as an unquoted key, so it needs quotes added rather than changed.",
+          "why": "Both are quoting mistakes, but the fix is different for each: an unquoted key needs quotes added, while a key quoted the wrong way needs its quotes changed to double, not just added on top."
+        }
+      ],
+      "questions": [
+        {
+          "question": "Why does one wrongly quoted key stop the app reading every setting?",
+          "answer": "The settings file is one JSON object. The parser has to make sense of the whole thing before it can hand back any of it, so one line it can't parse means none of the settings load, and the app falls back to defaults."
+        },
+        {
+          "question": "How would I catch this before shipping a hand-edited file?",
+          "answer": "Run it through a JSON validator, or just try loading it the way the app will. Either would report the exact line, the way this round does."
+        }
+      ]
+    },
+    {
+      "sectionId": "find-the-mistake-json.cryptic-key",
+      "hints": [
+        "This file is valid JSON; nothing here breaks a JSON rule. The problem is what a reader can tell from it.",
+        "orderId, customerName, items and isPaid all say exactly what they hold. Is there a key that doesn't?",
+        "The key on line 5 is the one to tap: on its own, it could mean almost anything."
+      ],
+      "walkthrough": [
+        {
+          "lines": [1, 1],
+          "text": "Line 1 opens the object describing one food order. Each line after it records one fact the app needs about that order."
+        },
+        {
+          "lines": [2, 4],
+          "text": "Line 2 gives the order's ID number, line 3 the customer's name, and line 4 the list of items they ordered."
+        },
+        {
+          "lines": [5, 7],
+          "text": "Line 5 stores a number about the order, and line 6 records whether it's been paid for. Line 7 closes the object once every fact is in."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Assuming a short key name is fine as long as the person who wrote it knows what it means.",
+          "why": "JSON is read by whoever's code receives it next, often someone who never saw it being written. A key has to carry its own meaning, because there's no one standing by to explain it."
+        }
+      ],
+      "questions": [
+        {
+          "question": "If a short key is valid JSON, why is it marked as a mistake at all?",
+          "answer": "The parser only checks the shape of the file, not whether it makes sense. This round's mistake is one CI can't catch by running a parser: a person, the reviewer here, has to judge whether a key actually communicates what it holds."
+        },
+        {
+          "question": "What makes a name like deliveryMinutes better than a single letter?",
+          "answer": "It says two things a single letter doesn't: what the number is, a delivery time, and what unit it's in, minutes. Anyone reading it later can use the value correctly without guessing or hunting through code."
+        }
+      ]
+    },
+    {
+      "sectionId": "find-the-mistake-json.number-as-string",
+      "hints": [
+        "This file is valid JSON throughout. Look instead at how each value is typed, not at the punctuation.",
+        "basketId and item are text, and quotes make sense for them. Does the quantity need to be text too?",
+        "Line 4 is the one to tap: check the quotes around the quantity."
+      ],
+      "walkthrough": [
+        {
+          "lines": [1, 1],
+          "text": "Line 1 opens the object describing one shopping basket. Each line after it records one detail about what's in it."
+        },
+        {
+          "lines": [2, 3],
+          "text": "Line 2 gives the basket its own ID, and line 3 names the item inside it, both ordinary pieces of text."
+        },
+        {
+          "lines": [4, 7],
+          "text": "Line 4 is meant to record how many of that item are in the basket. Lines 5 and 6 give the price and currency, and line 7 closes the object."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Thinking a value in quotes and the same value without quotes are handled the same way once a program reads them.",
+          "why": "A JSON parser hands back a string of text for a quoted value and a number for one without quotes, and those two types behave differently the moment code tries to do arithmetic with them."
+        }
+      ],
+      "questions": [
+        {
+          "question": "What actually goes wrong if the quantity stays a string?",
+          "answer": "Code that adds to it, like a plus button, may use the + operator meant for numbers. In JavaScript, that operator joins strings instead of adding them, so \"2\" plus 1 gives the text \"21\", not the number 3."
+        },
+        {
+          "question": "But basketId is also text in quotes. Why is that fine?",
+          "answer": "basketId is an identifier, not a quantity: nothing ever adds it to another number. Whether to quote a value depends on how it's used, not just whether it happens to look like digits."
+        }
+      ]
+    },
+    {
+      "sectionId": "find-the-mistake-json.yes-no-boolean",
+      "hints": [
+        "This file is valid JSON. Look at which values are JSON's own true or false and which are just text that reads like an answer.",
+        "email and joinedYear are the right kind of value for what they hold. Is the isSubscribed value?",
+        "Line 4 is the one to tap: look at what kind of value answers a yes-or-no question here."
+      ],
+      "walkthrough": [
+        {
+          "lines": [1, 1],
+          "text": "Line 1 opens the object describing one user's email preferences. Each line after it records one fact the email tool will read."
+        },
+        {
+          "lines": [2, 3],
+          "text": "Line 2 gives the user's ID number, and line 3 gives their email address, each an ordinary JSON value."
+        },
+        {
+          "lines": [4, 6],
+          "text": "Line 4 is meant to say whether the user wants the newsletter. Line 5 records the year they joined, and line 6 closes the object."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Assuming any code that checks this value will treat the word \"no\" as meaning false.",
+          "why": "A plain if check in JavaScript or Python treats any non-empty string as true, including the string \"no\", so a check written as if it were a real yes-or-no value quietly does the opposite of what its name suggests."
+        }
+      ],
+      "questions": [
+        {
+          "question": "Doesn't \"no\" clearly mean false to whoever reads the file?",
+          "answer": "It's clear to a person, but code doesn't read English. A check like if (user.isSubscribed) only asks whether the value is present and non-empty, and \"no\" answers yes to that question."
+        },
+        {
+          "question": "What if the file used 0 and 1 instead?",
+          "answer": "Those are numbers, and 0 does mean false in a plain check, so that would work, almost by accident. Real true and false say what they mean directly, so nobody has to remember which number stands for which answer."
+        }
+      ]
+    },
+    {
+      "sectionId": "find-the-mistake-json.ambiguous-date",
+      "hints": [
+        "This file is valid JSON throughout. Look at whether every reader would understand a value the same way.",
+        "bookingId, guest and nights are unambiguous. Is the check-in date?",
+        "Line 4 is the one to tap: look at the order the date's numbers are written in."
+      ],
+      "walkthrough": [
+        {
+          "lines": [1, 1],
+          "text": "Line 1 opens the object describing one hotel booking. Each line after it records one detail about that booking."
+        },
+        {
+          "lines": [2, 3],
+          "text": "Line 2 gives the booking its own ID, and line 3 names the guest, each written as an ordinary string."
+        },
+        {
+          "lines": [4, 6],
+          "text": "Line 4 is meant to record when the guest checks in. Line 5 gives the number of nights booked, and line 6 closes the object."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Assuming a date written with slashes is automatically clear because it's a common format.",
+          "why": "A slash-separated date is common, but which part is the day and which is the month depends on the country reading it. JSON has no date type to enforce an order, so the format itself has to remove the ambiguity."
+        }
+      ],
+      "questions": [
+        {
+          "question": "Why does JSON have no date type?",
+          "answer": "JSON only defines a few kinds of value: strings, numbers, true, false, null, objects and arrays. A date is written as one of those, usually a string, and it's up to whoever designs the data to pick a format everyone reading it agrees on."
+        },
+        {
+          "question": "Why does a year-month-day order avoid the problem?",
+          "answer": "That order only has one sensible reading, since no country puts the year in the middle. It also sorts correctly as plain text, which a day-month-year date doesn't."
+        }
+      ]
+    },
+    {
+      "sectionId": "find-the-mistake-json.checklist",
+      "hints": [],
+      "walkthrough": [],
+      "mistakes": [
+        {
+          "mistake": "Treating this checklist as only useful for JSON you write yourself.",
+          "why": "It matters just as much when you're reading someone else's JSON: running through the same list tells you which lines to trust and which to double-check."
+        }
+      ],
+      "questions": [
+        {
+          "question": "Do I need to check every item every time?",
+          "answer": "For a short file, yes, it takes seconds. For a long one, check quotes and the spelling of true, false and null first, since those are what stop a parser reading the file at all."
+        },
+        {
+          "question": "Why does the list mention documenting an exception, like money as a string?",
+          "answer": "Sometimes a rule is broken on purpose, such as keeping money exact by sending it as text. The list isn't against exceptions, only against silent ones nobody explained."
+        },
+        {
+          "question": "Is a naming style, like camelCase, really a mistake if the JSON still works?",
+          "answer": "It won't stop a parser, so it's a review-style issue like the ones in the later rounds: valid JSON that's still harder to work with when key names don't follow one consistent pattern."
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "questionId": "q1",
+      "choices": [
+        {
+          "choiceId": "a",
+          "tempting": "Every value here does have some kind of quote mark around it, so it can look properly quoted at a glance. The trouble is that single quotes never count as JSON's double quotes, on a key or a value.",
+          "reread": "find-the-mistake-json.single-quoted-key"
+        },
+        {
+          "choiceId": "b",
+          "tempting": "Leaving the key bare looks like plenty of code you've seen in JavaScript objects, where it's perfectly normal. JSON is stricter than that and always requires a key in double quotes.",
+          "reread": "find-the-mistake-json.unquoted-key"
+        },
+        {
+          "choiceId": "d",
+          "tempting": "The key is properly double-quoted here, so it's easy to check only that one. But the value still uses single quotes, which JSON strings never allow.",
+          "reread": "find-the-mistake-json.single-quoted-string"
+        }
+      ]
+    },
+    {
+      "questionId": "q2",
+      "choices": [
+        {
+          "choiceId": "a",
+          "tempting": "To a person, True obviously means true, so it's tempting to assume a parser is just as forgiving. A JSON parser only recognises the exact lowercase word true and doesn't translate near misses.",
+          "reread": "find-the-mistake-json.python-true"
+        },
+        {
+          "choiceId": "c",
+          "tempting": "True does look like ordinary text, and unquoted text is unusual, so guessing it becomes a string isn't unreasonable. But a bare word that isn't true, false or null isn't anything the parser recognises, so it stops instead of guessing.",
+          "reread": "find-the-mistake-json.python-true"
+        },
+        {
+          "choiceId": "d",
+          "tempting": "Skipping one bad field and reading the rest is what some more forgiving formats or tools do. A JSON parser doesn't do partial reads, so one line it can't parse stops the whole file.",
+          "reread": "find-the-mistake-json.unquoted-key"
+        }
+      ]
+    },
+    {
+      "questionId": "q3",
+      "choices": [
+        {
+          "choiceId": "a",
+          "tempting": "In a lot of everyday contexts, \"2\" and 2 behave close enough that it's easy to assume JSON doesn't care either. A JSON parser hands them back as two different types, text versus a number, and code can treat them very differently.",
+          "reread": "find-the-mistake-json.number-as-string"
+        },
+        {
+          "choiceId": "b",
+          "tempting": "Some tools do convert types automatically in other situations, so expecting the same leniency here is a fair guess. A JSON parser reads exactly what's there: quotes mean a string, and it never changes that into a number on its own.",
+          "reread": "find-the-mistake-json.number-as-string"
+        },
+        {
+          "choiceId": "d",
+          "tempting": "JSON is strict about a lot of things, so guessing there's one more rule here fits that pattern. Digits inside a string are completely ordinary; an order number like \"B-889\" uses them without any problem.",
+          "reread": "find-the-mistake-json.number-as-string"
+        }
+      ]
+    },
+    {
+      "questionId": "q4",
+      "choices": [
+        {
+          "choiceId": "a",
+          "tempting": "\"no\" reads as a clear no to a person, so it's tempting to think the value already says what's needed. A plain if check treats any non-empty string, including \"no\", as true, which quietly flips its meaning.",
+          "reread": "find-the-mistake-json.yes-no-boolean"
+        },
+        {
+          "choiceId": "c",
+          "tempting": "0 does behave like false in a plain check, so this choice gets the behaviour right. The problem is the key sub, which is too short to tell a later reader what it's subscribed to.",
+          "reread": "find-the-mistake-json.cryptic-key"
+        },
+        {
+          "choiceId": "d",
+          "tempting": "false is JSON's actual keyword, so putting the word false right there looks like it should work. Wrapping it in quotes turns it back into a non-empty string, which is still true in a plain check, just like \"no\".",
+          "reread": "find-the-mistake-json.yes-no-boolean"
+        }
+      ]
+    },
+    {
+      "questionId": "q5",
+      "choices": [
+        {
+          "choiceId": "a",
+          "tempting": "JSON really does have strict rules about quotes and capitalization elsewhere, so guessing there's a similar rule for dashes fits that pattern. JSON has no date type at all, so any text, dashes or slashes, is equally valid as a string.",
+          "reread": "find-the-mistake-json.ambiguous-date"
+        },
+        {
+          "choiceId": "b",
+          "tempting": "The two dates are actually the same length once you count the characters, so this one's easy to rule out on a second look. Length was never the reason one format is preferred over the other.",
+          "reread": "find-the-mistake-json.ambiguous-date"
+        },
+        {
+          "choiceId": "d",
+          "tempting": "Some characters, like an unescaped double quote, really aren't allowed inside a JSON string, so guessing slashes join that list isn't unreasonable. A slash is ordinary text and causes no problem for the parser.",
+          "reread": "find-the-mistake-json.ambiguous-date"
+        }
+      ]
+    }
+  ],
+  "session": {
+    "start": "welcome",
+    "steps": [
+      {
+        "id": "welcome",
+        "kind": "say",
+        "text": "Let's practise spotting the one planted mistake in a piece of JSON. Some mistakes make a parser reject the file outright; others are perfectly legal JSON that still misleads whoever reads it. We'll look at one of each kind.",
+        "next": "show-round1"
+      },
+      {
+        "id": "show-round1",
+        "kind": "say",
+        "text": "Here's a player profile a game sends to its server. Read each key and value the way the server's parser would, checking it against JSON's exact rules.",
+        "next": "ask-round1",
+        "sectionId": "find-the-mistake-json.unquoted-key",
+        "lines": [1, 6]
+      },
+      {
+        "id": "ask-round1",
+        "kind": "ask",
+        "text": "Which line does the parser choke on?",
+        "choices": [
+          {
+            "text": "Line 3, because name has no quotes around it",
+            "correct": true,
+            "reaction": "Right. Every key in JSON needs double quotes, and name doesn't have them.",
+            "next": "reveal-round1"
+          },
+          {
+            "text": "Line 2, because ids shouldn't be plain numbers",
+            "correct": false,
+            "reaction": "Numbers are perfectly normal JSON values; id: 7 isn't what trips the parser up here.",
+            "next": "branch-round1-a"
+          },
+          {
+            "text": "Line 5, because true has no quotes",
+            "correct": false,
+            "reaction": "true is meant to be written bare, with no quotes, so that line is actually correct.",
+            "next": "branch-round1-b"
+          }
+        ]
+      },
+      {
+        "id": "branch-round1-a",
+        "kind": "say",
+        "text": "Check each key against the same question: is it wrapped in double quotes? id, level and isOnline all are. Only one key in this file isn't: name, on line 3.",
+        "next": "reveal-round1"
+      },
+      {
+        "id": "branch-round1-b",
+        "kind": "say",
+        "text": "You're right that true has no quotes, and that's exactly how JSON writes it. Now look for the one key, not value, that's missing its quotes instead.",
+        "next": "reveal-round1"
+      },
+      {
+        "id": "reveal-round1",
+        "kind": "say",
+        "text": "That's the mistake: name on line 3 has no quotes around it, so the parser can't recognise it as a key and stops right there. The fix just adds them. Now let's look at a mistake that doesn't stop a parser at all.",
+        "next": "show-round2"
+      },
+      {
+        "id": "show-round2",
+        "kind": "say",
+        "text": "Here's a newsletter preferences file. Unlike the last one, every single line here follows JSON's rules exactly. Read it first the way a parser would, then the way a person would.",
+        "next": "ask-round2-parser",
+        "sectionId": "find-the-mistake-json.yes-no-boolean",
+        "lines": [1, 6]
+      },
+      {
+        "id": "ask-round2-parser",
+        "kind": "ask",
+        "text": "Does a JSON parser reject any line in this file?",
+        "choices": [
+          {
+            "text": "No, every line here is valid JSON",
+            "correct": true,
+            "reaction": "Right. Nothing here breaks a JSON rule, so a parser would wave this whole file straight through.",
+            "next": "ask-round2-predict"
+          },
+          {
+            "text": "Yes, line 4 is invalid because \"no\" isn't a JSON keyword",
+            "correct": false,
+            "reaction": "\"no\" is a perfectly ordinary, valid JSON string. The parser has no complaint with it at all.",
+            "next": "branch-round2-a"
+          },
+          {
+            "text": "Yes, line 1 is invalid because userId isn't in quotes",
+            "correct": false,
+            "reaction": "userId is the key there, and it's in double quotes, exactly like every other key in this file.",
+            "next": "branch-round2-b"
+          }
+        ]
+      },
+      {
+        "id": "branch-round2-a",
+        "kind": "say",
+        "text": "JSON only cares that a string sits inside double quotes; it doesn't judge what the text inside says. \"no\" satisfies that rule just as well as \"yes\" would.",
+        "next": "ask-round2-predict"
+      },
+      {
+        "id": "branch-round2-b",
+        "kind": "say",
+        "text": "Run through the keys again: userId, email, isSubscribed, joinedYear. Each one is wrapped in double quotes, so there's no quoting problem on any key here.",
+        "next": "ask-round2-predict"
+      },
+      {
+        "id": "ask-round2-predict",
+        "kind": "ask",
+        "text": "So this file is valid JSON. Before I reveal it: which line would you flag as still misleading, and why?",
+        "choices": [
+          {
+            "text": "Line 4, because isSubscribed is stored as text, not true or false",
+            "correct": true,
+            "reaction": "That's it. \"no\" is a string, not JSON's own false, and that difference matters once code checks it.",
+            "next": "reveal-round2"
+          },
+          {
+            "text": "Line 3, because an email address shouldn't need quotes",
+            "correct": false,
+            "reaction": "email is ordinary text like any other JSON string; it needs its quotes exactly as written.",
+            "next": "branch-round2-c"
+          },
+          {
+            "text": "Line 5, because 2024 should be written as text",
+            "correct": false,
+            "reaction": "A year used as a plain number is exactly right; quoting it would turn a number into a string for no reason.",
+            "next": "branch-round2-d"
+          }
+        ]
+      },
+      {
+        "id": "branch-round2-c",
+        "kind": "say",
+        "text": "Go value by value: userId is a number, email and isSubscribed are strings, joinedYear is a number. Only one of those types doesn't match what the value is actually meant to answer.",
+        "next": "reveal-round2"
+      },
+      {
+        "id": "branch-round2-d",
+        "kind": "say",
+        "text": "2024 being a bare number is correct; nothing about a year needs quotes. Look instead at the line meant to answer a plain yes-or-no question.",
+        "next": "reveal-round2"
+      },
+      {
+        "id": "reveal-round2",
+        "kind": "say",
+        "text": "isSubscribed holds the text \"no\", not JSON's own false. In JavaScript and Python, a plain if check treats any non-empty string, \"no\" included, as true, so code built that way could email someone who opted out.",
+        "next": "wrap-up"
+      },
+      {
+        "id": "wrap-up",
+        "kind": "end",
+        "text": "You can now tell apart two kinds of JSON mistake: one a parser refuses outright, and one that's perfectly legal JSON but still says the wrong thing. Checking both is how you read JSON well."
+      }
+    ]
+  }
+}

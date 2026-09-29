@@ -9,7 +9,7 @@
       "mistakes": [],
       "questions": [
         {
-          "question": "Why show the same task in six languages?",
+          "question": "Why show the same task in so many languages?",
           "answer": "Because the idea stays the same while the spelling changes. Once you know what the code is trying to do, find a tenant and handle the case where there isn't one, you can match each language's words to that idea instead of decoding everything from scratch."
         },
         {
@@ -18,7 +18,7 @@
         },
         {
           "question": "Why is a missing value such a big deal?",
-          "answer": "Code that assumes a value is there works fine until the day it isn't. Then it either crashes or quietly shows something wrong. Good languages make you say, in the code, what happens when the value is missing, so that day is planned for."
+          "answer": "Code that assumes a value is there works fine until the day it isn't. Then it either crashes or quietly shows something wrong. Good code says, and many languages make you say, in the code, what happens when the value is missing, so that day is planned for."
         }
       ]
     },
@@ -357,19 +357,127 @@
       ]
     },
     {
+      "sectionId": "missing-values.csharp",
+      "hints": [
+        "Start with line 2. What does the question mark after Tenant say about the value?",
+        "GetValueOrDefault on line 13 gives back null, C#'s word for \"no value here\", when the ID isn't in the dictionary. Which ID is stored on line 1, and which one does line 2 ask for?",
+        "Only 42 is stored and line 2 asks for 7, so tenant is null and line 5, inside the is null branch, runs."
+      ],
+      "walkthrough": [
+        {
+          "lines": [1, 1],
+          "text": "tenants is a Dictionary, C#'s lookup table from each key (here an ID) to its value, holding one tenant under ID 42. var lets C# work out the type from the right-hand side."
+        },
+        {
+          "lines": [2, 2],
+          "text": "Tenant? reads as \"a Tenant, or null\". FindTenant is asked for ID 7, which isn't in the dictionary, so tenant is null here."
+        },
+        {
+          "lines": [3, 10],
+          "text": "if (tenant is null) gives the missing case its own clear message. tenant.Name is read only in the else branch; with Nullable on, the compiler warns about any line that reads it before a null check."
+        },
+        {
+          "lines": [12, 13],
+          "text": "FindTenant is written after the lines that use it, which C# allows because the compiler reads the whole file first. Its return type Tenant? tells the truth, because GetValueOrDefault gives null for a missing ID instead of failing."
+        },
+        {
+          "lines": [15, 15],
+          "text": "This one line declares Tenant as a record, a small data type, with an Id and a Name. Both are set when a tenant is created and can't be changed afterwards."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Thinking the compiler refuses to build the program if tenant.Name is used without a check.",
+          "why": "With Nullable on, C# gives a warning, not an error. The warning points at the risky line, but it's the is null check on line 3 that keeps the program safe when it runs."
+        },
+        {
+          "mistake": "Thinking line 2 can't call FindTenant because it's defined further down.",
+          "why": "A function can be written anywhere among a C# program's statements, because the compiler reads the whole file before running it, so calling one before it appears is fine. Types, like the record at the bottom, must come after all the statements."
+        }
+      ],
+      "questions": [
+        {
+          "question": "What does Nullable on mean?",
+          "answer": "It's a project setting that makes C# track which values may be null. A type with a ? after it, like Tenant?, may be null; a type without one may not, and the compiler warns when code reads a maybe-null value without checking."
+        },
+        {
+          "question": "What is GetValueOrDefault?",
+          "answer": "A dictionary method that returns the value stored under a key, or a default when the key isn't there. For a type like Tenant the default is null. Reading tenants[7] directly would throw an error for a missing ID instead."
+        },
+        {
+          "question": "What do static and => mean on line 12?",
+          "answer": "static means FindTenant can't use variables from the code around it, only what it's given. => is a short way to write a function whose whole body is one expression: the function returns that expression's value."
+        },
+        {
+          "question": "What does the $ before the quotes on line 9 do?",
+          "answer": "It makes the text an interpolated string: anything inside curly brackets is worked out and put into the text. {tenant.Name} becomes the tenant's name and {tenant.Id} its ID."
+        }
+      ]
+    },
+    {
+      "sectionId": "missing-values.sql",
+      "hints": [
+        "Look at the inner query on line 9. Which tenant_id does it ask for?",
+        "Only tenant 42 was added on line 6, so the inner query finds no row. Used in brackets like this, finding no row gives NULL, SQL's word for \"no value here\".",
+        "COALESCE returns the first of its values that isn't NULL. The lookup gave NULL, so the query prints the text on line 10."
+      ],
+      "walkthrough": [
+        {
+          "lines": [1, 4],
+          "text": "This creates a tenants table with two columns. tenant_id is the PRIMARY KEY, so each ID appears at most once, and NOT NULL means every stored tenant must have a name."
+        },
+        {
+          "lines": [6, 6],
+          "text": "One tenant is added: Ada Lopez, with ID 42. Nothing is stored under ID 7."
+        },
+        {
+          "lines": [8, 9],
+          "text": "The inner query in brackets looks for tenant 7 and joins the name and the ID into one piece of text with ||, SQL's operator for joining text. Used in brackets like this, a query that finds no row gives NULL."
+        },
+        {
+          "lines": [10, 11],
+          "text": "COALESCE goes through its values and returns the first one that isn't NULL. The lookup gave NULL, so the clear message on line 10 is printed instead of nothing at all."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Thinking a plain SELECT for a missing ID prints an error.",
+          "why": "It prints nothing: zero rows and no warning. That silence is why this version turns the missing row into NULL and gives it a message."
+        },
+        {
+          "mistake": "Reading NULL as zero or as empty text.",
+          "why": "NULL means there is no value. It isn't 0 and it isn't empty text, which is why COALESCE checks for NULL specifically."
+        }
+      ],
+      "questions": [
+        {
+          "question": "What is NULL?",
+          "answer": "NULL is SQL's way of saying \"no value here\", like None in Python or null in Dart. A column marked NOT NULL, like name here, is never allowed to hold it."
+        },
+        {
+          "question": "What is a subquery?",
+          "answer": "A query inside another query, written in brackets. When it returns one value, the outer query can use it like any other value. If it finds no row, that value is NULL, which COALESCE can then replace with a message."
+        },
+        {
+          "question": "Could I use IS NULL instead?",
+          "answer": "Yes. IS NULL tests whether a value is missing, for example inside a CASE expression that picks a message. COALESCE is a shorter way to say \"use this, or that if it's missing\"."
+        }
+      ]
+    },
+    {
       "sectionId": "missing-values.reading-key",
       "hints": [],
       "walkthrough": [],
       "mistakes": [
         {
           "mistake": "Mixing up the two ideas, for example reading Tenant? as \"can be changed\".",
-          "why": "Each language has one way to say \"might be missing\" and a separate way to say \"can't be changed\". Tenant?, Optional and Option are about missing; final, let, readonly, record and frozen are about change."
+          "why": "Each language has one way to say \"might be missing\" and a separate way to say \"can't be changed\". Tenant?, Optional, Option and NULL are about missing; final, let, readonly, record and frozen are about change."
         }
       ],
       "questions": [
         {
           "question": "What are the two ideas?",
-          "answer": "First: the value might be missing, so the type says so and the caller must check. Second: some values can't be changed once they're made. Every line of the key shows how one language writes both."
+          "answer": "First: the value might be missing, so the type says so and the caller must check. Second: some values can't be changed once they're made. Each line of the key shows how one language writes them; SQL's line shows NOT NULL, a rule that a value can never be missing, in place of 'can't be changed'."
         },
         {
           "question": "Do I need to memorize this table?",
@@ -669,7 +777,7 @@
       {
         "id": "good-frozen",
         "kind": "say",
-        "text": "One more detail at the top. @dataclass(frozen=True) makes Tenant a small record whose fields can't be changed after it's created. \"Might be missing\" and \"can't be changed\" are the two ideas you'll find in every language in this lesson.",
+        "text": "One more detail at the top. @dataclass(frozen=True) makes Tenant a small record whose fields can't be changed after it's created. \"Might be missing\" and \"can't be changed\" are the two ideas you'll find in almost every language in this lesson.",
         "next": "ask-compare",
         "sectionId": "missing-values.python-good",
         "lines": [4, 7]
