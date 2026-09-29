@@ -33,7 +33,7 @@ A preset is data: `id`, `name`, `adapter` (`openAiCompatible` or
 | Google Gemini | openAiCompatible | `https://generativelanguage.googleapis.com/v1beta/openai` | yes (free tier) | a current Flash model; Fetch models |
 | OpenRouter (free models) | openAiCompatible | `https://openrouter.ai/api/v1` | yes (free account) | a `:free` model; Fetch models filtered to `:free` |
 | Groq | openAiCompatible | `https://api.groq.com/openai/v1` | yes (free tier) | Fetch models |
-| Ollama | openAiCompatible, local | `http://localhost:11434/v1` | no | Fetch models (`/api/tags` fallback) |
+| Ollama | openAiCompatible, local | `http://localhost:11434/v1` | no | Fetch models |
 | LM Studio | openAiCompatible, local | `http://localhost:1234/v1` | no | Fetch models |
 | Hugging Face GGUF | openAiCompatible, local | set by the runtime chosen | no | the GGUF file picked |
 | Custom | openAiCompatible | typed | optional | typed or fetched |
@@ -84,9 +84,8 @@ shown in words on the picker.
 Built by `GroundingBuilder`, scoped to the section so it fits small local
 models (target under 4,000 tokens, estimated at 4 characters per token):
 
-- The current section: title, body, and its code in the learner's language
-  (bad and good versions where both exist), with the CI-verified expected
-  output. For a findMistake section, the snippet only until the learner
+- The current section: title, body, its code (each section holds one
+  example) and the CI-verified expected output. For a findMistake section, the snippet only until the learner
   has answered the round; after that, also the planted mistake and the
   fix. Before the answer, the prompt adds a rule: give hints, never name
   the line or the mistake (the same limit the offline hints follow).
@@ -95,9 +94,9 @@ models (target under 4,000 tokens, estimated at 4 characters per token):
 - The learner's language Library reading key: every section with its id.
 - The chat so far, at most 10 turns.
 
-When over the target, the builder drops, in order: other languages' code,
-the reading key's code, the walkthrough. The current section's text and
-its id are never dropped.
+When over the target, the builder drops, in order: the reading key's code,
+the walkthrough, the learner questions, then the reading key itself. The
+current section (text, code, output) and its id are never dropped.
 
 ### System prompt rules
 
@@ -116,7 +115,7 @@ its id are never dropped.
 Beyond box (a paragraph starting `Beyond this lesson:`). Each `[[id]]` is
 checked against the ids that were sent: a valid one becomes a chip ("See:
 <section title>") that scrolls to that lesson section or opens that Library
-guide at the section; an unknown one is removed. Every answer carries the
+guide; an unknown one is removed. Every answer carries the
 line "AI answer. It can be wrong; the lesson is the source of truth."
 
 The reply streams in, with Stop. A provider or proxy that does not stream
@@ -150,10 +149,12 @@ applying.
   preset table, `AiProvider`, `ChatTurn`, `AiError` (sealed:
   `keyRejected`, `modelNotFound`, `rateLimited(retryAfter)`,
   `unreachable(isLocal)`, `timeout`, `badResponse`), `GroundingBuilder`,
-  `AnswerParser` and its segment types, `GgufFile`.
+  `AnswerParser` and its segment types, `GgufFile`. `AiError` also has
+  `notSetUp` and `keyMissing` for a question asked with no usable provider.
 - **Data**:
   - `lib/data/services/ai/`: `ChatClient` (interface: `streamReply`,
-    `listModels`, `testConnection`), `OpenAiCompatibleClient`,
+    `listModels`; Test connection is a one-word `streamReply` run by the
+    provider repository), `OpenAiCompatibleClient`,
     `AnthropicClient`, `SseDecoder`, `HuggingFaceGgufService`.
   - `lib/data/repositories/ai_provider/`: `AiProviderRepository` (saved
     providers and the active id in `shared_preferences`; keys kept apart,
