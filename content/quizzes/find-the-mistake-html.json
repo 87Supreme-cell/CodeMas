@@ -107,7 +107,7 @@
         }
       ],
       "correctChoiceId": "b",
-      "explanation": "An id should name exactly one element. The browser still shows the page, but anything that finds an element by its id gets the first match, so tapping the second label jumps to the wrong box. The validator reports it as a duplicate ID.",
+      "explanation": "An id should name exactly one element. The browser still shows the page, but anything that finds an element by its id gets the first match, so tapping a second label linked with for=\"email\" jumps to the first box. The validator reports it as a duplicate ID.",
       "realWorld": {
         "setting": "Hotel booking form",
         "scenario": "A page copied the guest-name block for a second guest without changing the ids. Tapping \"Second guest name\" puts the cursor in the first guest's box.",
