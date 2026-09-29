@@ -93,4 +93,27 @@ void main() {
     pending.complete(const Result.ok(null));
     await tester.pumpAndSettle();
   });
+
+  // A null onRetry means there is nothing useful a retry could do (e.g. the
+  // lesson has no tutor session at all), so the button is hidden rather than
+  // wired to a no-op.
+  testWidgets('shows the message without Retry when onRetry is null',
+      (tester) async {
+    startLoading();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: LoadStateView(
+          command: command,
+          onRetry: null,
+          errorMessage: 'No session here',
+          builder: (context) => const Text('Content'),
+        ),
+      ),
+    );
+    pending.complete(Result.error(Exception('no session')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('No session here'), findsOneWidget);
+    expect(find.text('Retry'), findsNothing);
+  });
 }

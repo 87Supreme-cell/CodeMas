@@ -7,9 +7,12 @@ import '../../core/themes/app_palette.dart';
 import '../view_models/quiz_viewmodel.dart';
 
 /// Opens the lesson at [sectionId] on top of the quiz, so Back returns to
-/// the quiz with its answers kept.
+/// the quiz with its answers kept. Carries a fresh jump marker, so rereading
+/// the same section twice scrolls to it again both times.
 void rereadSection(BuildContext context, String lessonId, String sectionId) {
-  context.push(Routes.lesson(lessonId, sectionId: sectionId));
+  context.push(
+    Routes.lesson(lessonId, sectionId: sectionId, jump: Routes.newJump()),
+  );
 }
 
 /// Why a wrong choice was tempting, and a way back to the part of the

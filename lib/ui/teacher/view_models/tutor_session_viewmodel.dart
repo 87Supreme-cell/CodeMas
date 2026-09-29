@@ -98,6 +98,14 @@ class TutorSessionViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Whether the load failed because this lesson simply has no tutor
+  /// session yet, rather than because the lesson itself failed to load.
+  /// The session screen uses this to hide Retry, which couldn't help.
+  bool get hasNoSession {
+    final result = load.result;
+    return result is Error<void> && result.error is TeacherNotesNotFound;
+  }
+
   /// The code a say step shows: its `lines` of `sectionId`, or all of it.
   CodeExcerpt? codeFor(SayStep step) {
     final code = _sectionById(step.sectionId)?.code;

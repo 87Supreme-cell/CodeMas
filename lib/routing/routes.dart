@@ -26,10 +26,30 @@ abstract final class Routes {
       '$languagePrefix${language.name}';
 
   /// A lesson, optionally scrolled to [sectionId] once it opens.
-  static String lesson(String lessonId, {String? sectionId}) => Uri(
-        path: '$learn/lesson/$lessonId',
-        queryParameters: sectionId == null ? null : {'section': sectionId},
-      ).toString();
+  ///
+  /// [jump] makes this navigation distinct from any other, even one with
+  /// the same [sectionId]: pass [newJump] when opening a section from a
+  /// place the lesson might already be open in (e.g. the Teacher's "Open in
+  /// the lesson" or the quiz's Reread), so the lesson scrolls to it again
+  /// even if the learner had scrolled away since it was last opened there.
+  /// Deep links and ordinary lesson-card navigation omit it.
+  static String lesson(String lessonId, {String? sectionId, int? jump}) {
+    final params = <String, String>{
+      if (sectionId != null) 'section': sectionId,
+      if (jump != null) 'jump': '$jump',
+    };
+    return Uri(
+      path: '$learn/lesson/$lessonId',
+      queryParameters: params.isEmpty ? null : params,
+    ).toString();
+  }
+
+  static int _nextJump = 0;
+
+  /// A marker for [lesson]'s [jump] parameter, distinct from every other
+  /// call: an increasing counter, so equality alone tells two requests
+  /// apart without depending on the system clock.
+  static int newJump() => _nextJump++;
 
   static String quiz(String lessonId) => '$learn/lesson/$lessonId/quiz';
 

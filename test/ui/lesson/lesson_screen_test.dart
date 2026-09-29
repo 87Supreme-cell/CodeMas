@@ -177,12 +177,14 @@ Future<void> _pump(
   WidgetTester tester,
   LessonViewModel viewModel, {
   String? initialSectionId,
+  String? initialJump,
 }) async {
   await tester.pumpWidget(MaterialApp(
     theme: AppTheme.build(ThemeChoice.fallback),
     home: LessonScreen(
       viewModel: viewModel,
       initialSectionId: initialSectionId,
+      initialJump: initialJump,
     ),
   ));
   await tester.pumpAndSettle();
@@ -270,6 +272,42 @@ void main() {
     expect(rect.top, lessThan(screenHeight));
     expect(session.resume?.sectionId, 'tall.s3');
   });
+  testWidgets(
+      'the same section with a new jump marker scrolls to it again, even '
+      'after scrolling away', (tester) async {
+    final session = FakeSessionRepository();
+    final viewModel = _viewModel(session);
+    await _pump(
+      tester,
+      viewModel,
+      initialSectionId: 'tall.s3',
+      initialJump: '1',
+    );
+    final screenHeight =
+        tester.view.physicalSize.height / tester.view.devicePixelRatio;
+    expect(
+        tester.getRect(find.text('Section three')).top, lessThan(screenHeight));
+
+    // The learner scrolls away from the section.
+    final listScrollable = find.byType(Scrollable).first;
+    tester.state<ScrollableState>(listScrollable).position.jumpTo(0);
+    await tester.pumpAndSettle();
+    expect(find.text('Section three'), findsNothing);
+
+    // Same section, same view model and page, but a new jump marker: scrolls
+    // back to it, unlike an unchanged `?section=` on its own.
+    await _pump(
+      tester,
+      viewModel,
+      initialSectionId: 'tall.s3',
+      initialJump: '2',
+    );
+
+    final rect = tester.getRect(find.text('Section three'));
+    expect(rect.bottom, greaterThan(0));
+    expect(rect.top, lessThan(screenHeight));
+  });
+
   testWidgets(
       'an initial section folded under another language opens the fold and '
       'scrolls to it', (tester) async {

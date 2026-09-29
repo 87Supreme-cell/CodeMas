@@ -10,6 +10,26 @@ import '../../core/ui/settings_button.dart';
 import '../view_models/tutor_session_viewmodel.dart';
 import 'code_lines_view.dart';
 
+/// Asks before starting over: a SnackBar with a "Start over" action, so an
+/// accidental tap on the icon doesn't discard the session. A repeated tap
+/// hides any toast already showing instead of queuing another behind it.
+void _confirmStartOver(BuildContext context, TutorSessionViewModel viewModel) {
+  final messenger = ScaffoldMessenger.of(context);
+  messenger.hideCurrentSnackBar();
+  messenger.showSnackBar(
+    SnackBar(
+      key: const ValueKey('start-over-confirm'),
+      content: const Text(
+        'Start this session over? Your answers so far will be cleared.',
+      ),
+      action: SnackBarAction(
+        label: 'Start over',
+        onPressed: viewModel.startOver,
+      ),
+    ),
+  );
+}
+
 const double _bubbleRadius = 20;
 
 /// Room left on the far side of a message, so the two voices line up on
@@ -36,14 +56,14 @@ class TutorSessionScreen extends StatelessWidget {
               key: const ValueKey('session-start-over'),
               tooltip: 'Start over',
               icon: const Icon(Icons.restart_alt),
-              onPressed: viewModel.startOver,
+              onPressed: () => _confirmStartOver(context, viewModel),
             ),
             const SettingsButton(),
           ],
         ),
         body: LoadStateView(
           command: viewModel.load,
-          onRetry: viewModel.load.execute,
+          onRetry: viewModel.hasNoSession ? null : viewModel.load.execute,
           errorMessage: "This lesson doesn't have a tutor session yet.",
           builder: (context) => ListenableBuilder(
             listenable: viewModel,
@@ -161,7 +181,11 @@ class _TeacherMessage extends StatelessWidget {
                 child: TextButton.icon(
                   key: ValueKey('open-in-lesson-${step.id}'),
                   onPressed: () => context.go(
-                    Routes.lesson(viewModel.lessonId, sectionId: target),
+                    Routes.lesson(
+                      viewModel.lessonId,
+                      sectionId: target,
+                      jump: Routes.newJump(),
+                    ),
                   ),
                   icon: const Icon(Icons.menu_book_outlined),
                   label: const Text('Open in the lesson'),
@@ -303,7 +327,11 @@ class _EndActions extends StatelessWidget {
           OutlinedButton.icon(
             key: const ValueKey('session-see-good'),
             onPressed: () => context.go(
-              Routes.lesson(viewModel.lessonId, sectionId: good.id),
+              Routes.lesson(
+                viewModel.lessonId,
+                sectionId: good.id,
+                jump: Routes.newJump(),
+              ),
             ),
             icon: const Icon(Icons.code),
             label: Text('See it in ${language.label}'),

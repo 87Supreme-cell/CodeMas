@@ -20,6 +20,7 @@ class LessonScreen extends StatelessWidget {
   const LessonScreen({
     required this.viewModel,
     this.initialSectionId,
+    this.initialJump,
     super.key,
   });
 
@@ -27,6 +28,12 @@ class LessonScreen extends StatelessWidget {
 
   /// A section to scroll to once the lesson loads, e.g. from the Resume card.
   final String? initialSectionId;
+
+  /// Changes on every "open this section" navigation that should scroll
+  /// even if [initialSectionId] doesn't (see `Routes.lesson`'s `jump`
+  /// parameter), so re-opening the same section from the Teacher or the
+  /// quiz scrolls to it again after the learner has scrolled away.
+  final String? initialJump;
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -43,16 +50,22 @@ class LessonScreen extends StatelessWidget {
           builder: (context) => _LessonBody(
             viewModel: viewModel,
             initialSectionId: initialSectionId,
+            initialJump: initialJump,
           ),
         ),
       );
 }
 
 class _LessonBody extends StatefulWidget {
-  const _LessonBody({required this.viewModel, this.initialSectionId});
+  const _LessonBody({
+    required this.viewModel,
+    this.initialSectionId,
+    this.initialJump,
+  });
 
   final LessonViewModel viewModel;
   final String? initialSectionId;
+  final String? initialJump;
 
   @override
   State<_LessonBody> createState() => _LessonBodyState();
@@ -96,7 +109,10 @@ class _LessonBodyState extends State<_LessonBody> {
   void didUpdateWidget(_LessonBody oldWidget) {
     super.didUpdateWidget(oldWidget);
     final target = widget.initialSectionId;
-    if (target == null || target == oldWidget.initialSectionId) return;
+    if (target == null) return;
+    final sameRequest = target == oldWidget.initialSectionId &&
+        widget.initialJump == oldWidget.initialJump;
+    if (sameRequest) return;
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await _scrollTo(target);
       _recordCurrentPosition();

@@ -20,7 +20,10 @@ class LoadStateView extends StatefulWidget {
   });
 
   final Command<Object?> command;
-  final VoidCallback onRetry;
+
+  /// Retries the load, or null when a retry couldn't help (e.g. the lesson
+  /// simply has no tutor session): the error view then hides the button.
+  final VoidCallback? onRetry;
   final WidgetBuilder builder;
   final String errorMessage;
 
@@ -46,6 +49,7 @@ class _LoadStateViewState extends State<LoadStateView> {
           final command = widget.command;
           if (command.error) {
             _showingContent = false;
+            final onRetry = widget.onRetry;
             return Center(
               child: Padding(
                 padding: const EdgeInsets.all(24),
@@ -53,11 +57,13 @@ class _LoadStateViewState extends State<LoadStateView> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(widget.errorMessage, textAlign: TextAlign.center),
-                    const SizedBox(height: 16),
-                    FilledButton(
-                      onPressed: widget.onRetry,
-                      child: const Text('Retry'),
-                    ),
+                    if (onRetry != null) ...[
+                      const SizedBox(height: 16),
+                      FilledButton(
+                        onPressed: onRetry,
+                        child: const Text('Retry'),
+                      ),
+                    ],
                   ],
                 ),
               ),

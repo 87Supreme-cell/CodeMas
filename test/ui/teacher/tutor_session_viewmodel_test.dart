@@ -152,4 +152,26 @@ void main() {
     expect(viewModel.load.error, isTrue);
     expect(viewModel.transcript, isEmpty);
   });
+
+  test('hasNoSession is true only when the notes are missing', () async {
+    final withoutNotes =
+        await _loaded(teacher: FakeTeacherRepository(notes: const {}));
+    expect(withoutNotes.hasNoSession, isTrue);
+
+    final withNotes = await _loaded();
+    expect(withNotes.hasNoSession, isFalse);
+  });
+
+  test('hasNoSession is false when the lesson itself failed to load', () async {
+    final viewModel = TutorSessionViewModel(
+      lessonId: 'sample',
+      lessonRepository: FakeLessonRepository(fail: true),
+      teacherRepository: FakeTeacherRepository(),
+      focus: CodeLanguage.dart,
+    );
+    await Future<void>.delayed(Duration.zero);
+
+    expect(viewModel.load.error, isTrue);
+    expect(viewModel.hasNoSession, isFalse);
+  });
 }

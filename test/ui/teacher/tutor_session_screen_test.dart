@@ -13,12 +13,13 @@ import '../../testing/fakes.dart';
 
 Future<TutorSessionViewModel> _pumpSession(
   WidgetTester tester, {
+  FakeLessonRepository? lessons,
   FakeTeacherRepository? teacher,
 }) async {
   setScreenSize(tester, const Size(800, 1400));
   final viewModel = TutorSessionViewModel(
     lessonId: 'sample',
-    lessonRepository: FakeLessonRepository(),
+    lessonRepository: lessons ?? FakeLessonRepository(),
     teacherRepository: teacher ?? FakeTeacherRepository(),
     focus: CodeLanguage.dart,
   );
@@ -114,22 +115,58 @@ void main() {
     expect(find.text('See it in Dart'), findsOneWidget);
   });
 
-  testWidgets('Start over clears the conversation', (tester) async {
+  testWidgets(
+      'Start over asks first, and leaves the transcript alone until '
+      'confirmed', (tester) async {
     await _pumpSession(tester);
     await _tap(tester, 'session-continue');
 
-    await _tap(tester, 'session-start-over');
+    await tester.tap(find.byKey(const ValueKey('session-start-over')));
+    await tester.pump(); // shows the toast without waiting for it to settle
+    await tester.pump(const Duration(milliseconds: 300)); // its entrance
+
+    expect(find.byKey(const ValueKey('start-over-confirm')), findsOneWidget);
+    expect(
+      find.text('Start this session over? Your answers so far will be '
+          'cleared.'),
+      findsOneWidget,
+    );
+    // The transcript is exactly as it was before the tap.
+    expect(find.text('Here is the Dart version. Read the line below.'),
+        findsOneWidget);
+  });
+
+  testWidgets('confirming the Start over toast resets to the first step',
+      (tester) async {
+    await _pumpSession(tester);
+    await _tap(tester, 'session-continue');
+
+    await tester.tap(find.byKey(const ValueKey('session-start-over')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300)); // its entrance
+    await tester.tap(find.text('Start over')); // the SnackBarAction
+    await tester.pumpAndSettle();
 
     expect(find.text('Hi! Let us read this lesson together.'), findsOneWidget);
     expect(find.text('Here is the Dart version. Read the line below.'),
         findsNothing);
   });
 
-  testWidgets('says so when the lesson has no tutor session', (tester) async {
+  testWidgets('says so when the lesson has no tutor session, with no Retry',
+      (tester) async {
     await _pumpSession(tester, teacher: FakeTeacherRepository(notes: const {}));
 
     expect(find.text("This lesson doesn't have a tutor session yet."),
         findsOneWidget);
+    expect(find.text('Retry'), findsNothing);
+  });
+
+  testWidgets('a lesson-load failure still shows Retry', (tester) async {
+    await _pumpSession(tester, lessons: FakeLessonRepository(fail: true));
+
+    expect(find.text("This lesson doesn't have a tutor session yet."),
+        findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
   });
 
   testWidgets(

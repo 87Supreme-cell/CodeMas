@@ -185,6 +185,7 @@ GoRouter buildRouter({required SessionViewModel session}) => GoRouter(
                         builder: (context, viewModel) => LessonScreen(
                           initialSectionId:
                               state.uri.queryParameters['section'],
+                          initialJump: state.uri.queryParameters['jump'],
                           viewModel: viewModel,
                         ),
                       ),
