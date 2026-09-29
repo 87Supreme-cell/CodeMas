@@ -23,7 +23,8 @@ offline.
   showing the real output. Every output is verified in CI, so the app never
   shows a wrong answer.
 - **Bad and good versions side by side.** Each lesson is one task shown
-  across several languages (Python, Dart, Swift, Java, Rust and TypeScript):
+  across several languages (Python, Dart, Swift, Java, Rust, TypeScript and
+  C#, plus SQL for the first two):
   1. The value might be missing
   2. Names that explain themselves
   3. One function, one job
@@ -103,6 +104,16 @@ offline.
     <td align="center"><img src="docs/screenshots/ask-the-teacher.png" width="200" alt="The Ask the teacher sheet with hints and a line-by-line walkthrough"><br>Ask the teacher</td>
     <td align="center"><img src="docs/screenshots/tutor-session.png" width="200" alt="A tutor session asking a check-in question"><br>Tutor session</td>
     <td align="center"><img src="docs/screenshots/teacher-tab.png" width="200" alt="The Teacher tab listing lessons with tutor sessions"><br>Teacher tab</td>
+  </tr>
+</table>
+
+### Find the mistake and C#
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/find-the-mistake-round.png" width="200" alt="An HTML find-the-mistake round asking which line would leave some visitors with nothing"><br>Find-the-mistake round</td>
+    <td align="center"><img src="docs/screenshots/find-the-mistake-reveal.png" width="200" alt="The reveal: the missing alt attribute found, checked by the HTML validator, with the fixed line marked"><br>Reveal and fix</td>
+    <td align="center"><img src="docs/screenshots/csharp-lesson.png" width="200" alt="The C# good version in The value might be missing, with its real output"><br>C# lesson</td>
   </tr>
 </table>
 
