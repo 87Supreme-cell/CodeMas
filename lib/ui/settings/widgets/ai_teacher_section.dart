@@ -6,6 +6,7 @@ import '../../../utils/result.dart';
 import '../../core/ui/ai_error_text.dart';
 import '../../core/ui/glass_panel.dart';
 import '../view_models/ai_settings_viewmodel.dart';
+import 'gguf_picker_sheet.dart';
 import 'provider_form_sheet.dart';
 
 /// Settings: the learner's AI providers. Owns its view model.
@@ -30,6 +31,11 @@ class _AiTeacherSectionState extends State<AiTeacherSection> {
   Future<void> _openForm({AiProvider? editing}) async {
     final saved =
         await showProviderForm(context, _vm.providerForm(editing: editing));
+    if (saved) _vm.refresh();
+  }
+
+  Future<void> _openGguf() async {
+    final saved = await showGgufPicker(context, _vm.ggufPicker());
     if (saved) _vm.refresh();
   }
 
@@ -92,6 +98,11 @@ class _AiTeacherSectionState extends State<AiTeacherSection> {
                     key: const ValueKey('ai-add-provider'),
                     onPressed: _openForm,
                     child: const Text('Add provider'),
+                  ),
+                  OutlinedButton(
+                    key: const ValueKey('ai-add-gguf'),
+                    onPressed: _openGguf,
+                    child: const Text('Add a GGUF model from Hugging Face'),
                   ),
                 ],
               ),

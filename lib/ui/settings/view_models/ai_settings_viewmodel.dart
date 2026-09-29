@@ -4,6 +4,7 @@ import '../../../data/repositories/ai_provider/ai_provider_repository.dart';
 import '../../../data/repositories/gguf/gguf_repository.dart';
 import '../../../domain/models/ai_provider.dart';
 import '../../../utils/result.dart';
+import 'gguf_picker_viewmodel.dart';
 import 'provider_form_viewmodel.dart';
 
 /// The AI teacher section of Settings.
@@ -15,8 +16,6 @@ class AiSettingsViewModel extends ChangeNotifier {
         _gguf = gguf;
 
   final AiProviderRepository _providers;
-  // Used by ggufPicker(), added in the next task.
-  // ignore: unused_field
   final GgufRepository _gguf;
 
   Map<String, Result<void>> _tests = const {};
@@ -51,6 +50,9 @@ class AiSettingsViewModel extends ChangeNotifier {
 
   ProviderFormViewModel providerForm({AiProvider? editing}) =>
       ProviderFormViewModel(repository: _providers, editing: editing);
+
+  GgufPickerViewModel ggufPicker() =>
+      GgufPickerViewModel(gguf: _gguf, providers: _providers);
 
   Future<Result<void>> _thenNotify(Future<Result<void>> action) async {
     final result = await action;
