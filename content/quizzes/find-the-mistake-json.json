@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 2,
+  "id": "find-the-mistake-json",
+  "lessonId": "find-the-mistake-json",
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "Which of these lines is valid JSON?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "{ 'city': 'Leeds' }"
+        },
+        {
+          "id": "b",
+          "text": "{ city: \"Leeds\" }"
+        },
+        {
+          "id": "c",
+          "text": "{ \"city\": \"Leeds\" }"
+        },
+        {
+          "id": "d",
+          "text": "{ \"city\": 'Leeds' }"
+        }
+      ],
+      "correctChoiceId": "c",
+      "explanation": "JSON needs double quotes around every key and every string. Single quotes and bare keys are fine in some programming languages, but a JSON parser rejects them.",
+      "realWorld": {
+        "setting": "Weather app",
+        "scenario": "A developer pastes a JavaScript object with a bare key into the app's list of cities. The next release can't read the list, and every user sees an empty city picker.",
+        "takeaway": "Before shipping hand-written JSON, check that every key and string uses double quotes."
+      }
+    },
+    {
+      "id": "q2",
+      "prompt": "A script writes \"inStock\": True into a JSON file. What happens when another program reads it?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "It reads it as true, because the meaning is clear"
+        },
+        {
+          "id": "b",
+          "text": "The parser rejects the file: JSON spells it true, in lowercase"
+        },
+        {
+          "id": "c",
+          "text": "It reads it as the string \"True\""
+        },
+        {
+          "id": "d",
+          "text": "It skips that one key and reads the rest"
+        }
+      ],
+      "correctChoiceId": "b",
+      "explanation": "True with a capital T is Python, not JSON. A JSON parser doesn't recognise it as a value and stops, so none of the file is read. A JSON library writes true, false and null for you.",
+      "realWorld": {
+        "setting": "Product feed",
+        "scenario": "A shop's nightly script builds its product feed by joining strings and prints Python's True into it. The marketplace that imports the feed rejects the whole file, so that day's price changes never go live.",
+        "takeaway": "Let a JSON library write JSON instead of building it by hand."
+      }
+    },
+    {
+      "id": "q3",
+      "prompt": "A basket has \"quantity\": \"2\". The JSON is valid, so what is the problem?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Nothing: a count in quotes and a count without them mean the same"
+        },
+        {
+          "id": "b",
+          "text": "The parser turns it into a number automatically, so there is no problem"
+        },
+        {
+          "id": "c",
+          "text": "It's text, not a number, so code that adds to it can join strings instead of adding"
+        },
+        {
+          "id": "d",
+          "text": "JSON doesn't allow digits inside strings"
+        }
+      ],
+      "correctChoiceId": "c",
+      "explanation": "In quotes, 2 is a string, and the parser keeps it as one. In JavaScript, \"2\" + 1 gives \"21\" with no error. Storing it as the number 2 means every reader gets a count it can add to. (Some payment systems send money as a string on purpose, to keep it exact; that's a choice the sender documents, not an accident.)",
+      "realWorld": {
+        "setting": "Takeaway ordering app",
+        "scenario": "Item quantities arrive as strings. A customer with 2 portions of rice taps + once and the basket shows 21, with a total to match.",
+        "takeaway": "Store counts and quantities as JSON numbers."
+      }
+    },
+    {
+      "id": "q4",
+      "prompt": "Which way of storing \"this user doesn't want emails\" is clearest and safest?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "\"isSubscribed\": \"no\""
+        },
+        {
+          "id": "b",
+          "text": "\"isSubscribed\": false"
+        },
+        {
+          "id": "c",
+          "text": "\"sub\": 0"
+        },
+        {
+          "id": "d",
+          "text": "\"isSubscribed\": \"false\""
+        }
+      ],
+      "correctChoiceId": "b",
+      "explanation": "false is JSON's own no, so an if check treats it as no. The strings \"no\" and \"false\" are non-empty text, which counts as true in an if check in JavaScript and Python, and \"sub\": 0 hides what the key means behind a short name.",
+      "realWorld": {
+        "setting": "Email newsletter service",
+        "scenario": "Opt-outs are saved as \"no\", and a new sending job checks the field with a plain if. Everyone who unsubscribed gets the next newsletter.",
+        "takeaway": "Yes-or-no values belong in true and false, not in text."
+      }
+    },
+    {
+      "id": "q5",
+      "prompt": "Why is \"2026-04-03\" a better way to write a date in JSON than \"03/04/2026\"?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "JSON only accepts dates with dashes"
+        },
+        {
+          "id": "b",
+          "text": "It's shorter"
+        },
+        {
+          "id": "c",
+          "text": "Year-month-day means the same day in every country, and it sorts correctly as text"
+        },
+        {
+          "id": "d",
+          "text": "Slashes aren't allowed in JSON strings"
+        }
+      ],
+      "correctChoiceId": "c",
+      "explanation": "JSON has no date type, so any text is valid. But 03/04 is 3 April in the UK and March 4 in the US. The ISO 8601 format, YYYY-MM-DD, has only one reading.",
+      "realWorld": {
+        "setting": "Event ticketing",
+        "scenario": "A concert on 05/06 is listed by a UK promoter and shown by a US ticket site as May 6 instead of 5 June. Fans turn up a month early to a locked venue.",
+        "takeaway": "Year-month-day dates mean the same day to every reader."
+      }
+    }
+  ]
+}
