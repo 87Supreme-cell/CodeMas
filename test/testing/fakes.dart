@@ -8,6 +8,7 @@ import 'package:reading_good_code/data/repositories/theme/theme_repository.dart'
 import 'package:reading_good_code/domain/models/language_profile.dart';
 import 'package:reading_good_code/domain/models/lesson.dart';
 import 'package:reading_good_code/domain/models/library_guide.dart';
+import 'package:reading_good_code/domain/models/planted_mistake.dart';
 import 'package:reading_good_code/domain/models/progress.dart';
 import 'package:reading_good_code/domain/models/quiz.dart';
 import 'package:reading_good_code/domain/models/real_world_example.dart';
@@ -60,6 +61,74 @@ const sampleLesson = Lesson(
         source: "print('hi')",
         expectedOutput: 'hi\n',
         explanation: 'It prints hi too.',
+      ),
+    ),
+  ],
+);
+
+/// A find-the-mistake lesson: a JSON round the parser catches and an HTML
+/// round found in review. It borrows [sampleQuiz], so the quiz still loads.
+const sampleRoundLesson = Lesson(
+  id: 'spot',
+  order: 5,
+  title: 'Sample rounds',
+  summary: 'A find-the-mistake lesson used only in tests.',
+  quizId: 'sample',
+  sections: [
+    Section(
+      id: 'spot.intro',
+      kind: SectionKind.text,
+      title: 'How rounds work',
+      body: 'Each round hides one mistake. Tap the line it is on.',
+    ),
+    Section(
+      id: 'spot.quotes',
+      kind: SectionKind.findMistake,
+      title: 'A settings file',
+      body: 'This file will not load. Tap the line that breaks it.',
+      code: CodeExample(
+        language: CodeLanguage.json,
+        variant: CodeVariant.bad,
+        source: '{\n  \'name\': "Ada",\n  "age": 36\n}',
+        expectedOutput: null,
+        explanation: null,
+        realWorld: RealWorldExample(
+          setting: 'Game settings',
+          scenario: 'A game ignores its settings file after a hand edit.',
+          takeaway: 'JSON names and strings take double quotes.',
+        ),
+      ),
+      mistake: PlantedMistake(
+        line: 2,
+        explanation: 'JSON only accepts double quotes around a name.',
+        checkedBy: MistakeCheck.validator,
+        fixed: '{\n  "name": "Ada",\n  "age": 36\n}',
+        changedLines: [2],
+        validatorMessage: 'Expecting property name enclosed in double quotes',
+      ),
+    ),
+    Section(
+      id: 'spot.button',
+      kind: SectionKind.findMistake,
+      title: 'A pay button',
+      body: 'This page works with a mouse. Tap the line that fails a '
+          'keyboard user.',
+      code: CodeExample(
+        language: CodeLanguage.html,
+        variant: CodeVariant.bad,
+        source: '<p>Your order is ready.</p>\n'
+            '<div class="button" onclick="pay()">Pay now</div>',
+        expectedOutput: null,
+        explanation: null,
+      ),
+      mistake: PlantedMistake(
+        line: 2,
+        explanation: 'A div cannot be reached with the keyboard; a button '
+            'can.',
+        checkedBy: MistakeCheck.review,
+        fixed: '<p>Your order is ready.</p>\n'
+            '<button type="button" onclick="pay()">Pay now</button>',
+        changedLines: [2],
       ),
     ),
   ],
@@ -365,6 +434,22 @@ const dartProfile = LanguageProfile(
   ],
 );
 
+const htmlProfile = LanguageProfile(
+  language: CodeLanguage.html,
+  name: 'HTML',
+  tagline: 'The structure of every web page.',
+  usedFor: ['Web pages', 'Emails', 'Documentation'],
+  pros: ['Runs in every browser', 'Forgiving', 'Easy to start'],
+  cons: ['Hides mistakes', 'Not a programming language', 'Old quirks'],
+  links: [
+    LanguageLink(
+      label: 'HTML standard',
+      url: 'https://html.spec.whatwg.org/',
+      kind: LinkKind.officialSite,
+    ),
+  ],
+);
+
 const csharpProfile = LanguageProfile(
   language: CodeLanguage.csharp,
   name: 'C#',
@@ -382,10 +467,15 @@ const csharpProfile = LanguageProfile(
 );
 
 class FakeLanguageRepository implements LanguageRepository {
-  FakeLanguageRepository({this.fail = false});
+  FakeLanguageRepository({
+    this.fail = false,
+    this.profiles = const [dartProfile, csharpProfile],
+  });
 
   bool fail;
-  final List<LanguageProfile> profiles = const [dartProfile, csharpProfile];
+
+  /// Every profile served; pass [htmlProfile] too to start learning HTML.
+  final List<LanguageProfile> profiles;
 
   @override
   Future<Result<List<LanguageProfile>>> getLanguages() async =>

@@ -84,6 +84,37 @@ void main() {
   });
 
   group('sections', () {
+    test('treats a findMistake round like a code section', () {
+      final notes = TeacherNotes(
+        lessonId: 'spot',
+        sections: [
+          for (final section in sampleRoundLesson.sections)
+            SectionHelp(
+              sectionId: section.id,
+              hints: const [],
+              walkthrough: const [],
+              mistakes: const [],
+              questions: sampleTeacherNotes.sections.first.questions,
+            ),
+        ],
+        quiz: sampleTeacherNotes.quiz,
+        session: sampleTeacherNotes.session,
+      );
+
+      final problems = checkTeacherNotes(notes, sampleRoundLesson, sampleQuiz);
+
+      expect(
+        problems,
+        containsAll([
+          'spot.quotes: a code section needs 2 to 3 hints',
+          'spot.quotes: a code section needs at least one walkthrough step',
+          'spot.button: a code section needs 2 to 3 hints',
+        ]),
+      );
+      expect(problems, isNot(contains(startsWith('spot.intro:'))));
+      expect(problems, isNot(contains(startsWith('sections:'))));
+    });
+
     test('flags a section the lesson does not have', () {
       expect(
         _check(_withHelp('sample.python', newId: 'sample.nope')),
