@@ -8,6 +8,7 @@ import '../../core/ui/theme_picker.dart';
 import '../../core/view_models/session_viewmodel.dart';
 import '../../core/view_models/theme_viewmodel.dart';
 import '../view_models/settings_viewmodel.dart';
+import 'ai_teacher_section.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({required this.viewModel, super.key});
@@ -86,6 +87,8 @@ class SettingsScreen extends StatelessWidget {
               ],
             ),
           ),
+          const SizedBox(height: 16),
+          AiTeacherSection(create: viewModel.aiSettings),
         ],
       ),
     );

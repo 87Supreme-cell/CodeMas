@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../domain/ai_teacher/grounding.dart';
 import '../../../domain/models/lesson.dart';
 import '../../../domain/models/teacher_notes.dart';
+import '../../../routing/routes.dart';
 import '../../core/themes/app_palette.dart';
+import '../view_models/ask_viewmodel.dart';
 import '../view_models/help_sheet_viewmodel.dart';
+import 'ask_panel.dart';
 import 'code_lines_view.dart';
 
 const double _sheetHeightFactor = 0.85;
@@ -14,6 +19,7 @@ Future<void> showHelpSheet(
   BuildContext context, {
   required Section section,
   required SectionHelp help,
+  AskViewModel Function()? createAsk,
 }) =>
     showModalBottomSheet<void>(
       context: context,
@@ -22,7 +28,7 @@ Future<void> showHelpSheet(
       useSafeArea: true,
       builder: (_) => FractionallySizedBox(
         heightFactor: _sheetHeightFactor,
-        child: HelpSheet(section: section, help: help),
+        child: HelpSheet(section: section, help: help, createAsk: createAsk),
       ),
     );
 
@@ -31,18 +37,25 @@ class AskTeacherButton extends StatelessWidget {
   const AskTeacherButton({
     required this.section,
     required this.help,
+    this.createAsk,
     super.key,
   });
 
   final Section section;
   final SectionHelp help;
+  final AskViewModel Function()? createAsk;
 
   @override
   Widget build(BuildContext context) => Align(
         alignment: Alignment.centerLeft,
         child: TextButton.icon(
           key: ValueKey('ask-teacher-${section.id}'),
-          onPressed: () => showHelpSheet(context, section: section, help: help),
+          onPressed: () => showHelpSheet(
+            context,
+            section: section,
+            help: help,
+            createAsk: createAsk,
+          ),
           icon: const Icon(Icons.forum_outlined),
           label: const Text('Ask the teacher'),
         ),
@@ -52,10 +65,16 @@ class AskTeacherButton extends StatelessWidget {
 /// Hints, a walkthrough, common mistakes and learner questions for one
 /// section. Owns its view model for as long as the sheet is open.
 class HelpSheet extends StatefulWidget {
-  const HelpSheet({required this.section, required this.help, super.key});
+  const HelpSheet({
+    required this.section,
+    required this.help,
+    this.createAsk,
+    super.key,
+  });
 
   final Section section;
   final SectionHelp help;
+  final AskViewModel Function()? createAsk;
 
   @override
   State<HelpSheet> createState() => _HelpSheetState();
@@ -64,11 +83,31 @@ class HelpSheet extends StatefulWidget {
 class _HelpSheetState extends State<HelpSheet> {
   late final HelpSheetViewModel _viewModel =
       HelpSheetViewModel(section: widget.section, help: widget.help);
+  late final AskViewModel? _ask = widget.createAsk?.call();
 
   @override
   void dispose() {
     _viewModel.dispose();
+    _ask?.dispose();
     super.dispose();
+  }
+
+  /// Closes the sheet, then opens what the answer cited.
+  void _openCitation(CitationTarget target) {
+    final router = GoRouter.of(context);
+    Navigator.of(context).pop();
+    if (target.lessonId case final lessonId?) {
+      router.go(Routes.lesson(lessonId,
+          sectionId: target.id, jump: Routes.newJump()));
+    } else if (target.guideId case final guideId?) {
+      router.go(Routes.guide(guideId));
+    }
+  }
+
+  void _openSettings() {
+    final router = GoRouter.of(context);
+    Navigator.of(context).pop();
+    router.push(Routes.settings);
   }
 
   @override
@@ -100,6 +139,14 @@ class _HelpSheetState extends State<HelpSheet> {
                       (question.question, question.answer),
                   ],
                 ),
+              if (_ask case final ask?) ...[
+                const Divider(height: 32),
+                AskPanel(
+                  viewModel: ask,
+                  onCite: _openCitation,
+                  onOpenSettings: _openSettings,
+                ),
+              ],
             ],
           );
         },

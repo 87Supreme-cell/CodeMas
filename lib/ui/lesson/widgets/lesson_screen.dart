@@ -358,7 +358,11 @@ Widget _sectionWithHelp(Section section, LessonViewModel viewModel) => Column(
       children: [
         SectionView(section: section, code: _codeCard(section, viewModel)),
         if (viewModel.helpFor(section.id) case final help?)
-          AskTeacherButton(section: section, help: help),
+          AskTeacherButton(
+            section: section,
+            help: help,
+            createAsk: viewModel.askFor(section),
+          ),
       ],
     );
 

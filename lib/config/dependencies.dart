@@ -3,6 +3,12 @@ import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../data/repositories/ai_provider/ai_provider_repository.dart';
+import '../data/repositories/ai_provider/ai_provider_repository_local.dart';
+import '../data/repositories/ai_teacher/ai_teacher_repository.dart';
+import '../data/repositories/ai_teacher/ai_teacher_repository_local.dart';
+import '../data/repositories/gguf/gguf_repository.dart';
+import '../data/repositories/gguf/gguf_repository_remote.dart';
 import '../data/repositories/language/language_repository.dart';
 import '../data/repositories/language/language_repository_local.dart';
 import '../data/repositories/lesson/lesson_repository.dart';
@@ -17,6 +23,10 @@ import '../data/repositories/teacher/teacher_repository.dart';
 import '../data/repositories/teacher/teacher_repository_local.dart';
 import '../data/repositories/theme/theme_repository.dart';
 import '../data/repositories/theme/theme_repository_local.dart';
+import '../data/services/ai/ai_provider_service.dart';
+import '../data/services/ai/chat_client_factory.dart';
+import '../data/services/ai/http_client.dart';
+import '../data/services/ai/hugging_face_gguf_service.dart';
 import '../data/services/content_service.dart';
 import '../data/services/progress_service.dart';
 import '../data/services/session_service.dart';
@@ -38,6 +48,9 @@ List<SingleChildWidget> providersLocal({
       Provider(create: (_) => ProgressService(preferences)),
       Provider(create: (_) => ThemeService(preferences)),
       Provider(create: (_) => SessionService(preferences)),
+      Provider(create: (_) => ChatClientFactory()),
+      Provider(create: (_) => AiProviderService(preferences)),
+      Provider(create: (_) => HuggingFaceGgufService(createHttpClient())),
       Provider<LessonRepository>(
         create: (context) =>
             LessonRepositoryLocal(contentService: context.read()),
@@ -60,6 +73,22 @@ List<SingleChildWidget> providersLocal({
       Provider<TeacherRepository>(
         create: (context) =>
             TeacherRepositoryLocal(contentService: context.read()),
+      ),
+      Provider<AiProviderRepository>(
+        create: (context) => AiProviderRepositoryLocal(
+          service: context.read(),
+          clients: context.read(),
+        ),
+      ),
+      Provider<AiTeacherRepository>(
+        create: (context) => AiTeacherRepositoryLocal(
+          providers: context.read(),
+          library: context.read(),
+          clients: context.read(),
+        ),
+      ),
+      Provider<GgufRepository>(
+        create: (context) => GgufRepositoryRemote(service: context.read()),
       ),
       Provider<SessionRepository>(
         create: (context) =>
