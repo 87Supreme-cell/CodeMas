@@ -91,6 +91,16 @@ offline.
   </tr>
 </table>
 
+### The offline teacher
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/ask-the-teacher.png" width="200" alt="The Ask the teacher sheet with hints and a line-by-line walkthrough"><br>Ask the teacher</td>
+    <td align="center"><img src="docs/screenshots/tutor-session.png" width="200" alt="A tutor session asking a check-in question"><br>Tutor session</td>
+    <td align="center"><img src="docs/screenshots/teacher-tab.png" width="200" alt="The Teacher tab listing lessons with tutor sessions"><br>Teacher tab</td>
+  </tr>
+</table>
+
 ### Recent lessons and Progress
 
 <table>
