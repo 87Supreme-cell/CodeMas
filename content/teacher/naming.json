@@ -9,7 +9,7 @@
       "mistakes": [
         {
           "mistake": "Thinking the good versions do a different job from the bad one.",
-          "why": "They follow the same logic: add up the prices, then add VAT if asked. What changes is the names, plus a named constant for the tax rate."
+          "why": "They follow the same logic: add up the prices, then add VAT if asked. What changes is the names, plus a named constant for the tax rate and, in Python, labels and a short description that help the reader."
         }
       ],
       "questions": [
@@ -90,7 +90,7 @@
       "hints": [
         "Read line 4 as a sentence: what goes in, and what comes out?",
         "include_vat is a boolean, a True or False value, and line 7 checks it. With include_vat=True on line 13, which return runs, the one on line 8 or the one on line 9?",
-        "Line 8 runs: the subtotal times 1 + VAT_RATE, which adds 20% on top. Then :.2f on line 13 shows that total with exactly two decimal places."
+        "Line 8 runs: the subtotal times (1 + VAT_RATE), which adds 20% on top. Then :.2f on line 13 shows that total with exactly two decimal places."
       ],
       "walkthrough": [
         {
@@ -103,7 +103,7 @@
         },
         {
           "lines": [6, 9],
-          "text": "sum(item_prices) adds up the prices, and the name subtotal says it's the total before tax. If include_vat is true, line 8 returns subtotal times 1 + VAT_RATE, adding 20%; otherwise line 9 returns the subtotal as it is."
+          "text": "sum(item_prices) adds up the prices, and the name subtotal says it's the total before tax. If include_vat is true, line 8 returns subtotal times (1 + VAT_RATE), adding 20%; otherwise line 9 returns the subtotal as it is."
         },
         {
           "lines": [12, 13],
@@ -144,7 +144,7 @@
       "hints": [
         "Look at the curly braces around includeVat on line 3. How does line 10 pass it?",
         "A parameter inside curly braces is a named parameter: the caller must write its name, and required means it can't be left out. Now look at line 4: how long do sum and price exist?",
-        "sum and price exist only inside the small function on line 4, so short names are fine there. Line 5 then reads: if includeVat, give subtotal times 1 + vatRate, otherwise give subtotal."
+        "sum and price exist only inside the small function on line 4, so short names are fine there. Line 5 then reads: if includeVat, give subtotal times (1 + vatRate), otherwise give subtotal."
       ],
       "walkthrough": [
         {
@@ -153,11 +153,11 @@
         },
         {
           "lines": [3, 3],
-          "text": "orderTotal takes a List<double>, a list of decimal numbers, and returns a double. The curly braces make includeVat a named parameter, and required means every caller must give it, by name."
+          "text": "orderTotal takes a List<double>, a list of decimal numbers, and returns a double, a decimal number. The curly braces make includeVat a named parameter, and required means every caller must give it, by name."
         },
         {
           "lines": [4, 5],
-          "text": "fold walks through the list, starting from 0.0 and adding each price to a running sum. sum and price are short, but they live only inside the one-line function (sum, price) => sum + price, so their meaning is right there. Line 5 reads: if includeVat, subtotal times 1 + vatRate, otherwise subtotal."
+          "text": "fold walks through the list, starting from 0.0 and adding each price to a running sum. sum and price are short, but they live only inside the one-line function (sum, price) => sum + price, so their meaning is right there. Line 5 reads: if includeVat, subtotal times (1 + vatRate), otherwise subtotal."
         },
         {
           "lines": [8, 11],
@@ -198,20 +198,20 @@
       "hints": [
         "Java can't name an argument at the call. Look at line 14: how does the code still make the call readable?",
         "includeVat on line 14 is a local variable, a name that exists only inside main, and it holds true. Read the call on line 15 out loud with that name in it.",
-        "orderTotal(basket, includeVat) says what the true is for, just as a named argument would. Because includeVat is true, line 9 gives back subtotal times 1 + VAT_RATE."
+        "orderTotal(basket, includeVat) says what the true is for, just as a named argument would. Because includeVat is true, line 9 gives back subtotal times (1 + VAT_RATE)."
       ],
       "walkthrough": [
         {
           "lines": [1, 2],
-          "text": "These lines bring in List, used for the basket, and Locale, used on line 15 to control how the number is printed."
+          "text": "These lines bring in List, used for the basket, and Locale, used on line 15 to control how the number is printed. Bringing them in at the top lets the rest of the file use the short names List and Locale."
         },
         {
           "lines": [5, 5],
-          "text": "static final makes VAT_RATE belong to the Main class as a whole and never change. UPPER_SNAKE_CASE, capitals joined by underscores, tells every reader it's a constant."
+          "text": "static final makes VAT_RATE belong to the Main class, the container that holds this program's code, as a whole and never change. UPPER_SNAKE_CASE, capitals joined by underscores, tells every reader it's a constant."
         },
         {
           "lines": [7, 10],
-          "text": "orderTotal takes the list of prices and a boolean, a true or false value, named includeVat. Line 8 turns each price into a plain number and adds them all up into subtotal. Line 9 uses condition ? a : b, a short if-else: if includeVat, subtotal times 1 + VAT_RATE, otherwise subtotal."
+          "text": "orderTotal takes the list of prices and a boolean, a true or false value, named includeVat. Line 8 turns each price into a plain number and adds them all up into subtotal. Line 9 uses condition ? a : b, a short if-else: if includeVat, subtotal times (1 + VAT_RATE), otherwise subtotal."
         },
         {
           "lines": [12, 16],
@@ -309,7 +309,7 @@
         },
         {
           "choiceId": "d",
-          "tempting": "0.20 has more digits than 1.2, so it can look more exact. But 1 + VAT_RATE is the same 20% on top; the difference is that the number now has a name and lives in one place.",
+          "tempting": "Writing the rate as 0.20, with two decimal places, can look more exact than 1.2. But 1 + VAT_RATE is the same 20% on top; the gain is that the number now has a name and lives in one place.",
           "reread": "naming.python-good"
         }
       ]
@@ -380,7 +380,7 @@
           {
             "text": "It adds up some prices",
             "correct": false,
-            "reaction": "That's a good guess, and it turns out to be right. But notice where it came from: the lesson told you the task. Line 1 on its own doesn't say it.",
+            "reaction": "Good guess, and it's right, but it came from the lesson's intro, not from line 1. Line 1 on its own doesn't say it.",
             "next": "guess-other"
           },
           {
@@ -457,7 +457,7 @@
       {
         "id": "good-rate",
         "kind": "say",
-        "text": "At the very top, VAT_RATE gives the tax rate a name. The magic 1.2 is gone: the code will multiply by 1 + VAT_RATE, the same 20% added on top. If the rate ever changes, this one line is the only one to edit.",
+        "text": "At the very top, VAT_RATE gives the tax rate a name. The magic 1.2 is gone: the code will multiply by (1 + VAT_RATE), the same 20% added on top. If the rate ever changes, this one line is the only one to edit.",
         "next": "good-body",
         "sectionId": "naming.python-good",
         "lines": [1, 1]
