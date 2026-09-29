@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:reading_good_code/config/dependencies.dart';
+import 'package:reading_good_code/data/repositories/ai_provider/ai_provider_repository.dart';
+import 'package:reading_good_code/data/repositories/ai_teacher/ai_teacher_repository.dart';
+import 'package:reading_good_code/data/repositories/gguf/gguf_repository.dart';
 import 'package:reading_good_code/data/repositories/language/language_repository.dart';
 import 'package:reading_good_code/data/repositories/lesson/lesson_repository.dart';
 import 'package:reading_good_code/data/repositories/library/library_repository.dart';
@@ -26,6 +29,9 @@ Widget testApp({
   FakeLibraryRepository? library,
   FakeTeacherRepository? teacher,
   FakeLinkLauncher? links,
+  FakeAiProviderRepository? aiProviders,
+  FakeAiTeacherRepository? aiTeacher,
+  FakeGgufRepository? gguf,
   Duration minSplash = Duration.zero,
 }) =>
     MultiProvider(
@@ -44,6 +50,11 @@ Widget testApp({
         Provider<TeacherRepository>.value(
             value: teacher ?? FakeTeacherRepository()),
         Provider<LinkLauncher>.value(value: links ?? FakeLinkLauncher()),
+        Provider<AiProviderRepository>.value(
+            value: aiProviders ?? FakeAiProviderRepository()),
+        Provider<AiTeacherRepository>.value(
+            value: aiTeacher ?? FakeAiTeacherRepository()),
+        Provider<GgufRepository>.value(value: gguf ?? FakeGgufRepository()),
         ...appViewModels,
       ],
       child: ReadingGoodCodeApp(minSplash: minSplash),

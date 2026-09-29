@@ -1,3 +1,8 @@
+import 'dart:async';
+
+import 'package:reading_good_code/data/repositories/ai_provider/ai_provider_repository.dart';
+import 'package:reading_good_code/data/repositories/ai_teacher/ai_teacher_repository.dart';
+import 'package:reading_good_code/data/repositories/gguf/gguf_repository.dart';
 import 'package:reading_good_code/data/repositories/language/language_repository.dart';
 import 'package:reading_good_code/data/repositories/lesson/lesson_repository.dart';
 import 'package:reading_good_code/data/repositories/library/library_repository.dart';
@@ -5,6 +10,10 @@ import 'package:reading_good_code/data/repositories/progress/progress_repository
 import 'package:reading_good_code/data/repositories/session/session_repository.dart';
 import 'package:reading_good_code/data/repositories/teacher/teacher_repository.dart';
 import 'package:reading_good_code/data/repositories/theme/theme_repository.dart';
+import 'package:reading_good_code/domain/ai_teacher/grounding.dart';
+import 'package:reading_good_code/domain/models/ai_provider.dart';
+import 'package:reading_good_code/domain/models/chat.dart';
+import 'package:reading_good_code/domain/models/gguf_file.dart';
 import 'package:reading_good_code/domain/models/language_profile.dart';
 import 'package:reading_good_code/domain/models/lesson.dart';
 import 'package:reading_good_code/domain/models/library_guide.dart';
@@ -617,5 +626,158 @@ class FakeLinkLauncher implements LinkLauncher {
   Future<bool> open(String url) async {
     opened.add(url);
     return succeed;
+  }
+}
+
+const sampleProvider = AiProvider(
+  id: 'p1',
+  presetId: ProviderPresetId.ollama,
+  name: 'Ollama',
+  baseUrl: 'http://localhost:11434/v1',
+  model: 'llama3.2',
+);
+
+/// In-memory providers. Set [testResult] and [modelsResult] to script
+/// Test connection and Fetch models.
+class FakeAiProviderRepository implements AiProviderRepository {
+  FakeAiProviderRepository({
+    List<AiProvider> providers = const [],
+    String? activeId,
+    Map<String, String> keys = const {},
+  })  : _providers = providers,
+        _activeId = activeId ?? providers.firstOrNull?.id,
+        _keys = keys;
+
+  List<AiProvider> _providers;
+  String? _activeId;
+  Map<String, String> _keys;
+  int _nextId = 100;
+
+  Result<void> testResult = const Result.ok(null);
+  Result<List<String>> modelsResult = const Result.ok(['model-a', 'model-b']);
+
+  /// The key each Test connection or Fetch models call was given.
+  final List<String?> keysUsed = [];
+
+  @override
+  List<AiProvider> get providers => _providers;
+
+  @override
+  AiProvider? get active =>
+      _providers.where((p) => p.id == _activeId).firstOrNull;
+
+  @override
+  bool hasKey(String providerId) => _keys.containsKey(providerId);
+
+  @override
+  String? keyFor(String providerId) => _keys[providerId];
+
+  @override
+  String newId() => 'p${_nextId++}';
+
+  @override
+  Future<Result<void>> save(AiProvider provider, {String? key}) async {
+    final exists = _providers.any((p) => p.id == provider.id);
+    _providers = exists
+        ? [for (final p in _providers) p.id == provider.id ? provider : p]
+        : [..._providers, provider];
+    if (key != null && key.isNotEmpty) _keys = {..._keys, provider.id: key};
+    _activeId ??= provider.id;
+    return const Result.ok(null);
+  }
+
+  @override
+  Future<Result<void>> remove(String providerId) async {
+    _providers = [
+      for (final p in _providers)
+        if (p.id != providerId) p,
+    ];
+    await forgetKey(providerId);
+    if (_activeId == providerId) _activeId = _providers.firstOrNull?.id;
+    return const Result.ok(null);
+  }
+
+  @override
+  Future<Result<void>> setActive(String providerId) async {
+    _activeId = providerId;
+    return const Result.ok(null);
+  }
+
+  @override
+  Future<Result<void>> forgetKey(String providerId) async {
+    _keys = {
+      for (final entry in _keys.entries)
+        if (entry.key != providerId) entry.key: entry.value,
+    };
+    return const Result.ok(null);
+  }
+
+  @override
+  Future<Result<void>> testConnection(AiProvider provider,
+      {String? key}) async {
+    keysUsed.add(key);
+    return testResult;
+  }
+
+  @override
+  Future<Result<List<String>>> listModels(AiProvider provider,
+      {String? key}) async {
+    keysUsed.add(key);
+    return modelsResult;
+  }
+}
+
+/// Answers every question with [reply]. With [holdReply], each reply comes
+/// from a fresh [held] controller instead, so a test can add events or
+/// leave the reply open.
+class FakeAiTeacherRepository implements AiTeacherRepository {
+  FakeAiTeacherRepository({
+    this.provider = sampleProvider,
+    this.reply = const [
+      ReplyText('Check for it first '),
+      ReplyText('[[sample.code]].'),
+    ],
+  });
+
+  AiProvider? provider;
+  List<ReplyEvent> reply;
+  bool holdReply = false;
+  StreamController<ReplyEvent>? held;
+
+  /// The turns sent with each question.
+  final List<List<ChatTurn>> asked = [];
+
+  @override
+  AiProvider? get activeProvider => provider;
+
+  @override
+  Future<Grounding> ground(AskContext context) async => buildGrounding(context);
+
+  @override
+  Stream<ReplyEvent> ask({
+    required Grounding grounding,
+    required List<ChatTurn> turns,
+  }) {
+    asked.add(turns);
+    if (!holdReply) return Stream.fromIterable(reply);
+    final controller = StreamController<ReplyEvent>();
+    held = controller;
+    return controller.stream;
+  }
+}
+
+const sampleGgufFiles = [
+  GgufFile(path: 'm-Q4_K_M.gguf', quant: 'Q4_K_M', sizeBytes: 2000000000),
+  GgufFile(path: 'm-Q8_0.gguf', quant: 'Q8_0', sizeBytes: 9000000000),
+];
+
+class FakeGgufRepository implements GgufRepository {
+  Result<List<GgufFile>> result = const Result.ok(sampleGgufFiles);
+  final List<String> asked = [];
+
+  @override
+  Future<Result<List<GgufFile>>> filesIn(String repo) async {
+    asked.add(repo);
+    return result;
   }
 }
