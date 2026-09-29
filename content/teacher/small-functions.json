@@ -283,6 +283,60 @@
       ]
     },
     {
+      "sectionId": "small-functions.csharp",
+      "hints": [
+        "Read lines 10 and 11 first. Which functions do they call, and which line prints?",
+        "Subtotal adds up price times quantity for each item, and ApplyMemberDiscount takes 10% off when isMember is true. What is the subtotal of the items on lines 7 and 8?",
+        "2.50 times 2, plus 5.00, is 10.00, and the member discount takes 10% off that. FormatReceipt puts the customer's name on the first line and the total, with two decimal places, on the second."
+      ],
+      "walkthrough": [
+        {
+          "lines": [1, 3],
+          "text": "using System.Globalization brings in CultureInfo, used on line 20 so the total always prints with a dot. MemberDiscount names the 10% discount in one place, and the m marks it as a decimal, C#'s type for money."
+        },
+        {
+          "lines": [5, 9],
+          "text": "items is an array of two LineItem records. Naming the arguments, Price: 2.50m and Quantity: 2, shows which number is which."
+        },
+        {
+          "lines": [10, 11],
+          "text": "These two lines are the whole rule: work out the subtotal, apply the member discount, build the receipt and print it. Line 11 is the only line in the program that prints."
+        },
+        {
+          "lines": [13, 20],
+          "text": "Each function does one job, is named after it and returns a value instead of printing. static means a function can't reach the variables around it: it works only with what it's given and the fixed MemberDiscount. The => is a short way to write a function whose body is one expression."
+        },
+        {
+          "lines": [22, 22],
+          "text": "This one line declares LineItem as a record, a small data type, with a price and a quantity. Both are set when an item is created and can't be changed afterwards."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Thinking FormatReceipt prints the receipt.",
+          "why": "It only builds the text and returns it. Printing happens once, on line 11, so FormatReceipt can be tested by comparing its text with what you expect."
+        },
+        {
+          "mistake": "Thinking the functions must come before the lines that call them.",
+          "why": "A function can be written anywhere among a C# program's statements, because the compiler reads the whole file before running it, so calling one before it appears is fine. Types, like the record at the bottom, must come after all the statements."
+        }
+      ],
+      "questions": [
+        {
+          "question": "What does items.Sum(item => item.Price * item.Quantity) mean?",
+          "answer": "Sum goes through every item and adds up the value after the arrow for each one: its price times its quantity. item => ... is a small unnamed function, called a lambda."
+        },
+        {
+          "question": "Why are the functions static?",
+          "answer": "A static local function can't use or change variables from the code around it. That makes each step depend only on its inputs, which is what makes it easy to test on its own."
+        },
+        {
+          "question": "Why decimal instead of double?",
+          "answer": "decimal is C#'s type for money: it stores amounts like 2.50 exactly, so a total can't pick up tiny rounding errors. The Rust version gets the same safety by counting whole cents."
+        }
+      ]
+    },
+    {
       "sectionId": "small-functions.reading-key",
       "hints": [],
       "walkthrough": [],

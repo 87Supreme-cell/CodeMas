@@ -363,6 +363,75 @@
       ]
     },
     {
+      "sectionId": "handling-errors.csharp",
+      "hints": [
+        "Look at the three inputs on line 1, then follow each one into ParseAge.",
+        "int.TryParse on line 16 returns false when the text isn't a whole number, and line 20 checks the range. Which input fails which check?",
+        "34 passes both checks, so its age is printed. abc fails TryParse and -5 fails the range check, so each throws InvalidAgeException with its own reason, and the catch prints that reason."
+      ],
+      "walkthrough": [
+        {
+          "lines": [
+            1,
+            1
+          ],
+          "text": "The three inputs: a real age, text that isn't a number, and a number no person could be."
+        },
+        {
+          "lines": [
+            2,
+            12
+          ],
+          "text": "For each input, the try block prints the age. If ParseAge throws, the catch block catches only InvalidAgeException and prints its Message, the reason; any other kind of error still surfaces as a real bug."
+        },
+        {
+          "lines": [
+            14,
+            19
+          ],
+          "text": "ParseAge returns a real age or throws. int.TryParse returns false instead of failing when the text isn't a whole number; when it works, out int age receives the number. Unreadable text throws with a message that quotes it."
+        },
+        {
+          "lines": [
+            20,
+            25
+          ],
+          "text": "age is < 0 or > 150 is a pattern that reads almost like English. An impossible age throws with its own reason, and only an age that passes both checks is returned."
+        },
+        {
+          "lines": [
+            27,
+            27
+          ],
+          "text": "InvalidAgeException is a named kind of failure, built on C#'s Exception class. This one line passes the message straight through, so every error carries its reason."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Thinking catch (InvalidAgeException error) also catches other errors.",
+          "why": "It catches only that one kind. A bug somewhere else would still stop the program, where someone can see it and fix it."
+        },
+        {
+          "mistake": "Thinking int.TryParse throws an exception for abc.",
+          "why": "TryParse never throws for bad text; it returns false. ParseAge is what throws, with a message that says why."
+        }
+      ],
+      "questions": [
+        {
+          "question": "How is this different from the Java bad version?",
+          "answer": "They look alike, but the bad version returns a fake -1 and catches every Exception. This one throws a named exception with a reason, and the caller catches only that kind, so nothing is hidden."
+        },
+        {
+          "question": "What does out int age mean?",
+          "answer": "TryParse gives back two things: true or false, and the number. out marks a variable the method fills in, so after a successful call, age holds the number."
+        },
+        {
+          "question": "What does the : Exception(message) part on line 27 do?",
+          "answer": "It says InvalidAgeException is a kind of Exception, and hands the message to it. That's why error.Message on line 10 holds the reason given when the exception was thrown."
+        }
+      ]
+    },
+    {
       "sectionId": "handling-errors.reading-key",
       "hints": [],
       "walkthrough": [],
