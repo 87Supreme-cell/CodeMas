@@ -29,7 +29,9 @@ jobs:
 
   snippets:
     # Runs every lesson snippet and checks it prints exactly its
-    # expectedOutput. macOS so Swift is available alongside the others.
+    # expectedOutput, and checks every find-the-mistake round against its
+    # validator. macOS so Swift (and sqlite3) are available alongside the
+    # others.
     name: Verify lesson snippets
     runs-on: macos-latest
     timeout-minutes: 20
@@ -50,5 +52,26 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '9.0.x'
+      - name: Check sqlite3
+        # macOS runners ship sqlite3; fail here, clearly, if that changes.
+        run: sqlite3 --version
+      - name: Download the W3C Nu HTML checker
+        # vnu.jar from its npm package, pinned and checksum-verified, then
+        # exposed to the verifier as VNU_JAR. Java comes from setup-java.
+        env:
+          VNU_VERSION: 26.9.16
+          VNU_SHA256: 4a4321f5ed4cccca3b6325adac69249cef9a1e0230cbe35af3f85d2b6e495ee9
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/vnu.tgz" \
+            "https://registry.npmjs.org/vnu-jar/-/vnu-jar-$VNU_VERSION.tgz"
+          echo "$VNU_SHA256  $RUNNER_TEMP/vnu.tgz" | shasum -a 256 -c -
+          tar -xzf "$RUNNER_TEMP/vnu.tgz" -C "$RUNNER_TEMP" package/build/dist/vnu.jar
+          echo "VNU_JAR=$RUNNER_TEMP/package/build/dist/vnu.jar" >> "$GITHUB_ENV"
       - run: flutter pub get
       - run: dart run tool/verify_snippets.dart
+        env:
+          DOTNET_NOLOGO: 'true'
+          DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
