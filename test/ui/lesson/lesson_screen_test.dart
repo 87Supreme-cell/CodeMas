@@ -84,6 +84,83 @@ final _tallNotes = TeacherNotes(
   ),
 );
 
+// Long sections, then a Dart example with its Python version folded under
+// it (for a Dart learner), then a reading key after the fold.
+final _foldedLesson = Lesson(
+  id: 'folded',
+  order: 1,
+  title: 'Folded lesson',
+  summary: 'A tall lesson with a good version in another language.',
+  quizId: 'folded',
+  sections: [
+    Section(
+      id: 'folded.s1',
+      kind: SectionKind.text,
+      title: 'Section one',
+      body: _longBody('One'),
+    ),
+    Section(
+      id: 'folded.s2',
+      kind: SectionKind.text,
+      title: 'Section two',
+      body: _longBody('Two'),
+    ),
+    const Section(
+      id: 'folded.dart',
+      kind: SectionKind.code,
+      title: 'Dart version',
+      body: 'Predict the output.',
+      code: CodeExample(
+        language: CodeLanguage.dart,
+        variant: CodeVariant.good,
+        source: "void main() => print('hi');",
+        expectedOutput: 'hi\n',
+        explanation: 'It prints hi.',
+      ),
+    ),
+    const Section(
+      id: 'folded.python',
+      kind: SectionKind.code,
+      title: 'Python version',
+      body: 'The same in Python.',
+      code: CodeExample(
+        language: CodeLanguage.python,
+        variant: CodeVariant.good,
+        source: "print('hi')",
+        expectedOutput: 'hi\n',
+        explanation: 'It prints hi too.',
+      ),
+    ),
+    const Section(
+      id: 'folded.key',
+      kind: SectionKind.text,
+      title: 'Reading key',
+      body: 'Read the call, then the argument.',
+    ),
+  ],
+);
+
+LessonViewModel _dartViewModel(
+  Lesson lesson,
+  FakeSessionRepository session,
+) =>
+    LessonViewModel(
+      lessonId: lesson.id,
+      lessonRepository: FakeLessonRepository(lesson: lesson),
+      progressRepository: FakeProgressRepository(),
+      sessionRepository: session,
+      teacherRepository: FakeTeacherRepository(),
+      focus: CodeLanguage.dart,
+    );
+
+void _expectOnScreen(WidgetTester tester, Finder finder) {
+  final screenHeight =
+      tester.view.physicalSize.height / tester.view.devicePixelRatio;
+  final rect = tester.getRect(finder);
+  expect(rect.bottom, greaterThan(0));
+  expect(rect.top, lessThan(screenHeight));
+}
+
 LessonViewModel _viewModel(
   FakeSessionRepository session, {
   FakeTeacherRepository? teacher,
@@ -192,5 +269,46 @@ void main() {
     expect(rect.bottom, greaterThan(0));
     expect(rect.top, lessThan(screenHeight));
     expect(session.resume?.sectionId, 'tall.s3');
+  });
+  testWidgets(
+      'an initial section folded under another language opens the fold and '
+      'scrolls to it', (tester) async {
+    final session = FakeSessionRepository();
+    await _pump(
+      tester,
+      _dartViewModel(sampleLesson, session),
+      initialSectionId: 'sample.python',
+    );
+
+    expect(find.byKey(const ValueKey('reveal-sample.python')), findsOneWidget);
+    _expectOnScreen(tester, find.text('The same in Python.'));
+  });
+
+  testWidgets(
+      'a folded initial section below the fold is brought into view, and the '
+      'resume point is the example it is folded under', (tester) async {
+    final session = FakeSessionRepository();
+    await _pump(
+      tester,
+      _dartViewModel(_foldedLesson, session),
+      initialSectionId: 'folded.python',
+    );
+
+    _expectOnScreen(tester, find.text('Python version'));
+    expect(session.resume?.sectionId, 'folded.dart');
+  });
+
+  testWidgets(
+      'a new folded section on a lesson that is already open opens the fold '
+      'and scrolls to it', (tester) async {
+    final session = FakeSessionRepository();
+    final viewModel = _dartViewModel(_foldedLesson, session);
+    await _pump(tester, viewModel);
+    expect(session.resume?.sectionId, 'folded.s1');
+
+    await _pump(tester, viewModel, initialSectionId: 'folded.python');
+
+    _expectOnScreen(tester, find.text('Python version'));
+    expect(session.resume?.sectionId, 'folded.dart');
   });
 }

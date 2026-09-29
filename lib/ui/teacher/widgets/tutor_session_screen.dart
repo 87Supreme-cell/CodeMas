@@ -55,23 +55,49 @@ class TutorSessionScreen extends StatelessWidget {
 
 /// Newest at the bottom. The list is reversed, so it stays at the latest
 /// message without a scroll controller.
+///
+/// The newest teacher message (with the reaction just before it, after an
+/// answer) sits in a live region, so screen readers announce it. It stays
+/// at the same place in the list, so the region changes rather than being
+/// replaced.
 class _Conversation extends StatelessWidget {
   const _Conversation({required this.viewModel});
 
   final TutorSessionViewModel viewModel;
 
   @override
-  Widget build(BuildContext context) => ListView(
-        reverse: true,
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-        children: [
-          _Actions(viewModel: viewModel),
-          for (final entry in viewModel.transcript.reversed)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: _EntryView(entry: entry, viewModel: viewModel),
+  Widget build(BuildContext context) {
+    final transcript = viewModel.transcript;
+    var newestStart = transcript.isEmpty ? 0 : transcript.length - 1;
+    if (newestStart > 0 && transcript[newestStart - 1] is ReactionLine) {
+      newestStart--;
+    }
+    final newest = transcript.sublist(newestStart);
+    final earlier = transcript.sublist(0, newestStart);
+    return ListView(
+      reverse: true,
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+      children: [
+        _Actions(viewModel: viewModel),
+        if (newest.isNotEmpty)
+          Semantics(
+            liveRegion: true,
+            container: true,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final entry in newest) _entry(entry),
+              ],
             ),
-        ],
+          ),
+        for (final entry in earlier.reversed) _entry(entry),
+      ],
+    );
+  }
+
+  Widget _entry(TranscriptEntry entry) => Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: _EntryView(entry: entry, viewModel: viewModel),
       );
 }
 

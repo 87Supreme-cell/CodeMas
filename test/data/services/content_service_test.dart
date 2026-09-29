@@ -100,4 +100,13 @@ void main() {
     expect(
         (result as Error<TeacherNotes>).error, isA<ContentNotFoundException>());
   });
+
+  test('never requests a teacher file the bundle does not list', () async {
+    final bundle = MapBundle(const {});
+    final service = ContentService(bundle);
+
+    await service.loadTeacherNotes('sample');
+
+    expect(bundle.requested, isNot(contains('content/teacher/sample.json')));
+  });
 }

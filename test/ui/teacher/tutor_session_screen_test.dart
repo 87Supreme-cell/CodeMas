@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reading_good_code/domain/models/lesson.dart';
 import 'package:reading_good_code/domain/models/teacher_notes.dart';
@@ -27,6 +28,17 @@ Future<TutorSessionViewModel> _pumpSession(
   ));
   await tester.pumpAndSettle();
   return viewModel;
+}
+
+/// Whether [finder]'s semantics node, or one it sits inside, is a live
+/// region: the part a screen reader announces when it changes.
+bool _isInLiveRegion(WidgetTester tester, Finder finder) {
+  SemanticsNode? node = tester.getSemantics(finder);
+  while (node != null) {
+    if (node.getSemanticsData().flagsCollection.isLiveRegion) return true;
+    node = node.parent;
+  }
+  return false;
 }
 
 Future<void> _tap(WidgetTester tester, String key) async {
@@ -118,5 +130,29 @@ void main() {
 
     expect(find.text("This lesson doesn't have a tutor session yet."),
         findsOneWidget);
+  });
+
+  testWidgets(
+      'the newest teacher message, with the reaction before it, is announced '
+      'to screen readers', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await _pumpSession(tester);
+    await _tap(tester, 'session-continue');
+
+    const older = 'Hi! Let us read this lesson together.';
+    const newest = 'Here is the Dart version. Read the line below.';
+    expect(_isInLiveRegion(tester, find.text(newest)), isTrue);
+    expect(_isInLiveRegion(tester, find.text(older)), isFalse);
+
+    await _tap(tester, 'session-continue');
+    await _tap(tester, 'session-choice-1');
+
+    expect(
+      _isInLiveRegion(
+          tester, find.text('Not quite: main is the name of the function.')),
+      isTrue,
+    );
+    expect(_isInLiveRegion(tester, find.text(newest)), isFalse);
+    semantics.dispose();
   });
 }

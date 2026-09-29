@@ -168,7 +168,8 @@ const sampleTeacherNotes = TeacherNotes(
       ChoiceCoaching(
         choiceId: 'a',
         tempting: 'The first choice is often right.',
-        reread: 'sample.intro',
+        // Folded under the other languages for a Dart learner.
+        reread: 'sample.python',
       ),
     ]),
   ],
@@ -513,6 +514,9 @@ class FakeTeacherRepository implements TeacherRepository {
         ? Result.error(TeacherNotesNotFound(lessonId))
         : Result.ok(found);
   }
+
+  @override
+  Future<TeacherNotes?> notesOrNull(String lessonId) async => notes[lessonId];
 }
 
 class FakeLinkLauncher implements LinkLauncher {

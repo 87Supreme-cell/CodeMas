@@ -149,22 +149,37 @@ void main() {
   });
 
   group('teacher notes', () {
-    // Optional per lesson: the folder may hold no JSON files yet.
-    final teacherJson = Directory('content/teacher').existsSync()
-        ? _readDirectory('content/teacher')
-        : const <String, Map<String, Object?>>{};
+    // Optional per lesson: the folder may hold no JSON files yet. Read as
+    // text, so a file that isn't valid JSON fails its own check by path.
+    final teacherFiles = Directory('content/teacher').existsSync()
+        ? [
+            for (final file in Directory('content/teacher')
+                .listSync()
+                .whereType<File>()
+                .where((f) => f.path.endsWith('.json')))
+              file,
+          ]
+        : const <File>[];
 
     test('each file names an existing lesson and passes checkTeacherNotes', () {
-      for (final MapEntry(key: fileName, value: json) in teacherJson.entries) {
+      for (final file in teacherFiles) {
+        final fileName = file.uri.pathSegments.last.replaceAll('.json', '');
         final path = 'content/teacher/$fileName.json';
         expect(lessonJson.keys, contains(fileName),
             reason: '$path names no lesson');
-        final lesson = Lesson.fromJson(lessonJson[fileName]!);
-        final quiz = Quiz.fromJson(quizJson[lesson.quizId]!);
-
-        expect(checkTeacherNotes(TeacherNotes.fromJson(json), lesson, quiz),
-            isEmpty,
-            reason: path);
+        try {
+          final json =
+              jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
+          final lesson = Lesson.fromJson(lessonJson[fileName]!);
+          final quiz = Quiz.fromJson(quizJson[lesson.quizId]!);
+          expect(checkTeacherNotes(TeacherNotes.fromJson(json), lesson, quiz),
+              isEmpty,
+              reason: path);
+        } on TestFailure {
+          rethrow;
+        } on Object catch (error) {
+          fail('$path: $error');
+        }
       }
     });
 

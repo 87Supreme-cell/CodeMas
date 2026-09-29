@@ -5,6 +5,41 @@ const int _minAskChoices = 2;
 const int _maxAskChoices = 4;
 const int _lineRangeLength = 2;
 
+// The keys each object in a teacher-notes file may have; any other key is
+// rejected, so a typo like "showOuput" fails instead of being ignored.
+const Set<String> _notesKeys = {
+  'schemaVersion',
+  'lessonId',
+  'sections',
+  'quiz',
+  'session',
+};
+const Set<String> _sectionHelpKeys = {
+  'sectionId',
+  'hints',
+  'walkthrough',
+  'mistakes',
+  'questions',
+};
+const Set<String> _walkthroughKeys = {'lines', 'text'};
+const Set<String> _mistakeKeys = {'mistake', 'why'};
+const Set<String> _learnerQuestionKeys = {'question', 'answer'};
+const Set<String> _questionCoachingKeys = {'questionId', 'choices'};
+const Set<String> _choiceCoachingKeys = {'choiceId', 'tempting', 'reread'};
+const Set<String> _sessionKeys = {'start', 'steps'};
+const Set<String> _sayStepKeys = {
+  'id',
+  'kind',
+  'text',
+  'next',
+  'sectionId',
+  'lines',
+  'showOutput',
+};
+const Set<String> _askStepKeys = {'id', 'kind', 'text', 'choices'};
+const Set<String> _endStepKeys = {'id', 'kind', 'text', 'openFocusedGood'};
+const Set<String> _tutorChoiceKeys = {'text', 'correct', 'reaction', 'next'};
+
 /// The lines of [source] as the lesson's code card shows them, with trailing
 /// blank lines dropped, so line numbers in teacher notes match the card.
 List<String> codeLines(String source) =>
@@ -21,7 +56,7 @@ class TeacherNotes {
   });
 
   factory TeacherNotes.fromJson(Map<String, Object?> json) {
-    final fields = JsonFields(json);
+    final fields = JsonFields(json)..onlyKeys(_notesKeys);
     fields.schemaVersion(
       oldest: teacherNotesSinceVersion,
       newest: newestSchemaVersion,
@@ -68,23 +103,26 @@ class SectionHelp {
     required this.questions,
   });
 
-  factory SectionHelp._fromFields(JsonFields fields) => SectionHelp(
-        sectionId: fields.string('sectionId'),
-        hints: fields.strings('hints', minLength: 0),
-        walkthrough: List.unmodifiable(
-          fields
-              .objects('walkthrough', minLength: 0)
-              .map(Walkthrough._fromFields),
-        ),
-        mistakes: List.unmodifiable(
-          fields.objects('mistakes', minLength: 0).map(Mistake._fromFields),
-        ),
-        questions: List.unmodifiable(
-          fields
-              .objects('questions', minLength: 0)
-              .map(LearnerQuestion._fromFields),
-        ),
-      );
+  factory SectionHelp._fromFields(JsonFields fields) {
+    fields.onlyKeys(_sectionHelpKeys);
+    return SectionHelp(
+      sectionId: fields.string('sectionId'),
+      hints: fields.strings('hints', minLength: 0),
+      walkthrough: List.unmodifiable(
+        fields
+            .objects('walkthrough', minLength: 0)
+            .map(Walkthrough._fromFields),
+      ),
+      mistakes: List.unmodifiable(
+        fields.objects('mistakes', minLength: 0).map(Mistake._fromFields),
+      ),
+      questions: List.unmodifiable(
+        fields
+            .objects('questions', minLength: 0)
+            .map(LearnerQuestion._fromFields),
+      ),
+    );
+  }
 
   final String sectionId;
 
@@ -136,10 +174,13 @@ class LineRange {
 class Walkthrough {
   const Walkthrough({required this.lines, required this.text});
 
-  factory Walkthrough._fromFields(JsonFields fields) => Walkthrough(
-        lines: LineRange._fromFields(fields, 'lines'),
-        text: fields.string('text'),
-      );
+  factory Walkthrough._fromFields(JsonFields fields) {
+    fields.onlyKeys(_walkthroughKeys);
+    return Walkthrough(
+      lines: LineRange._fromFields(fields, 'lines'),
+      text: fields.string('text'),
+    );
+  }
 
   final LineRange lines;
   final String text;
@@ -148,8 +189,11 @@ class Walkthrough {
 class Mistake {
   const Mistake({required this.mistake, required this.why});
 
-  factory Mistake._fromFields(JsonFields fields) =>
-      Mistake(mistake: fields.string('mistake'), why: fields.string('why'));
+  factory Mistake._fromFields(JsonFields fields) {
+    fields.onlyKeys(_mistakeKeys);
+    return Mistake(
+        mistake: fields.string('mistake'), why: fields.string('why'));
+  }
 
   final String mistake;
   final String why;
@@ -158,10 +202,13 @@ class Mistake {
 class LearnerQuestion {
   const LearnerQuestion({required this.question, required this.answer});
 
-  factory LearnerQuestion._fromFields(JsonFields fields) => LearnerQuestion(
-        question: fields.string('question'),
-        answer: fields.string('answer'),
-      );
+  factory LearnerQuestion._fromFields(JsonFields fields) {
+    fields.onlyKeys(_learnerQuestionKeys);
+    return LearnerQuestion(
+      question: fields.string('question'),
+      answer: fields.string('answer'),
+    );
+  }
 
   final String question;
   final String answer;
@@ -171,12 +218,15 @@ class LearnerQuestion {
 class QuestionCoaching {
   const QuestionCoaching({required this.questionId, required this.choices});
 
-  factory QuestionCoaching._fromFields(JsonFields fields) => QuestionCoaching(
-        questionId: fields.string('questionId'),
-        choices: List.unmodifiable(
-          fields.objects('choices').map(ChoiceCoaching._fromFields),
-        ),
-      );
+  factory QuestionCoaching._fromFields(JsonFields fields) {
+    fields.onlyKeys(_questionCoachingKeys);
+    return QuestionCoaching(
+      questionId: fields.string('questionId'),
+      choices: List.unmodifiable(
+        fields.objects('choices').map(ChoiceCoaching._fromFields),
+      ),
+    );
+  }
 
   final String questionId;
   final List<ChoiceCoaching> choices;
@@ -196,11 +246,14 @@ class ChoiceCoaching {
     required this.reread,
   });
 
-  factory ChoiceCoaching._fromFields(JsonFields fields) => ChoiceCoaching(
-        choiceId: fields.string('choiceId'),
-        tempting: fields.string('tempting'),
-        reread: fields.string('reread'),
-      );
+  factory ChoiceCoaching._fromFields(JsonFields fields) {
+    fields.onlyKeys(_choiceCoachingKeys);
+    return ChoiceCoaching(
+      choiceId: fields.string('choiceId'),
+      tempting: fields.string('tempting'),
+      reread: fields.string('reread'),
+    );
+  }
 
   final String choiceId;
 
@@ -216,6 +269,7 @@ class TutorSession {
   const TutorSession({required this.start, required this.steps});
 
   factory TutorSession._fromFields(JsonFields fields) {
+    fields.onlyKeys(_sessionKeys);
     final steps = fields
         .objects('steps')
         .map(TutorStep._fromFields)
@@ -250,16 +304,8 @@ sealed class TutorStep {
     final id = fields.string('id');
     final text = fields.string('text');
     return switch (fields.oneOf('kind', _StepKind.values)) {
-      _StepKind.say => SayStep(
-          id: id,
-          text: text,
-          next: fields.string('next'),
-          sectionId: fields.optionalString('sectionId'),
-          lines: LineRange._optionalFromFields(fields, 'lines'),
-          showOutput: fields.optionalString('showOutput'),
-        ),
-      _StepKind.ask =>
-        AskStep(id: id, text: text, choices: _askChoices(fields, id)),
+      _StepKind.say => _sayStep(fields, id, text),
+      _StepKind.ask => _askStep(fields, id, text),
       _StepKind.end => _endStep(fields, id, text),
     };
   }
@@ -333,12 +379,15 @@ class TutorChoice {
     required this.next,
   });
 
-  factory TutorChoice._fromFields(JsonFields fields) => TutorChoice(
-        text: fields.string('text'),
-        correct: fields.boolean('correct'),
-        reaction: fields.string('reaction'),
-        next: fields.string('next'),
-      );
+  factory TutorChoice._fromFields(JsonFields fields) {
+    fields.onlyKeys(_tutorChoiceKeys);
+    return TutorChoice(
+      text: fields.string('text'),
+      correct: fields.boolean('correct'),
+      reaction: fields.string('reaction'),
+      next: fields.string('next'),
+    );
+  }
 
   final String text;
   final bool correct;
@@ -346,6 +395,23 @@ class TutorChoice {
   /// What the teacher says when the learner picks this.
   final String reaction;
   final String next;
+}
+
+SayStep _sayStep(JsonFields fields, String id, String text) {
+  fields.onlyKeys(_sayStepKeys);
+  return SayStep(
+    id: id,
+    text: text,
+    next: fields.string('next'),
+    sectionId: fields.optionalString('sectionId'),
+    lines: LineRange._optionalFromFields(fields, 'lines'),
+    showOutput: fields.optionalString('showOutput'),
+  );
+}
+
+AskStep _askStep(JsonFields fields, String id, String text) {
+  fields.onlyKeys(_askStepKeys);
+  return AskStep(id: id, text: text, choices: _askChoices(fields, id));
 }
 
 List<TutorChoice> _askChoices(JsonFields fields, String stepId) {
@@ -369,6 +435,7 @@ EndStep _endStep(JsonFields fields, String id, String text) {
   if (fields.has('next')) {
     throw FormatException('End step "$id" must not have "next"');
   }
+  fields.onlyKeys(_endStepKeys);
   return EndStep(
     id: id,
     text: text,

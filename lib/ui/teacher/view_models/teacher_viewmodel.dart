@@ -53,10 +53,7 @@ class TeacherViewModel extends ChangeNotifier {
     final items = <TeacherLesson>[];
     for (final lesson in lessons.where(_isFocused)) {
       // Missing or unreadable notes show as "coming soon", not an error.
-      final notes = switch (await _teacherRepository.getNotes(lesson.id)) {
-        Ok(:final value) => value,
-        Error() => null,
-      };
+      final notes = await _teacherRepository.notesOrNull(lesson.id);
       items.add((lesson: lesson, notes: notes));
     }
     _lessons = List.unmodifiable(items);

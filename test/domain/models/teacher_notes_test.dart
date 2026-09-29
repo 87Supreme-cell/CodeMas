@@ -121,6 +121,25 @@ void main() {
         (json) => (_askChoices(json)[1]! as _Json)['correct'] = 'no'
       ),
       ('an end step with a next', (json) => _step(json, 2)['next'] = 'hello'),
+      (
+        'a misspelled say-step key',
+        (json) => _step(json, 0)['showOuput'] = 'sample.code'
+      ),
+      (
+        'openFocusedGood on a say step',
+        (json) => _step(json, 0)['openFocusedGood'] = true
+      ),
+      (
+        'an unknown top-level key',
+        (json) => json['sesion'] = <String, Object?>{}
+      ),
+      (
+        'an unknown key in a choice coaching',
+        (json) => (((json['quiz']! as List<Object?>).first!
+                as _Json)['choices']! as List<Object?>)
+            .cast<_Json>()
+            .first['reread_it'] = 'sample.code'
+      ),
     ];
     for (final (name, breakIt) in cases) {
       test(name, () {
@@ -130,5 +149,19 @@ void main() {
         expect(() => TeacherNotes.fromJson(json), throwsFormatException);
       });
     }
+  });
+
+  test('an unexpected key is named in the error', () {
+    final json = validTeacherNotesJson();
+    _step(json, 0)['showOuput'] = 'sample.code';
+
+    expect(
+      () => TeacherNotes.fromJson(json),
+      throwsA(isA<FormatException>().having(
+        (e) => e.message,
+        'message',
+        contains('showOuput'),
+      )),
+    );
   });
 }

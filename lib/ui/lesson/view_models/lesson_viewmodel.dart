@@ -130,14 +130,11 @@ class LessonViewModel extends ChangeNotifier {
     final progressResult = await _progressRepository.getProgress(lessonId);
     if (progressResult case Error(:final error)) return Result.error(error);
     // No teacher notes (or unreadable ones) only hides the teacher.
-    final notesResult = await _teacherRepository.getNotes(lessonId);
+    final notes = await _teacherRepository.notesOrNull(lessonId);
 
     _lesson = (lessonResult as Ok<Lesson>).value;
     _progress = (progressResult as Ok<Progress>).value;
-    _notes = switch (notesResult) {
-      Ok(:final value) => value,
-      Error() => null,
-    };
+    _notes = notes;
     notifyListeners();
     return const Result.ok(null);
   }

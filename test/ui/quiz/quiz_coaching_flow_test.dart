@@ -72,4 +72,26 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets(
+      'Reread on a section folded under another language opens the fold and '
+      'shows that section', (tester) async {
+    await _openQuiz(tester);
+    await tester.tap(find.byKey(const ValueKey('choice-a')));
+    await tester.pumpAndSettle();
+    final next = find.byKey(const ValueKey('next-question'));
+    await tester.scrollUntilVisible(next, 100,
+        scrollable: find.byType(Scrollable).first);
+    await _tapVisible(tester, next);
+
+    await tester.tap(find.byKey(const ValueKey('choice-a')));
+    await tester.pumpAndSettle();
+    await _tapVisible(tester, find.byKey(const ValueKey('reread-a')));
+
+    final python = find.byKey(const ValueKey('reveal-sample.python'));
+    expect(python, findsOneWidget);
+    expect(find.text('The same in Python.'), findsOneWidget);
+    final screen = tester.getRect(find.byType(Scaffold).last);
+    expect(screen.overlaps(tester.getRect(python)), isTrue);
+  });
 }

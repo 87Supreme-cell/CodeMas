@@ -35,6 +35,9 @@ class ContentService {
 
   final AssetBundle _bundle;
 
+  /// The bundled teacher-notes paths, read from the asset manifest once.
+  Future<Set<String>>? _teacherPaths;
+
   Future<Result<List<Lesson>>> loadLessons() => _loadAll(
         lessonsDirectory,
         Lesson.fromJson,
@@ -59,9 +62,35 @@ class ContentService {
       _loadOne('$quizzesDirectory$quizId.json', Quiz.fromJson);
 
   /// The teacher notes for [lessonId]. A lesson without a file comes back
-  /// as a [ContentNotFoundException] error.
-  Future<Result<TeacherNotes>> loadTeacherNotes(String lessonId) =>
-      _loadOne('$teacherDirectory$lessonId.json', TeacherNotes.fromJson);
+  /// as a [ContentNotFoundException] error, without requesting the file:
+  /// on the web a request for a missing asset logs a 404.
+  Future<Result<TeacherNotes>> loadTeacherNotes(String lessonId) async {
+    final path = '$teacherDirectory$lessonId.json';
+    if (!await _isBundled(path)) {
+      return Result.error(ContentNotFoundException(path));
+    }
+    return _loadOne(path, TeacherNotes.fromJson);
+  }
+
+  /// Whether the asset manifest lists [path]. If the manifest can't be read,
+  /// assumes it might be there and lets the load itself decide.
+  Future<bool> _isBundled(String path) async {
+    try {
+      final paths = await (_teacherPaths ??= _listTeacherPaths());
+      return paths.contains(path);
+    } on Object catch (e) {
+      _teacherPaths = null;
+      debugPrint('Could not read the asset manifest: $e');
+      return true;
+    }
+  }
+
+  Future<Set<String>> _listTeacherPaths() async {
+    final manifest = await AssetManifest.loadFromAssetBundle(_bundle);
+    return Set.unmodifiable(
+      manifest.listAssets().where((p) => p.startsWith(teacherDirectory)),
+    );
+  }
 
   /// Parses the one bundled JSON file at [path].
   Future<Result<T>> _loadOne<T>(

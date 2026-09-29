@@ -154,14 +154,11 @@ class QuizViewModel extends ChangeNotifier {
     final quizResult = await _lessonRepository.getQuiz(lesson.quizId);
     if (quizResult case Error(:final error)) return Result.error(error);
     // No teacher notes (or unreadable ones) only hides the teacher.
-    final notesResult = await _teacherRepository.getNotes(lessonId);
+    final notes = await _teacherRepository.notesOrNull(lessonId);
 
     _lesson = lesson;
     _quiz = (quizResult as Ok<Quiz>).value;
-    _notes = switch (notesResult) {
-      Ok(:final value) => value,
-      Error() => null,
-    };
+    _notes = notes;
     notifyListeners();
     return const Result.ok(null);
   }

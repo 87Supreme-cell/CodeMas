@@ -11,7 +11,8 @@ is about writing notes that teach well.
 1. Read the lesson (`content/lessons/<id>.json`) and its quiz
    (`content/quizzes/<id>.json`) end to end, including every code example,
    its `expectedOutput` and its `explanation`.
-2. Write the file. Start from the example at the end of this guide.
+2. Write the file. Use the example at the end of this guide for the
+   shape only.
 3. Run the checks: `flutter test test/content/contract_test.dart`. It runs
    `checkTeacherNotes` on every teacher file and lists every broken rule.
 4. A reviewer agent checks the file against the lesson: every claim about
@@ -25,10 +26,19 @@ is about writing notes that teach well.
 
 - Plain and encouraging. Talk to the learner as "you".
 - No jargon without a one-line explanation the first time it appears
-  ("`None` is Python's way of saying *no value here*").
+  (None is Python's way of saying "no value here").
 - Say what the code does, then why it matters. Never "simply" or
   "obviously".
 - Stay inside the lesson. Don't introduce ideas the lesson doesn't teach.
+
+## Plain text and ids
+
+- All teacher text shows as plain text. There is no Markdown: backticks,
+  asterisks and underscores appear literally (a word in backticks shows
+  its backticks), so use plain words, and plain quotes for emphasis.
+- Section ids are the lesson's full ids, as in the lesson file
+  (`missing-values.intro`). Quiz question and choice ids are the short ids
+  from the quiz file (`q1`, `a`).
 
 ## Lengths
 
@@ -108,16 +118,18 @@ For every wrong choice of every question:
 
 ## Example
 
-A shortened file, to show the shape (a real file has one entry per
-section and per question, and a longer session):
+For a made-up lesson, `example-lesson`, so none of its claims are about
+a real one.
+
+This is a shortened sketch of the shape, not a valid file: a real file has one entry per section and per question, and a main path of 8–16 steps with at least 2 questions.
 
 ```json
 {
   "schemaVersion": 4,
-  "lessonId": "missing-values",
+  "lessonId": "example-lesson",
   "sections": [
     {
-      "sectionId": "missing-values.intro",
+      "sectionId": "example-lesson.intro",
       "hints": [],
       "walkthrough": [],
       "mistakes": [],
@@ -131,19 +143,19 @@ section and per question, and a longer session):
     {
       "questionId": "q1",
       "choices": [
-        {"choiceId": "a", "tempting": "It does handle the value, so it looks careful.", "reread": "missing-values.python-good"}
+        {"choiceId": "a", "tempting": "It does mention the value, so it looks careful.", "reread": "example-lesson.good"}
       ]
     }
   ],
   "session": {
     "start": "hello",
     "steps": [
-      {"id": "hello", "kind": "say", "text": "Let's read a function that forgets a value can be missing.", "next": "look", "sectionId": "missing-values.python-bad", "lines": [1, 3]},
-      {"id": "look", "kind": "ask", "text": "What happens when the value is missing?", "choices": [
-        {"text": "It crashes", "correct": true, "reaction": "Yes: nothing checks for it.", "next": "fix"},
-        {"text": "It returns zero", "correct": false, "reaction": "That would be nice, but nothing in the code says so.", "next": "look-help"}
+      {"id": "hello", "kind": "say", "text": "Let's read a function and ask what it does when a value is missing.", "next": "look", "sectionId": "example-lesson.bad", "lines": [1, 3]},
+      {"id": "look", "kind": "ask", "text": "Does anything in these lines check for the missing case?", "choices": [
+        {"text": "No, nothing checks for it", "correct": true, "reaction": "Right: every line assumes the value is there.", "next": "fix"},
+        {"text": "Yes, the first line does", "correct": false, "reaction": "The first line only receives the value; it doesn't look at it yet.", "next": "look-help"}
       ]},
-      {"id": "look-help", "kind": "say", "text": "Follow the missing value line by line: which line uses it first?", "next": "fix"},
+      {"id": "look-help", "kind": "say", "text": "Follow the value line by line: which line would notice if it were missing?", "next": "fix"},
       {"id": "fix", "kind": "end", "text": "You spotted the missing check. The good version adds it.", "openFocusedGood": true}
     ]
   }

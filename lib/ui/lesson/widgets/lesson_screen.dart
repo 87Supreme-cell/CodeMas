@@ -14,6 +14,7 @@ import '../../teacher/widgets/help_sheet.dart';
 import '../view_models/lesson_viewmodel.dart';
 
 const Duration _scrollDuration = Duration(milliseconds: 300);
+const Duration _expandDuration = Duration(milliseconds: 200);
 
 class LessonScreen extends StatelessWidget {
   const LessonScreen({
@@ -61,6 +62,11 @@ class _LessonBodyState extends State<_LessonBody> {
   final ScrollController _controller = ScrollController();
   final GlobalKey _viewportKey = GlobalKey();
   final Map<String, GlobalKey> _keys = {};
+  final GlobalKey _otherLanguagesKey = GlobalKey();
+
+  /// Opens the "See it in other languages" fold when a link names one of
+  /// the sections inside it.
+  final ExpansibleController _otherLanguages = ExpansibleController();
 
   /// Set for the whole of [_scrollTo], so the scroll notifications it
   /// generates (and any section it builds along the way) never record a
@@ -79,6 +85,7 @@ class _LessonBodyState extends State<_LessonBody> {
   @override
   void dispose() {
     _controller.dispose();
+    _otherLanguages.dispose();
     super.dispose();
   }
 
@@ -104,12 +111,16 @@ class _LessonBodyState extends State<_LessonBody> {
   }
 
   /// The list builds lazily, so step down a screen at a time until the
-  /// section has been built, then bring it into view. Gives up (and jumps
+  /// section has been built, then bring it into view. A section folded
+  /// under the other languages opens the fold first. Gives up (and jumps
   /// back to the top) if the section never turns up, e.g. a stale link to
   /// a section that no longer exists.
   Future<void> _scrollTo(String sectionId) async {
     _isAutoScrolling = true;
     try {
+      final isFolded =
+          widget.viewModel.otherLanguageSections.any((s) => s.id == sectionId);
+      if (isFolded) await _openOtherLanguages();
       final key = _keyFor(sectionId);
       final maxSteps = _itemCount;
       var steps = 0;
@@ -143,27 +154,45 @@ class _LessonBodyState extends State<_LessonBody> {
     }
   }
 
+  /// Expands the fold. If it's already built it animates open, so wait for
+  /// that to finish (and lay out) before measuring where its sections are;
+  /// if it hasn't been built yet it will be built already open.
+  Future<void> _openOtherLanguages() async {
+    if (_otherLanguages.isExpanded) return;
+    final isBuilt = _otherLanguagesKey.currentContext != null;
+    _otherLanguages.expand();
+    if (!isBuilt) return;
+    await Future<void>.delayed(_expandDuration);
+    await WidgetsBinding.instance.endOfFrame;
+  }
+
   /// Saves the focused section nearest the top of the viewport as where to
   /// resume: the first one (in lesson order) that hasn't been fully
-  /// scrolled past. Skipped while [_scrollTo] is driving the scroll itself,
-  /// so a section it merely steps through along the way is never recorded.
+  /// scrolled past. The folded other languages stand in for the example
+  /// they follow, since only focused sections become resume points.
+  /// Skipped while [_scrollTo] is driving the scroll itself, so a section
+  /// it merely steps through along the way is never recorded.
   void _recordCurrentPosition() {
     if (_isAutoScrolling || !mounted) return;
     final viewport = _viewportKey.currentContext?.findRenderObject();
     if (viewport is! RenderBox || !viewport.attached) return;
 
     final viewModel = widget.viewModel;
-    final sections = [
-      ...viewModel.leadingSections,
-      ...viewModel.trailingSections
+    final leading = viewModel.leadingSections;
+    final hasOtherLanguages =
+        leading.isNotEmpty && viewModel.otherLanguageSections.isNotEmpty;
+    final candidates = <(String, GlobalKey?)>[
+      for (final section in leading) (section.id, _keys[section.id]),
+      if (hasOtherLanguages) (leading.last.id, _otherLanguagesKey),
+      for (final section in viewModel.trailingSections)
+        (section.id, _keys[section.id]),
     ];
-    for (final section in sections) {
-      final sectionContext = _keys[section.id]?.currentContext;
-      final sectionBox = sectionContext?.findRenderObject();
-      if (sectionBox is! RenderBox || !sectionBox.attached) continue;
-      final top = sectionBox.localToGlobal(Offset.zero, ancestor: viewport).dy;
-      if (top + sectionBox.size.height > 0) {
-        viewModel.recordPosition(section.id);
+    for (final (sectionId, key) in candidates) {
+      final box = key?.currentContext?.findRenderObject();
+      if (box is! RenderBox || !box.attached) continue;
+      final top = box.localToGlobal(Offset.zero, ancestor: viewport).dy;
+      if (top + box.size.height > 0) {
+        viewModel.recordPosition(sectionId);
         return;
       }
     }
@@ -191,7 +220,13 @@ class _LessonBodyState extends State<_LessonBody> {
           viewModel: viewModel,
         ),
       if (others.isNotEmpty)
-        _OtherLanguages(sections: others, viewModel: viewModel),
+        _OtherLanguages(
+          key: _otherLanguagesKey,
+          sections: others,
+          viewModel: viewModel,
+          controller: _otherLanguages,
+          keyFor: _keyFor,
+        ),
       for (final section in viewModel.trailingSections)
         _SectionPanel(
           key: _keyFor(section.id),
@@ -254,10 +289,20 @@ class _SectionPanel extends StatelessWidget {
 
 /// The folded good versions in languages other than the chosen one.
 class _OtherLanguages extends StatelessWidget {
-  const _OtherLanguages({required this.sections, required this.viewModel});
+  const _OtherLanguages({
+    required this.sections,
+    required this.viewModel,
+    required this.controller,
+    required this.keyFor,
+    super.key,
+  });
 
   final List<Section> sections;
   final LessonViewModel viewModel;
+  final ExpansibleController controller;
+
+  /// Keys each folded section like the focused ones, so a link can find it.
+  final GlobalKey Function(String sectionId) keyFor;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -266,6 +311,9 @@ class _OtherLanguages extends StatelessWidget {
           padding: EdgeInsets.zero,
           child: ExpansionTile(
             key: const ValueKey('other-languages'),
+            controller: controller,
+            expansionAnimationStyle:
+                const AnimationStyle(duration: _expandDuration),
             shape: const Border(),
             collapsedShape: const Border(),
             childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -276,6 +324,7 @@ class _OtherLanguages extends StatelessWidget {
             children: [
               for (final section in sections)
                 Padding(
+                  key: keyFor(section.id),
                   padding: const EdgeInsets.only(top: 12),
                   child: _sectionWithHelp(section, viewModel),
                 ),

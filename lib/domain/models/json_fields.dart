@@ -35,6 +35,17 @@ extension type const JsonFields(Map<String, Object?> _json) {
   /// Whether [key] is present at all, even with a null value.
   bool has(String key) => _json.containsKey(key);
 
+  /// Throws if the object has any key outside [allowed], so a misspelled or
+  /// misplaced key fails loudly instead of being silently ignored.
+  void onlyKeys(Set<String> allowed) {
+    final unexpected = _json.keys.where((key) => !allowed.contains(key));
+    if (unexpected.isEmpty) return;
+    final names = unexpected.map((key) => '"$key"').join(', ');
+    throw FormatException(
+      'Unexpected key(s) $names; allowed: ${allowed.join(', ')}',
+    );
+  }
+
   bool boolean(String key) {
     final value = _json[key];
     if (value is! bool) {
