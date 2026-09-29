@@ -177,7 +177,7 @@
       "hints": [
         "Look at if let on line 11: it checks and names something in one step.",
         "if let only enters the first branch when findTenant gives back a real tenant, and it names that tenant for the branch to use.",
-        "The dictionary on line 10 only has ID 42, so findTenant(7, in: tenants) gives back nothing and the else branch on lines 13 to 15 runs."
+        "The dictionary on line 10 (Swift's lookup table from each ID to its tenant) only has ID 42, so findTenant(7, in: tenants) gives back nothing and the else branch on lines 13 to 15 runs."
       ],
       "walkthrough": [
         {
@@ -223,7 +223,7 @@
       "hints": [
         "What does the return type Optional<Tenant> on line 7 promise the caller?",
         "ifPresentOrElse on line 13 takes two parts: one to run when there is a tenant, and one to run when there isn't.",
-        "Tenant 7 isn't in the map, so the Optional is empty and the second part, on line 15, runs."
+        "Tenant 7 isn't in the map (Java's lookup table from IDs to tenants), so the Optional is empty and the second part, on line 15, runs."
       ],
       "walkthrough": [
         {
@@ -314,7 +314,7 @@
       "sectionId": "missing-values.typescript",
       "hints": [
         "Read the return type on line 9 out loud.",
-        "Map.get gives undefined for a key that isn't there. Which keys are in the map on line 13, and which does line 14 ask for?",
+        "Map.get gives undefined for a key that isn't there; a map is a lookup table from each ID (its key) to its tenant. Which keys are in the map on line 13, and which does line 14 ask for?",
         "Only 42 is in the map and line 14 asks for 7, so tenant is undefined and line 16 runs."
       ],
       "walkthrough": [
