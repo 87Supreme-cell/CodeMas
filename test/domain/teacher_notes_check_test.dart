@@ -85,6 +85,31 @@ void main() {
 
   group('sections', () {
     test('treats a findMistake round like a code section', () {
+      // A minimal, otherwise-valid session and quiz coaching, built only
+      // from sampleRoundLesson's own sections and sampleQuiz's own
+      // questions, so this test's problems are only about the sections
+      // under test, not incidental noise from reused sample fixtures.
+      final session = TutorSession(start: 's1', steps: [
+        SayStep(id: 's1', text: 'One.', next: 's2'),
+        SayStep(id: 's2', text: 'Two.', next: 'a1'),
+        AskStep(id: 'a1', text: 'Q1?', choices: [
+          TutorChoice(
+              text: 'Right', correct: true, reaction: 'Yes.', next: 's3'),
+          TutorChoice(
+              text: 'Wrong', correct: false, reaction: 'No.', next: 's3'),
+        ]),
+        SayStep(id: 's3', text: 'Three.', next: 's4'),
+        SayStep(id: 's4', text: 'Four.', next: 'a2'),
+        AskStep(id: 'a2', text: 'Q2?', choices: [
+          TutorChoice(
+              text: 'Right', correct: true, reaction: 'Yes.', next: 's5'),
+          TutorChoice(
+              text: 'Wrong', correct: false, reaction: 'No.', next: 's5'),
+        ]),
+        SayStep(id: 's5', text: 'Five.', next: 'end'),
+        EndStep(id: 'end', text: 'Done.'),
+      ]);
+
       final notes = TeacherNotes(
         lessonId: 'spot',
         sections: [
@@ -97,22 +122,25 @@ void main() {
               questions: sampleTeacherNotes.sections.first.questions,
             ),
         ],
-        quiz: sampleTeacherNotes.quiz,
-        session: sampleTeacherNotes.session,
+        quiz: [
+          QuestionCoaching(questionId: 'q1', choices: const [
+            ChoiceCoaching(choiceId: 'b', tempting: 'x', reread: 'spot.intro'),
+          ]),
+          QuestionCoaching(questionId: 'q2', choices: const [
+            ChoiceCoaching(choiceId: 'a', tempting: 'x', reread: 'spot.intro'),
+          ]),
+        ],
+        session: session,
       );
 
       final problems = checkTeacherNotes(notes, sampleRoundLesson, sampleQuiz);
 
-      expect(
-        problems,
-        containsAll([
-          'spot.quotes: a code section needs 2 to 3 hints',
-          'spot.quotes: a code section needs at least one walkthrough step',
-          'spot.button: a code section needs 2 to 3 hints',
-        ]),
-      );
-      expect(problems, isNot(contains(startsWith('spot.intro:'))));
-      expect(problems, isNot(contains(startsWith('sections:'))));
+      expect(problems, [
+        'spot.quotes: a code section needs 2 to 3 hints',
+        'spot.quotes: a code section needs at least one walkthrough step',
+        'spot.button: a code section needs 2 to 3 hints',
+        'spot.button: a code section needs at least one walkthrough step',
+      ]);
     });
 
     test('flags a section the lesson does not have', () {
