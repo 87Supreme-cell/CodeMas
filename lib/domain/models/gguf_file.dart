@@ -37,8 +37,14 @@ final RegExp _quantTag = RegExp(
   caseSensitive: false,
 );
 
+/// Quant tags that are safe to use in shell commands (no spaces, quotes, or
+/// shell metacharacters that could allow injection).
+final RegExp _safeQuant = RegExp(r'^[A-Za-z0-9._-]+$');
+
 /// The GGUF models in [files], split parts grouped, vision projectors
-/// (`mmproj`) skipped, smallest first.
+/// (`mmproj`) skipped, smallest first. Files with unsafe quant tags
+/// (e.g., containing shell metacharacters) are skipped to prevent command
+/// injection when the user copies the command into a terminal.
 List<GgufFile> ggufFilesFrom(List<RepoFile> files) {
   final groups = <String, List<RepoFile>>{};
   for (final file in files) {
@@ -49,12 +55,13 @@ List<GgufFile> ggufFilesFrom(List<RepoFile> files) {
   }
   final models = [
     for (final MapEntry(key: base, value: parts) in groups.entries)
-      GgufFile(
-        path: base,
-        quant: quantOf(base),
-        sizeBytes: parts.fold(0, (total, part) => total + part.size),
-        parts: parts.length,
-      ),
+      if (_safeQuant.hasMatch(quantOf(base)))
+        GgufFile(
+          path: base,
+          quant: quantOf(base),
+          sizeBytes: parts.fold(0, (total, part) => total + part.size),
+          parts: parts.length,
+        ),
   ]..sort((a, b) => a.sizeBytes.compareTo(b.sizeBytes));
   return List.unmodifiable(models);
 }

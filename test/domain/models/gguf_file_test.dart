@@ -46,4 +46,14 @@ void main() {
     expect(ggufRepoPattern.hasMatch('a/b/c'), isFalse);
     expect(ggufRepoPattern.hasMatch('../x'), isFalse);
   });
+
+  test('skips files with unsafe quant tags to prevent shell injection', () {
+    final files = ggufFilesFrom([
+      (path: 'evil; rm -rf ~.gguf', size: 1),
+      (path: r'x$(id).gguf', size: 1),
+      (path: 'ok-Q4_K_M.gguf', size: 2),
+    ]);
+    expect(files.length, 1);
+    expect(files.single.quant, 'Q4_K_M');
+  });
 }

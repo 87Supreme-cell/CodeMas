@@ -46,7 +46,7 @@ class HuggingFaceGgufService {
     }
   }
 
-  /// Large files are stored with LFS; their real size is under `lfs`.
+  /// Prefer `lfs.size`, the real file size; fall back to `size`.
   static int _size(Map<Object?, Object?> entry) => switch (entry) {
         {'lfs': {'size': final int size}} => size,
         {'size': final int size} => size,
