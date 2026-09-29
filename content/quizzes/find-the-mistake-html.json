@@ -1,0 +1,147 @@
+{
+  "schemaVersion": 2,
+  "id": "find-the-mistake-html",
+  "lessonId": "find-the-mistake-html",
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "What does the alt attribute on an <img> do?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "It makes the image load faster"
+        },
+        {
+          "id": "b",
+          "text": "It gives the words a screen reader reads out instead of the picture"
+        },
+        {
+          "id": "c",
+          "text": "It sets the image's size"
+        },
+        {
+          "id": "d",
+          "text": "It shows a tooltip when you hover over the image"
+        }
+      ],
+      "correctChoiceId": "b",
+      "explanation": "alt is the text alternative: a screen reader reads it aloud, and the browser shows it if the image fails to load. Without it, a blind visitor hears only \"image\" or the file name.",
+      "realWorld": {
+        "setting": "Recipe website",
+        "scenario": "A step-by-step photo shows how thick the dough should be. With alt=\"Dough rolled to about the thickness of a coin\", a cook using a screen reader gets the same tip as everyone else.",
+        "takeaway": "Good alt text says what the picture tells a sighted visitor."
+      }
+    },
+    {
+      "id": "q2",
+      "prompt": "Which link text is best for a screen reader user jumping from link to link?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "click here"
+        },
+        {
+          "id": "b",
+          "text": "read more"
+        },
+        {
+          "id": "c",
+          "text": "today's menu"
+        },
+        {
+          "id": "d",
+          "text": "link"
+        }
+      ],
+      "correctChoiceId": "c",
+      "explanation": "When links are read out on their own, only their own words are heard. \"today's menu\" says where the link goes; the others need the sentence around them to make sense.",
+      "realWorld": {
+        "setting": "News site",
+        "scenario": "A page lists ten stories, each ending in \"read more\". A screen reader user asking for a list of links hears \"read more\" ten times and can't pick a story.",
+        "takeaway": "Put the destination in the link text itself."
+      }
+    },
+    {
+      "id": "q3",
+      "prompt": "Why use a <button> instead of a <div> with an onclick?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "A <div> can't have text inside it"
+        },
+        {
+          "id": "b",
+          "text": "The validator rejects a <div> with onclick"
+        },
+        {
+          "id": "c",
+          "text": "A <button> can be reached with Tab, pressed with Enter or Space, and is announced as a button"
+        },
+        {
+          "id": "d",
+          "text": "A <button> always looks nicer"
+        }
+      ],
+      "correctChoiceId": "c",
+      "explanation": "The page is valid either way, which is why this is a review mistake. A <button> brings keyboard focus, keyboard presses and the right screen reader announcement for free; a <div> has none of them."
+    },
+    {
+      "id": "q4",
+      "prompt": "A page has two elements with id=\"email\". What goes wrong?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Nothing, ids are only for styling"
+        },
+        {
+          "id": "b",
+          "text": "Labels, links and scripts that look for that id find the first one, so the second field loses its label"
+        },
+        {
+          "id": "c",
+          "text": "The browser refuses to show the page"
+        },
+        {
+          "id": "d",
+          "text": "Both fields send the same value"
+        }
+      ],
+      "correctChoiceId": "b",
+      "explanation": "An id should name exactly one element. The browser still shows the page, but anything that finds an element by its id gets the first match, so tapping a second label linked with for=\"email\" jumps to the first box. The validator reports it as a duplicate ID.",
+      "realWorld": {
+        "setting": "Hotel booking form",
+        "scenario": "A page copied the guest-name block for a second guest without changing the ids. Tapping \"Second guest name\" puts the cursor in the first guest's box.",
+        "takeaway": "When you copy a block of HTML, give every id a new name."
+      }
+    },
+    {
+      "id": "q5",
+      "prompt": "Which of these mistakes would the validator NOT catch?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "An <img> with no alt attribute"
+        },
+        {
+          "id": "b",
+          "text": "<input type=\"phone\">"
+        },
+        {
+          "id": "c",
+          "text": "A paragraph closed with </span>"
+        },
+        {
+          "id": "d",
+          "text": "A form field whose only label is its placeholder"
+        }
+      ],
+      "correctChoiceId": "d",
+      "explanation": "A placeholder-only field is valid HTML, so only a person reading or using the page notices the hint disappearing as they type. The other three break HTML's rules, and the W3C Nu checker reports each one on its own line.",
+      "realWorld": {
+        "setting": "Team code review",
+        "scenario": "A team runs the validator on every change, so rule-breaking mistakes never reach review. Reviewers then spend their time on what the tool can't see: link text, labels and buttons.",
+        "takeaway": "Let the validator catch the rules, and save your own eyes for the reader."
+      }
+    }
+  ]
+}
