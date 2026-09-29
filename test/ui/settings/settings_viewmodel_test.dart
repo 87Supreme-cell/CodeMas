@@ -19,6 +19,8 @@ void main() {
     final viewModel = SettingsViewModel(
       progressRepository: progress,
       sessionRepository: session,
+      aiProviderRepository: FakeAiProviderRepository(),
+      ggufRepository: FakeGgufRepository(),
     );
 
     await viewModel.resetProgress.execute();

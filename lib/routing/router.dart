@@ -116,6 +116,8 @@ GoRouter buildRouter({required SessionViewModel session}) => GoRouter(
             create: (context) => SettingsViewModel(
               progressRepository: context.read(),
               sessionRepository: context.read(),
+              aiProviderRepository: context.read(),
+              ggufRepository: context.read(),
             ),
             builder: (context, viewModel) => SettingsScreen(
               viewModel: viewModel,
