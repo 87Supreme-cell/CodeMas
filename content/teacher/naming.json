@@ -194,6 +194,56 @@
       ]
     },
     {
+      "sectionId": "naming.swift",
+      "hints": [
+        "Read line 11 out loud. What do the labels of and includeVat tell you about the two values?",
+        "Each label on line 11 matches a parameter on line 5: of is only the caller's label, and inside the function the prices are called itemPrices. What do the three prices on line 10 add up to?",
+        "The prices add up to 10.00, and includeVat is true, so line 7 gives the subtotal times (1 + vatRate). Line 12 shows it with two decimal places."
+      ],
+      "walkthrough": [
+        {
+          "lines": [1, 3],
+          "text": "import Foundation brings in Apple's standard toolkit, which provides the String(format:) used on line 12. let vatRate = 0.20 names the tax rate; let means the value can never change after it's set."
+        },
+        {
+          "lines": [5, 8],
+          "text": "orderTotal takes an array of Double, Swift's usual type for numbers with a fractional part, and returns a Double. of is the label callers write and itemPrices is the name the body uses; includeVat is both. reduce(0, +) adds up the prices, and line 7 adds VAT only when includeVat is true."
+        },
+        {
+          "lines": [10, 12],
+          "text": "basket holds the prices. The call orderTotal(of: basket, includeVat: true) reads like a sentence, and Swift makes every caller write those labels. String(format: \"%.2f\", total) turns the total into text with two decimal places."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Thinking of is a variable that holds the prices.",
+          "why": "of is only the label the caller writes. Inside the function the same value is called itemPrices, the name that says what it holds."
+        },
+        {
+          "mistake": "Thinking the call could leave out the labels and pass a bare true.",
+          "why": "Swift won't allow it: a parameter with a label must be called with that label. So includeVat: true always appears at the call."
+        }
+      ],
+      "questions": [
+        {
+          "question": "Why does itemPrices have two names?",
+          "answer": "Swift lets a parameter have one name for the caller and one for the body. of makes the call read naturally, order total of basket, and itemPrices tells the body exactly what it's working with."
+        },
+        {
+          "question": "What does reduce(0, +) do?",
+          "answer": "It goes through the array and combines the items into one value. It starts at 0 and uses + to add each price to the running total, so it ends with the sum of all the prices."
+        },
+        {
+          "question": "Why is vatRate not in capitals like VAT_RATE?",
+          "answer": "Swift writes constant names like any other name, as vatRate. let only says the name can't be given a new value; basket and total on lines 10 and 11 use let too."
+        },
+        {
+          "question": "What are the ? and : on line 7?",
+          "answer": "A short if-else that gives a value. condition ? a : b gives a when the condition is true and b when it's false. Here: the subtotal with VAT, or the subtotal alone."
+        }
+      ]
+    },
+    {
       "sectionId": "naming.java",
       "hints": [
         "Java can't name an argument at the call. Look at line 14: how does the code still make the call readable?",
@@ -244,6 +294,106 @@
         {
           "question": "What does Double::doubleValue do?",
           "answer": "The list holds Double objects, Java's wrapped form of a decimal number. Double::doubleValue unwraps each one into a plain double so that sum can add them up."
+        }
+      ]
+    },
+    {
+      "sectionId": "naming.rust",
+      "hints": [
+        "Rust can't name an argument at the call. Look at line 14: how does the code still make the call on line 15 readable?",
+        "include_vat on line 14 is a variable holding true, passed into the parameter of the same name on line 3. Which branch of the if on lines 5 to 9 runs?",
+        "Because include_vat is true, line 6 runs: the subtotal times (1.0 + VAT_RATE). {:.2} on line 15 shows it with two decimal places."
+      ],
+      "walkthrough": [
+        {
+          "lines": [1, 1],
+          "text": "const VAT_RATE names the tax rate. Rust writes constants in UPPER_SNAKE_CASE, capitals joined by underscores, and needs their type written out: f64 is a decimal number."
+        },
+        {
+          "lines": [3, 10],
+          "text": "order_total takes &[f64], a borrowed list of decimal numbers it can read, and a bool, a true or false value, named include_vat. Line 4 adds the prices up into subtotal. The if gives back the subtotal with VAT when include_vat is true, and the subtotal alone otherwise."
+        },
+        {
+          "lines": [12, 16],
+          "text": "main is where the program starts. Line 14 stores true in a variable called include_vat, so the call on line 15 reads order_total(&basket, include_vat) instead of ending in a bare true. The & lends basket to the function, and {:.2} prints the total with two decimal places."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Thinking the missing semicolons on lines 6 and 8 are a slip.",
+          "why": "In Rust, the last line of a block with no semicolon is the value the block gives back. That's how the if hands its answer back from order_total without the word return."
+        },
+        {
+          "mistake": "Thinking the variable include_vat in main and the parameter include_vat in order_total are the same thing.",
+          "why": "They are two separate names that happen to match. Line 15 passes the variable's value, true, into the parameter; the matching names are what make the call read clearly."
+        }
+      ],
+      "questions": [
+        {
+          "question": "What do the & in &[f64] and &basket mean?",
+          "answer": "They mean borrowing. main lends basket to order_total, which can read the prices but doesn't take them over, so main still owns basket afterwards."
+        },
+        {
+          "question": "Why does line 4 say subtotal: f64?",
+          "answer": "sum can add up into more than one kind of number, so Rust needs to be told which one. The : f64 says the result is a decimal number."
+        },
+        {
+          "question": "Why write 1.0 instead of 1?",
+          "answer": "Rust doesn't mix whole numbers and decimals on its own. 1.0 is a decimal, so it can be added to VAT_RATE, which is an f64."
+        },
+        {
+          "question": "Why not just pass true?",
+          "answer": "order_total(&basket, true) would work out the same total. But Rust matches arguments by position only, so a bare true says nothing to the reader; the variable puts a name on it."
+        }
+      ]
+    },
+    {
+      "sectionId": "naming.typescript",
+      "hints": [
+        "Look at the call on line 16. What is inside the curly braces, and what does it tell a reader?",
+        "{ includeVat: true } is an object, a bundle of named values, and line 9 takes includeVat out of it by name. Which part of line 12 does includeVat decide?",
+        "includeVat is true, so line 12 gives subtotal times (1 + VAT_RATE). toFixed(2) on line 16 shows the result with two decimal places."
+      ],
+      "walkthrough": [
+        {
+          "lines": [1, 5],
+          "text": "const VAT_RATE names the tax rate, and the capitals tell readers it's a constant. type TotalOptions describes the options object: it must have an includeVat that is true or false, and readonly means the function can't change it."
+        },
+        {
+          "lines": [7, 13],
+          "text": "orderTotal takes the prices as a readonly array of numbers, plus an options object, and returns a number. { includeVat }: TotalOptions unpacks the object, so the body can use includeVat directly. reduce starts at 0 and adds each price; line 12 adds VAT only when includeVat is true."
+        },
+        {
+          "lines": [15, 16],
+          "text": "basket holds the prices. The call passes { includeVat: true }, so the flag's name sits right next to its value. toFixed(2) turns the total into text with two decimal places, and the backticks build the line to print."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Thinking the curly braces in the call on line 16 are a block of code.",
+          "why": "Here they make an object, a bundle of named values. { includeVat: true } is one value with one named entry, passed as the second argument."
+        },
+        {
+          "mistake": "Thinking a misspelt key, like includeVAT, would be quietly ignored.",
+          "why": "TotalOptions lists the keys the object must have, so your editor or the TypeScript checker reports the misspelling before the program runs."
+        }
+      ],
+      "questions": [
+        {
+          "question": "Why not just write orderTotal(basket, true)?",
+          "answer": "The reader would be back to guessing what true means. TypeScript has no named arguments, so passing an object is the usual way to give each value a name at the call."
+        },
+        {
+          "question": "What does { includeVat }: TotalOptions on line 9 do?",
+          "answer": "It takes the object passed in and pulls its includeVat entry out into a name of its own. It's a shorter way of taking options and then writing options.includeVat."
+        },
+        {
+          "question": "What does readonly mean here?",
+          "answer": "It promises the function won't change what it's given: not the list of prices, not the options. The code would work without it, but a reader knows at a glance that orderTotal only reads."
+        },
+        {
+          "question": "What are the backticks on line 16?",
+          "answer": "They make a template string: text that can hold values. Whatever is inside ${ } is worked out and put into the text."
         }
       ]
     },
@@ -376,7 +526,7 @@
         },
         {
           "question": "Why should constants look different?",
-          "answer": "So you can spot a fixed value at a glance. Capitals in Python and Java, and const in Dart and C#, tell a reader this number is a setting, not something the code changes as it runs."
+          "answer": "So you can spot a fixed value at a glance. Capitals in Python, Java, Rust and TypeScript, and const in Dart and C#, tell a reader this number is a setting, not something the code changes as it runs."
         }
       ]
     }
@@ -457,7 +607,7 @@
         },
         {
           "choiceId": "d",
-          "tempting": "A decimal number printed without formatting can show fewer digits, so this looks plausible. But every good version asks for exactly two decimal places: :.2f in Python, toStringAsFixed(2) in Dart, %.2f in Java, F2 in C# and printf('%.2f') in SQL.",
+          "tempting": "A decimal number printed without formatting can show fewer digits, so this looks plausible. But every good version asks for exactly two decimal places: :.2f in Python, toStringAsFixed(2) in Dart, %.2f in Swift and Java, {:.2} in Rust, toFixed(2) in TypeScript, F2 in C# and printf('%.2f') in SQL.",
           "reread": "naming.python-good"
         }
       ]

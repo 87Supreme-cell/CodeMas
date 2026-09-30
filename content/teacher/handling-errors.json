@@ -363,6 +363,75 @@
       ]
     },
     {
+      "sectionId": "handling-errors.swift",
+      "hints": [
+        "Look at line 13. What does throws(AgeError) tell you about parseAge?",
+        "Int(text) on line 14 gives nil, Swift's way of saying no value, when the text isn't a whole number, and line 17 checks the range. Which input fails which check?",
+        "34 passes both checks, so its age is printed. abc fails line 14 and -5 fails line 17, so each throws an AgeError, and the catch on line 26 prints that error's reason."
+      ],
+      "walkthrough": [
+        {
+          "lines": [
+            1,
+            3
+          ],
+          "text": "AgeError is an enum, a type with a fixed list of cases, and : Error means it can be thrown. Each case carries a detail: the text that couldn't be read, or the number that was out of range."
+        },
+        {
+          "lines": [
+            5,
+            11
+          ],
+          "text": "reason turns each case into a message a person can read. The switch must cover every case, so adding a new kind of failure without a message won't compile."
+        },
+        {
+          "lines": [
+            13,
+            16
+          ],
+          "text": "throws(AgeError) says parseAge returns an Int or throws an AgeError, and nothing else. guard let carries on only if Int(text) gave a number; otherwise it throws with the text that failed."
+        },
+        {
+          "lines": [
+            17,
+            21
+          ],
+          "text": "0...150 is the range from 0 to 150, including both ends. An age outside it throws with its own reason, and only an age that passes both checks is returned."
+        },
+        {
+          "lines": [
+            23,
+            29
+          ],
+          "text": "The loop tries three texts. try marks the call that can fail; if it throws, Swift jumps straight to the catch. do throws(AgeError) tells Swift the only error here is an AgeError, so the catch can read error.reason."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Thinking Int(text) throws an error for abc.",
+          "why": "It doesn't throw; it quietly gives nil. The guard on line 14 is what turns that nil into a thrown AgeError with a reason."
+        },
+        {
+          "mistake": "Thinking try on line 25 handles the error.",
+          "why": "try only marks the call that might fail. The catch block on line 26 is what handles it; without do and catch, nothing here would handle it, and an error thrown at the top level of a program stops the program."
+        }
+      ],
+      "questions": [
+        {
+          "question": "What does guard do?",
+          "answer": "guard checks a condition and runs its else block when the condition is false. That else block must leave the function, here by throwing, so the lines after a guard only run when the check passed."
+        },
+        {
+          "question": "Why write throws(AgeError) and not just throws?",
+          "answer": "Plain throws means the function might throw any kind of error, so the catch would have to allow for errors it can't name. throws(AgeError) promises only AgeError, so the catch knows every error has a reason."
+        },
+        {
+          "question": "How is this like the Rust version?",
+          "answer": "Both list the ways to fail as an enum, with a detail in each case. Rust returns a Result that the caller must match on; Swift throws the error, and the caller catches it with do and catch."
+        }
+      ]
+    },
+    {
       "sectionId": "handling-errors.csharp",
       "hints": [
         "Look at the three inputs on line 1, then follow each one into ParseAge.",

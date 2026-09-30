@@ -102,6 +102,24 @@
       }
     },
     {
+      "id": "handling-errors.swift",
+      "kind": "code",
+      "title": "Swift",
+      "body": "Swift marks a function that can fail with throws, and every call to it needs try.",
+      "code": {
+        "language": "swift",
+        "variant": "good",
+        "source": "enum AgeError: Error {\n    case notANumber(String)\n    case outOfRange(Int)\n\n    var reason: String {\n        switch self {\n        case .notANumber(let text): \"'\\(text)' is not a whole number\"\n        case .outOfRange(let age): \"\\(age) is not a realistic age\"\n        }\n    }\n}\n\nfunc parseAge(_ text: String) throws(AgeError) -> Int {\n    guard let age = Int(text) else {\n        throw .notANumber(text)\n    }\n    guard (0...150).contains(age) else {\n        throw .outOfRange(age)\n    }\n    return age\n}\n\nfor text in [\"34\", \"abc\", \"-5\"] {\n    do throws(AgeError) {\n        print(\"Age: \\(try parseAge(text))\")\n    } catch {\n        print(\"Can't use that age: \\(error.reason)\")\n    }\n}\n",
+        "expectedOutput": "Age: 34\nCan't use that age: 'abc' is not a whole number\nCan't use that age: -5 is not a realistic age\n",
+        "explanation": "throws(AgeError) says parseAge can fail, and with exactly which kind of error. Every call needs try, so the chance of failure shows where the function is used. Each case of AgeError carries its own detail, and reason turns it into a message, so no failure comes back as a fake number. Naming the error type after throws is new in Swift 6; most Swift code writes plain throws, which works the same way.",
+        "realWorld": {
+          "setting": "Recipe app shopping list",
+          "scenario": "A person types a quantity as 2.5.5. The parser throws an error saying the text isn't a number, and the screen shows that reason next to the field instead of saving a quantity of 0.",
+          "takeaway": "When a function says it throws, every caller can see that it might fail."
+        }
+      }
+    },
+    {
       "id": "handling-errors.csharp",
       "kind": "code",
       "title": "C#",
@@ -129,6 +147,7 @@
         "Rust: Result<T, E> is Ok or Err; ? passes the error up to the caller",
         "Dart: a sealed class lists every outcome; switch must cover them all",
         "TypeScript: a union with ok: true or ok: false; check ok before reading the value",
+        "Swift: a function marked throws is called with try; do and catch handle the error",
         "C#: throw a specific exception class; catch only that class with catch (InvalidAgeException error)",
         "Warning signs: return -1, return \"\", catch (Exception e), except: pass"
       ]

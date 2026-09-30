@@ -155,6 +155,68 @@
       ]
     },
     {
+      "sectionId": "small-functions.dart",
+      "hints": [
+        "Start inside main, at line 23, and read it from the inside out.",
+        "subtotal(items) adds price times quantity for both items, and applyMemberDiscount takes the discount off because isMember is true.",
+        "Same rule and same two items as the Python good version, so the same total. Only line 24 prints: formatReceipt returns the customer's name on one line and the total, to two decimal places, on the next."
+      ],
+      "walkthrough": [
+        {
+          "lines": [1, 1],
+          "text": "The discount gets a name, memberDiscount, so the rule lives in one place instead of as a bare number in the middle of a calculation. const means its value is fixed before the program even runs."
+        },
+        {
+          "lines": [3, 7],
+          "text": "LineItem is a small class with a price, a double (a decimal number), and a quantity, an int (a whole number). final means neither can change after an item is made, and required means you must pass both, by name, when you make one."
+        },
+        {
+          "lines": [9, 10],
+          "text": "subtotal has one job: adding up. fold starts at 0 and, for each item, adds its price times its quantity to the sum so far. The => is a short way to write a function whose body is one expression, and that expression's value is returned."
+        },
+        {
+          "lines": [12, 13],
+          "text": "The ? and : pick one of two values: the discounted amount for members, the amount unchanged for everyone else. The curly braces around isMember make it a named argument, and required means every call must write it out."
+        },
+        {
+          "lines": [15, 16],
+          "text": "formatReceipt builds the text. $customer drops the name into the string, \\n starts a new line, and toStringAsFixed(2) shows the total with two decimal places. It returns the text; nothing here prints."
+        },
+        {
+          "lines": [18, 25],
+          "text": "main only wires the steps together: make the two items, work out the total for a member, and print the receipt. Line 24 is the only line in the program that prints."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Thinking formatReceipt prints the receipt.",
+          "why": "It returns the text. print on line 24 is what puts it on the screen, so the same text could just as easily go into an email or a test."
+        },
+        {
+          "mistake": "Thinking isMember: on line 23 is optional decoration.",
+          "why": "applyMemberDiscount marks isMember as required, so a call without it won't even run. The name is part of the call, which is what makes it read like the rule."
+        }
+      ],
+      "questions": [
+        {
+          "question": "What does fold do on line 10?",
+          "answer": "It boils a list down to one value. It starts with the 0 you give it, then for each item adds that item's price times its quantity to the sum so far, and carries the new running total on to the next item."
+        },
+        {
+          "question": "What is a named argument?",
+          "answer": "An input the caller passes by name, like isMember: true. In Dart you make one by putting it inside curly braces in the function's list of inputs. Adding required means the caller can't leave it out."
+        },
+        {
+          "question": "Why is there a main here when the Python version has none?",
+          "answer": "Every Dart program starts by running a function called main, while Python runs a file from top to bottom. Either way, the lines that wire the steps together are kept apart from the steps themselves."
+        },
+        {
+          "question": "What does ${total.toStringAsFixed(2)} mean on line 16?",
+          "answer": "Inside a string, ${...} runs the code in the braces and drops the result in. toStringAsFixed(2) turns the number into text with exactly two digits after the dot."
+        }
+      ]
+    },
+    {
       "sectionId": "small-functions.swift",
       "hints": [
         "Read line 23 out loud, including the argument labels: the words before each colon in a call.",
@@ -221,6 +283,64 @@
       ]
     },
     {
+      "sectionId": "small-functions.java",
+      "hints": [
+        "Start in main, at line 24. Which methods does it call, and in what order?",
+        "subtotal adds price times quantity for each item, and applyMemberDiscount takes 10 percent off because isMember is true.",
+        "Same rule and same two items as the Python good version, so the same total. Only line 25 prints: formatReceipt returns the customer's name on one line and the total, to two decimal places, on the next."
+      ],
+      "walkthrough": [
+        {
+          "lines": [1, 2],
+          "text": "These bring in List, for the list of items, and Locale, which line 18 uses so the total always prints with a dot."
+        },
+        {
+          "lines": [4, 7],
+          "text": "In Java every function lives inside a class, here called Main, and a function in a class is called a method. static final names the discount once and stops it changing. LineItem is a record: a small data type whose price and quantity are set when it's made and can't be changed afterwards."
+        },
+        {
+          "lines": [9, 11],
+          "text": "subtotal has one job: adding up. stream walks through the items, mapToDouble works out price times quantity for each, and sum adds those up. item -> ... is a small unnamed function, called a lambda."
+        },
+        {
+          "lines": [13, 15],
+          "text": "The ? and : pick one of two values: the discounted amount for members, the amount unchanged for everyone else. That one line is the whole rule, and you can test it with just a number and true or false."
+        },
+        {
+          "lines": [17, 19],
+          "text": "formatReceipt builds the text. In String.format, %s is replaced by the customer's name and %.2f by the total with two decimal places, and \\n starts a new line. It returns the text; nothing here prints."
+        },
+        {
+          "lines": [21, 27],
+          "text": "main only wires the steps together: make the items, say this is a member, work out the total and print the receipt. Line 25 is the only line in the program that prints; the last two lines close main and the class."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Thinking main does the real work.",
+          "why": "main only calls the small methods in order and prints the result. The adding up, the discount and the formatting each live in their own method."
+        },
+        {
+          "mistake": "Thinking static means a value can never change.",
+          "why": "static means the method or value belongs to the class itself, so you can use it without first making a Main object. final is the word that stops MEMBER_DISCOUNT from changing."
+        }
+      ],
+      "questions": [
+        {
+          "question": "Why the extra line boolean isMember = true?",
+          "answer": "Java has no named arguments, so a bare true in the call wouldn't say what it means. Putting it in a variable called isMember first makes line 24 read like the rule: apply the member discount to the subtotal, for a member."
+        },
+        {
+          "question": "What does item.price() mean, with the brackets?",
+          "answer": "A record gives each of its fields a method with the same name that hands the value back. item.price() asks the item for its price, and item.quantity() asks for its quantity."
+        },
+        {
+          "question": "What is Locale.ROOT for?",
+          "answer": "Some countries write a comma before the pennies instead of a dot. %.2f follows the computer's country settings unless told otherwise, and Locale.ROOT tells it to use one neutral format, so the receipt looks the same on every machine."
+        }
+      ]
+    },
+    {
       "sectionId": "small-functions.rust",
       "hints": [
         "Every amount here is a whole number of cents: a price of 250 means 2.50.",
@@ -279,6 +399,68 @@
         {
           "question": "What does |item| mean on line 9?",
           "answer": "It starts a small inline function, called a closure. |item| names its input, and what follows, the item's price in cents times its quantity, is what it gives back. map runs it once for each item."
+        }
+      ]
+    },
+    {
+      "sectionId": "small-functions.typescript",
+      "hints": [
+        "Start at line 25 and read it from the inside out.",
+        "subtotal(items) adds price times quantity for both items, and applyMemberDiscount takes the discount off because isMember is true.",
+        "Same rule and same two items as the Python good version, so the same total. Only line 26 prints: formatReceipt returns the customer's name on one line and the total, to two decimal places, on the next."
+      ],
+      "walkthrough": [
+        {
+          "lines": [1, 1],
+          "text": "The discount gets a name, MEMBER_DISCOUNT, instead of a bare number in the middle of a calculation. Writing it in capitals is a common habit for a value that isn't meant to change, and const means the name can't be given a different value later."
+        },
+        {
+          "lines": [3, 6],
+          "text": "type LineItem describes the shape of one line item: a price and a quantity, both numbers. TypeScript uses one number type for whole and decimal numbers alike. readonly means neither can be changed once an item exists."
+        },
+        {
+          "lines": [8, 10],
+          "text": "subtotal has one job: adding up. reduce starts at the 0 near the end of line 9 and, for each item, adds its price times its quantity to the sum so far. readonly LineItem[] promises the function won't change the list it's given."
+        },
+        {
+          "lines": [12, 14],
+          "text": "The ? and : pick one of two values: the discounted amount for members, the amount unchanged for everyone else. The : number after the inputs says the function always gives back a number."
+        },
+        {
+          "lines": [16, 18],
+          "text": "formatReceipt builds the text inside backticks, which makes a template string. ${customer} drops the name in, \\n starts a new line, and toFixed(2) shows the total with two decimal places. It returns the text; nothing here prints."
+        },
+        {
+          "lines": [20, 26],
+          "text": "The last lines only wire the steps together: make the two items, say this is a member, work out the total and print the receipt. console.log on line 26 is the only line in the program that prints."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Thinking formatReceipt prints the receipt.",
+          "why": "It returns the text. console.log on line 26 is what prints it, so the same text could just as easily go into an email or a test."
+        },
+        {
+          "mistake": "Thinking the types, like : number, change what the program does.",
+          "why": "Types are checked before the program runs and then removed, so they don't change the output. Their job is to catch mistakes early, like passing text where a number belongs."
+        }
+      ],
+      "questions": [
+        {
+          "question": "What does reduce do on line 9?",
+          "answer": "It boils a list down to one value. It starts with the 0 you give it as its last input, then for each item adds that item's price times its quantity to the sum so far, and carries the new running total on to the next item."
+        },
+        {
+          "question": "Why is there no main function?",
+          "answer": "A TypeScript file runs from top to bottom, like Python. The code from line 20 to the end plays the part of main: they only wire the steps together and print once."
+        },
+        {
+          "question": "What does readonly do?",
+          "answer": "It stops code from changing a value after it's made. On LineItem, it means a price can't be changed later; on readonly LineItem[], it means subtotal can read the list but can't add items to it or remove them."
+        },
+        {
+          "question": "Why the extra line const isMember = true?",
+          "answer": "TypeScript has no named arguments, so a bare true in the call wouldn't say what it means. Naming it first makes line 25 read like the rule: apply the member discount to the subtotal, for a member."
         }
       ]
     },
