@@ -1,4 +1,4 @@
-# CodeBot, celebrations and the finish line
+# CODEy, celebrations and the finish line
 
 Status: approved design, 2026-09-30
 
@@ -12,7 +12,7 @@ spec.
 
 | Question | Decision |
 |---|---|
-| Mascot | One robot, CodeBot: a small monitor on a body, antenna on top |
+| Mascot | One robot, CODEy: a small monitor on a body, antenna on top |
 | Faces | Idle: two blinking eyes over a blinking cursor. Happy: arc eyes, types `> nice`. Celebrating: hops, waves, types `> 🎉` (the popper drawn in code, not an emoji font), confetti |
 | Where it appears | As the teacher (Ask the teacher, tutor sessions) and at celebrations |
 | Finish line | In the chosen language: every lesson completed with its best quiz score at least 80%; plus every Extra credit tour with a best score at least half its maximum |
@@ -20,10 +20,10 @@ spec.
 | Reward | A certificate screen; a "Get CodeMas AI" button appears only when `premiumUrl` is set |
 | Art | Drawn with `CustomPainter` and Flutter animation; no packages, no image assets |
 
-## 1. CodeBot
+## 1. CODEy
 
-`lib/ui/core/ui/code_bot.dart`: `CodeBot({required CodeBotMood mood, double size})`
-with `enum CodeBotMood { idle, happy, celebrating }`.
+`lib/ui/core/ui/codey.dart`: `Codey({required CodeyMood mood, double size})`
+with `enum CodeyMood { idle, happy, celebrating }`.
 
 - Drawn by a `CustomPainter`: head (rounded rectangle, the theme's code
   background colour, dark outline), a dark screen, antenna with a bulb, body
@@ -38,12 +38,12 @@ with `enum CodeBotMood { idle, happy, celebrating }`.
 - Motion: one `AnimationController` per bot. When
   `MediaQuery.disableAnimationsOf(context)` is true the bot draws the still
   pose for its mood (eyes open, cursor shown, no hop or confetti).
-- Semantics: an image labelled "CodeBot" plus the mood ("CodeBot, happy").
+- Semantics: an image labelled "CODEy" plus the mood ("CODEy, happy").
 
-## 2. CodeBot as the teacher
+## 2. CODEy as the teacher
 
-- Ask the teacher sheet: a small idle CodeBot (about 40 px) in the header.
-- Tutor session: a small CodeBot beside the teacher's lines. After a
+- Ask the teacher sheet: a small idle CODEy (about 40 px) in the header.
+- Tutor session: a small CODEy beside the teacher's lines. After a
   correct choice it turns happy for about 1.5 seconds, then back to idle.
   Wrong answers keep it idle (no sad face).
 
@@ -52,10 +52,10 @@ with `enum CodeBotMood { idle, happy, celebrating }`.
 `lib/ui/core/celebrations/`:
 
 - `CelebrationOverlay.show(context, Celebration)`: an overlay entry (not a
-  route, so navigation is untouched) with the celebrating CodeBot, a title
+  route, so navigation is untouched) with the celebrating CODEy, a title
   and confetti. It dismisses itself after about 2.5 seconds or on tap, and
   calls `SemanticsService.announce` with the title.
-- A quick "happy" toast (CodeBot happy plus a short line) for small wins.
+- A quick "happy" toast (CODEy happy plus a short line) for small wins.
 
 Triggers:
 
@@ -68,7 +68,7 @@ Triggers:
 | Badge newly earned | after any of the above, by comparing earned badges with the celebrated set | overlay, "Badge: <name>" (takes the place of the lesson or tour overlay when both happen at once) |
 
 - Settings gets a "Celebrations" switch, on by default. Off: no overlays
-  or toasts (the teacher's CodeBot stays).
+  or toasts (the teacher's CODEy stays).
 - Stored in shared_preferences under `settings.celebrations` (a bool).
 
 ## 4. Finish line, progress bar and badges
@@ -104,7 +104,7 @@ already saves:
 
 ## 5. Certificate and invitation
 
-- Route `/finished`: the celebrating CodeBot, "You finished CodeMas in
+- Route `/finished`: the celebrating CODEy, "You finished CodeMas in
   <language>", and the date the finish line was reached (the latest
   completion among its steps). Reached from the Finished celebration and
   from a "View certificate" button on Progress once finished.
