@@ -75,3 +75,8 @@ jobs:
         env:
           DOTNET_NOLOGO: 'true'
           DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
+      - name: Verify the Extra credit projects
+        # Fetches each project at its pinned commit from jsDelivr, checks
+        # its licence file, files and line ranges, and runs every run stop
+        # with the snippet runners above.
+        run: dart run tool/verify_projects.dart
