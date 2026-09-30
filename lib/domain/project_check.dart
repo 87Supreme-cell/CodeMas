@@ -97,8 +97,8 @@ bool _isUnsafePath(String path) =>
 List<String> _unsafePathProblems(Iterable<String> paths) => [
       for (final path in paths)
         if (_isUnsafePath(path))
-          '$path: paths must be plain relative paths (no .., leading /, '
-              '\\, ?, #, % or spaces)',
+          '$path: paths must be plain relative paths (no empty, . or .. '
+              'segments, no leading /, and no \\, ?, #, % or spaces)',
     ];
 
 List<String> _checkPaths(Project project) {

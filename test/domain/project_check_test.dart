@@ -217,6 +217,17 @@ void main() {
       );
     });
 
+    test('a path with a real space', () {
+      expect(
+        _problems((j) => j['files'] = <Object?>[
+              'src/greet.py',
+              'src/main.py',
+              'src/my file.py'
+            ]),
+        _mentions('src/my file.py: paths must be plain relative paths'),
+      );
+    });
+
     test('a path with an empty segment', () {
       expect(
         _problems((j) =>

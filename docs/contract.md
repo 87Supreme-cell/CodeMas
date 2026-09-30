@@ -251,7 +251,7 @@ pinned commit and checks the rest: the licence file, line ranges, the
 | `licenceFile` | string | the licence file's path in the repo. CI: its first line is `MIT License`, `ISC License`, `BSD 2-Clause License` or `BSD 3-Clause License` to match `licence`, and it contains `copyright` exactly |
 | `copyright` | string | the copyright line, as the licence file has it |
 | `excerpt` | string? | set when the files are an excerpt of a larger project, and says so |
-| `files` | string[] | paths in the repo, fetched from `https://cdn.jsdelivr.net/gh/<repo>@<commit>/<path>` when a learner opens the project; each ends in `.py`, `.ts` or `.sql` to match `language` |
+| `files` | string[] | paths in the repo, fetched from `https://cdn.jsdelivr.net/gh/<repo>@<commit>/<path>` when a learner opens the project; each listed once, and each ends in `.py`, `.ts` or `.sql` to match `language` |
 | `driver` | Driver? | a file written for the tour |
 | `tour` | Stop[] | 6–10 stops, at least one `predict` and one `run` |
 
