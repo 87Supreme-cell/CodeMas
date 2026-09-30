@@ -107,6 +107,13 @@ class _Summary extends StatelessWidget {
               value: '${viewModel.projectsToured} of ${viewModel.projectCount}',
               label: 'projects toured',
             ),
+          if (viewModel.tutorSessionCount > 0)
+            _Stat(
+              key: const ValueKey('tutor-sessions'),
+              value: '${viewModel.tutorSessionsFinished} of '
+                  '${viewModel.tutorSessionCount}',
+              label: 'tutor sessions finished',
+            ),
         ],
       ),
     );

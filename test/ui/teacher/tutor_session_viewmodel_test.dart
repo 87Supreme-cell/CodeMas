@@ -8,11 +8,13 @@ import '../../testing/fakes.dart';
 Future<TutorSessionViewModel> _loaded({
   CodeLanguage? focus = CodeLanguage.dart,
   FakeTeacherRepository? teacher,
+  FakeTutorSessionRepository? tutorSessions,
 }) async {
   final viewModel = TutorSessionViewModel(
     lessonId: 'sample',
     lessonRepository: FakeLessonRepository(),
     teacherRepository: teacher ?? FakeTeacherRepository(),
+    tutorSessionRepository: tutorSessions ?? FakeTutorSessionRepository(),
     focus: focus,
   );
   await Future<void>.delayed(Duration.zero);
@@ -167,11 +169,68 @@ void main() {
       lessonId: 'sample',
       lessonRepository: FakeLessonRepository(fail: true),
       teacherRepository: FakeTeacherRepository(),
+      tutorSessionRepository: FakeTutorSessionRepository(),
       focus: CodeLanguage.dart,
     );
     await Future<void>.delayed(Duration.zero);
 
     expect(viewModel.load.error, isTrue);
     expect(viewModel.hasNoSession, isFalse);
+  });
+
+  test('reaching the end marks the lesson finished, once', () async {
+    final tutorSessions = FakeTutorSessionRepository();
+    final viewModel = await _loaded(tutorSessions: tutorSessions);
+
+    viewModel.continueOn();
+    expect(tutorSessions.marks, 0);
+
+    _walkMainPath(viewModel);
+    await Future<void>.delayed(Duration.zero);
+
+    expect(tutorSessions.finished, {'sample'});
+    expect(tutorSessions.marks, 1);
+  });
+
+  test('starting over and finishing again still counts one session', () async {
+    final tutorSessions = FakeTutorSessionRepository();
+    final viewModel = await _loaded(tutorSessions: tutorSessions);
+    _walkMainPath(viewModel);
+
+    viewModel.startOver();
+    _walkMainPath(viewModel);
+    await Future<void>.delayed(Duration.zero);
+
+    expect(tutorSessions.finished, {'sample'});
+    expect(tutorSessions.marks, 1);
+  });
+
+  test('leaving midway saves nothing', () async {
+    final tutorSessions = FakeTutorSessionRepository();
+    final viewModel = await _loaded(tutorSessions: tutorSessions);
+
+    viewModel
+      ..continueOn()
+      ..continueOn()
+      ..dispose();
+    await Future<void>.delayed(Duration.zero);
+
+    expect(tutorSessions.finished, isEmpty);
+    expect(tutorSessions.marks, 0);
+  });
+
+  test('a failed save does not disturb the session', () async {
+    final tutorSessions = FakeTutorSessionRepository()..failSaves = true;
+    final viewModel = await _loaded(tutorSessions: tutorSessions);
+
+    _walkMainPath(viewModel);
+    await Future<void>.delayed(Duration.zero);
+
+    expect(tutorSessions.marks, 1);
+    expect(viewModel.currentStep!.id, 'done');
+    expect(viewModel.offersFocusedGood, isTrue);
+
+    viewModel.startOver();
+    expect(viewModel.currentStep!.id, 'hello');
   });
 }

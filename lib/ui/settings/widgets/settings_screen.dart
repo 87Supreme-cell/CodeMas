@@ -21,8 +21,9 @@ class SettingsScreen extends StatelessWidget {
       builder: (context) => AlertDialog(
         title: const Text('Reset progress?'),
         content: const Text(
-          "This clears every lesson's progress and quiz scores, and removes "
-          'the Resume card. Your theme and language stay as they are.',
+          "This clears every lesson's progress, quiz scores and finished "
+          'tutor sessions, and removes the Resume card. Your theme and '
+          'language stay as they are.',
         ),
         actions: [
           TextButton(

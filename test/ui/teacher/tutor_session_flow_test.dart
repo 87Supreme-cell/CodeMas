@@ -5,10 +5,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:reading_good_code/domain/models/lesson.dart';
 
 import '../../testing/app.dart';
+import '../../testing/fakes.dart';
 
-Future<void> _openTeacherTab(WidgetTester tester) async {
+Future<void> _openTeacherTab(
+  WidgetTester tester, {
+  FakeTutorSessionRepository? tutorSessions,
+}) async {
   setScreenSize(tester, const Size(800, 1400));
-  await tester.pumpWidget(testApp());
+  await tester.pumpWidget(testApp(tutorSessions: tutorSessions));
   await tester.pumpAndSettle();
   await startLearning(tester, CodeLanguage.dart);
   await tester.tap(find.byKey(const ValueKey('tab-teacher')));
@@ -76,5 +80,28 @@ void main() {
 
     expect(find.byKey(const ValueKey('help-sheet')), findsOneWidget);
     expect(find.text('Look at what print is given.'), findsOneWidget);
+  });
+
+  testWidgets('back on the Teacher tab, a session just finished shows Finished',
+      (tester) async {
+    final tutorSessions = FakeTutorSessionRepository();
+    await _openTeacherTab(tester, tutorSessions: tutorSessions);
+    expect(find.byKey(const ValueKey('session-finished-sample')), findsNothing);
+
+    await _tap(tester, 'start-session-sample');
+    await _tap(tester, 'session-continue'); // look-code
+    await _tap(tester, 'session-continue'); // predict
+    await _tap(tester, 'session-choice-0'); // right
+    await _tap(tester, 'session-continue'); // python
+    await _tap(tester, 'session-continue'); // compare
+    await _tap(tester, 'session-choice-0'); // right
+    await _tap(tester, 'session-continue'); // done
+    expect(tutorSessions.finished, {'sample'});
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    expect(
+        find.byKey(const ValueKey('session-finished-sample')), findsOneWidget);
   });
 }

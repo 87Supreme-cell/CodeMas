@@ -8,10 +8,12 @@ Future<TeacherViewModel> _loaded({
   CodeLanguage? focus = CodeLanguage.dart,
   FakeLessonRepository? lessons,
   FakeTeacherRepository? teacher,
+  FakeTutorSessionRepository? tutorSessions,
 }) async {
   final viewModel = TeacherViewModel(
     lessonRepository: lessons ?? FakeLessonRepository(),
     teacherRepository: teacher ?? FakeTeacherRepository(),
+    tutorSessionRepository: tutorSessions ?? FakeTutorSessionRepository(),
     focus: focus,
   );
   await Future<void>.delayed(Duration.zero);
@@ -50,5 +52,37 @@ void main() {
     final viewModel = await _loaded(lessons: FakeLessonRepository(fail: true));
 
     expect(viewModel.load.error, isTrue);
+  });
+
+  test('knows which lessons have a finished tutor session', () async {
+    final viewModel = await _loaded(
+      tutorSessions: FakeTutorSessionRepository(finished: {'sample'}),
+    );
+
+    expect(viewModel.isFinished('sample'), isTrue);
+    expect(viewModel.isFinished('other'), isFalse);
+  });
+
+  test('loading again picks up a session finished since', () async {
+    final tutorSessions = FakeTutorSessionRepository();
+    final viewModel = await _loaded(tutorSessions: tutorSessions);
+    expect(viewModel.isFinished('sample'), isFalse);
+
+    tutorSessions.finished.add('sample');
+    await viewModel.load.execute();
+
+    expect(viewModel.isFinished('sample'), isTrue);
+  });
+
+  test('unreadable finished sessions show none, and the lessons still load',
+      () async {
+    final viewModel = await _loaded(
+      tutorSessions: FakeTutorSessionRepository(finished: {'sample'})
+        ..failReads = true,
+    );
+
+    expect(viewModel.load.completed, isTrue);
+    expect(viewModel.lessons, hasLength(1));
+    expect(viewModel.isFinished('sample'), isFalse);
   });
 }

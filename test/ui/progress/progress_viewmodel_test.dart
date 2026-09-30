@@ -135,4 +135,56 @@ void main() {
     expect(viewModel.projectCount, 0);
     expect(viewModel.report.rows, isNotEmpty);
   });
+
+  test('counts the finished tutor sessions across every language', () async {
+    final viewModel = ProgressViewModel(
+      lessonRepository: FakeLessonRepository(),
+      progressRepository: FakeProgressRepository(),
+      teacherRepository: FakeTeacherRepository(),
+      tutorSessionRepository:
+          FakeTutorSessionRepository(finished: {'sample', 'gone-lesson'}),
+      language: CodeLanguage.rust,
+    );
+    await Future<void>.delayed(Duration.zero);
+
+    expect(viewModel.tutorSessionCount, 1);
+    expect(viewModel.tutorSessionsFinished, 1);
+  });
+
+  test('lessons without teacher notes have no session to count', () async {
+    final viewModel = ProgressViewModel(
+      lessonRepository: FakeLessonRepository(),
+      progressRepository: FakeProgressRepository(),
+      teacherRepository: FakeTeacherRepository(notes: const {}),
+      tutorSessionRepository: FakeTutorSessionRepository(finished: {'sample'}),
+      language: CodeLanguage.dart,
+    );
+    await Future<void>.delayed(Duration.zero);
+
+    expect(viewModel.tutorSessionCount, 0);
+    expect(viewModel.tutorSessionsFinished, 0);
+  });
+
+  test('without the tutor session repositories there are no sessions',
+      () async {
+    final viewModel = await _loaded();
+
+    expect(viewModel.tutorSessionCount, 0);
+  });
+
+  test('hides tutor sessions when the finished ones fail to load', () async {
+    final viewModel = ProgressViewModel(
+      lessonRepository: FakeLessonRepository(),
+      progressRepository: FakeProgressRepository(),
+      teacherRepository: FakeTeacherRepository(),
+      tutorSessionRepository: FakeTutorSessionRepository(finished: {'sample'})
+        ..failReads = true,
+      language: CodeLanguage.dart,
+    );
+    await Future<void>.delayed(Duration.zero);
+
+    expect(viewModel.load.completed, isTrue);
+    expect(viewModel.tutorSessionCount, 0);
+    expect(viewModel.report.rows, isNotEmpty);
+  });
 }

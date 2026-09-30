@@ -10,6 +10,7 @@ import 'package:reading_good_code/data/repositories/progress/progress_repository
 import 'package:reading_good_code/data/repositories/session/session_repository.dart';
 import 'package:reading_good_code/data/repositories/teacher/teacher_repository.dart';
 import 'package:reading_good_code/data/repositories/theme/theme_repository.dart';
+import 'package:reading_good_code/data/repositories/tutor_session/tutor_session_repository.dart';
 import 'package:reading_good_code/domain/ai_teacher/grounding.dart';
 import 'package:reading_good_code/domain/ai_teacher/tour_grounding.dart';
 import 'package:reading_good_code/domain/models/ai_provider.dart';
@@ -617,6 +618,38 @@ class FakeTeacherRepository implements TeacherRepository {
 
   @override
   Future<TeacherNotes?> notesOrNull(String lessonId) async => notes[lessonId];
+}
+
+/// Finished tutor sessions in memory, by lesson id.
+class FakeTutorSessionRepository implements TutorSessionRepository {
+  FakeTutorSessionRepository({Set<String>? finished})
+      : finished = finished ?? {};
+
+  final Set<String> finished;
+  bool failReads = false;
+  bool failSaves = false;
+
+  /// How many times [markFinished] was called.
+  int marks = 0;
+
+  @override
+  Future<Result<Set<String>>> finishedLessonIds() async => failReads
+      ? Result.error(Exception('load failed'))
+      : Result.ok(Set.unmodifiable(finished));
+
+  @override
+  Future<Result<void>> markFinished(String lessonId) async {
+    marks++;
+    if (failSaves) return Result.error(Exception('save failed'));
+    finished.add(lessonId);
+    return const Result.ok(null);
+  }
+
+  @override
+  Future<Result<void>> resetAll() async {
+    finished.clear();
+    return const Result.ok(null);
+  }
 }
 
 class FakeLinkLauncher implements LinkLauncher {

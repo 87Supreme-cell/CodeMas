@@ -3,7 +3,9 @@ import 'package:flutter/foundation.dart';
 import '../../../data/repositories/lesson/lesson_repository.dart';
 import '../../../data/repositories/progress/progress_repository.dart';
 import '../../../data/repositories/project/project_repository.dart';
+import '../../../data/repositories/teacher/teacher_repository.dart';
 import '../../../data/repositories/tour_progress/tour_progress_repository.dart';
+import '../../../data/repositories/tutor_session/tutor_session_repository.dart';
 import '../../../domain/models/lesson.dart';
 import '../../../domain/models/progress.dart';
 import '../../../domain/models/progress_report.dart';
@@ -18,11 +20,15 @@ class ProgressViewModel extends ChangeNotifier {
     required ProgressRepository progressRepository,
     ProjectRepository? projectRepository,
     TourProgressRepository? tourProgressRepository,
+    TeacherRepository? teacherRepository,
+    TutorSessionRepository? tutorSessionRepository,
     this.language,
   })  : _lessonRepository = lessonRepository,
         _progressRepository = progressRepository,
         _projectRepository = projectRepository,
-        _tourProgressRepository = tourProgressRepository {
+        _tourProgressRepository = tourProgressRepository,
+        _teacherRepository = teacherRepository,
+        _tutorSessionRepository = tutorSessionRepository {
     load = Command0(_load)..execute();
   }
 
@@ -30,6 +36,8 @@ class ProgressViewModel extends ChangeNotifier {
   final ProgressRepository _progressRepository;
   final ProjectRepository? _projectRepository;
   final TourProgressRepository? _tourProgressRepository;
+  final TeacherRepository? _teacherRepository;
+  final TutorSessionRepository? _tutorSessionRepository;
 
   /// The chosen language, if any. Without one, only "All languages" shows.
   final CodeLanguage? language;
@@ -48,6 +56,16 @@ class ProgressViewModel extends ChangeNotifier {
 
   /// Projects whose tour has been finished at least once.
   int get projectsToured => _projectsToured;
+
+  int _tutorSessionCount = 0;
+  int _tutorSessionsFinished = 0;
+
+  /// Lessons with a tutor session, in every language; 0 when the finished
+  /// sessions can't be read.
+  int get tutorSessionCount => _tutorSessionCount;
+
+  /// Those lessons whose tutor session has been finished at least once.
+  int get tutorSessionsFinished => _tutorSessionsFinished;
 
   bool _showAll = false;
 
@@ -86,6 +104,7 @@ class ProgressViewModel extends ChangeNotifier {
     _progress = await loadLessonProgress(_progressRepository, lessons);
     _questionCounts = Map.unmodifiable(questionCounts);
     await _loadProjects();
+    await _loadTutorSessions(lessons);
     notifyListeners();
     return const Result.ok(null);
   }
@@ -103,6 +122,24 @@ class ProgressViewModel extends ChangeNotifier {
         _projectsToured =
             all.where((project) => finished.contains(project.id)).length;
       }
+    }
+  }
+
+  /// Tutor sessions are a side line too: if the finished ones can't be
+  /// read, or no notes can, the "Tutor sessions" line is hidden
+  /// ([tutorSessionCount] stays 0) and the rest of the page is unaffected.
+  Future<void> _loadTutorSessions(List<Lesson> lessons) async {
+    final teacher = _teacherRepository;
+    final sessions = _tutorSessionRepository;
+    if (teacher == null || sessions == null) return;
+    if (await sessions.finishedLessonIds() case Ok(value: final finished)) {
+      final withSession = <String>[
+        for (final lesson in lessons)
+          // Every lesson's teacher notes include a session.
+          if (await teacher.notesOrNull(lesson.id) != null) lesson.id,
+      ];
+      _tutorSessionCount = withSession.length;
+      _tutorSessionsFinished = withSession.where(finished.contains).length;
     }
   }
 }
