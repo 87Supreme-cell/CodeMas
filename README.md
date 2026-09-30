@@ -24,11 +24,14 @@ offline.
   shows a wrong answer.
 - **Bad and good versions side by side.** Each lesson is one task shown
   across several languages (Python, Dart, Swift, Java, Rust, TypeScript and
-  C#, plus SQL for the first two):
+  C#, plus SQL where the idea fits: lessons 1, 2 and 6):
   1. The value might be missing
   2. Names that explain themselves
   3. One function, one job
   4. Fail loudly, with a reason
+  5. Flat, not nested
+  6. Check what comes in (trusting input is the gap AI-written code most
+     often leaves)
 - **Find the mistake.** HTML and JSON get their own track. Each round
   shows a short snippet with one planted mistake: tap the line you think
   is wrong, then see why, who checked it (the W3C HTML validator, Python's

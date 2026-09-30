@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 2,
+  "id": "check-input",
+  "lessonId": "check-input",
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "In the bad Python version, what happens when the quantity is -2?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Python refuses and raises an error"
+        },
+        {
+          "id": "b",
+          "text": "The order comes out at -24, which is a refund"
+        },
+        {
+          "id": "c",
+          "text": "The order comes out as 0"
+        },
+        {
+          "id": "d",
+          "text": "The quantity is turned into 2"
+        }
+      ],
+      "correctChoiceId": "b",
+      "explanation": "Nothing checks the quantity, so -2 is multiplied like any other number. The negative total is a payment going the wrong way.",
+      "realWorld": {
+        "setting": "Gift card shop",
+        "scenario": "A script adds up the value of a basket. One line has a quantity of -5, and the basket total drops by 50 without anyone noticing.",
+        "takeaway": "A missing check does not crash; it quietly gives a wrong answer."
+      }
+    },
+    {
+      "id": "q2",
+      "prompt": "What does order_total do first in the good Python version?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "It checks the quantity and raises a ValueError with a reason if it is not allowed"
+        },
+        {
+          "id": "b",
+          "text": "It multiplies, then checks whether the total is negative"
+        },
+        {
+          "id": "c",
+          "text": "It changes a negative quantity to 1"
+        },
+        {
+          "id": "d",
+          "text": "It catches the error and returns an empty string"
+        }
+      ],
+      "correctChoiceId": "a",
+      "explanation": "The check comes before any work, and it says why it refused. The reason travels to the caller, who decides what to show.",
+      "realWorld": {
+        "setting": "Car-hire site",
+        "scenario": "The number of days to hire must be at least 1. The check at the top of the function refuses 0 or -3 days with a reason, before any price is worked out.",
+        "takeaway": "Checking first means no work is done on a value that was never allowed."
+      }
+    },
+    {
+      "id": "q3",
+      "prompt": "In the Rust version, how does the caller learn that the order was rejected?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "The program panics and stops"
+        },
+        {
+          "id": "b",
+          "text": "The function returns -1"
+        },
+        {
+          "id": "c",
+          "text": "The function prints a message and returns nothing"
+        },
+        {
+          "id": "d",
+          "text": "The function returns Err with the reason, and the match must handle it"
+        }
+      ],
+      "correctChoiceId": "d",
+      "explanation": "Result<i32, String> is either Ok with a total or Err with a reason, and the match has to cover both, so the refusal cannot be forgotten.",
+      "realWorld": {
+        "setting": "Bank transfer",
+        "scenario": "A transfer function returns an Err with the reason \"amount must be positive\". The calling code has to match on it, so a bad amount is declined with an explanation.",
+        "takeaway": "Making the refusal part of the type keeps it in front of the caller."
+      }
+    },
+    {
+      "id": "q4",
+      "prompt": "What does CHECK (quantity BETWEEN 1 AND 100) do in the SQL version?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "It prints a warning but stores the row anyway"
+        },
+        {
+          "id": "b",
+          "text": "It checks the quantity each time you select the row"
+        },
+        {
+          "id": "c",
+          "text": "It makes the database refuse any row that breaks the rule"
+        },
+        {
+          "id": "d",
+          "text": "It changes a bad quantity to 1"
+        }
+      ],
+      "correctChoiceId": "c",
+      "explanation": "A CHECK constraint is a rule the database enforces on every insert. The row with -2 breaks it, so it is refused, and INSERT OR IGNORE skips it quietly, leaving one order stored.",
+      "realWorld": {
+        "setting": "Stock system",
+        "scenario": "A CHECK that stock_count >= 0 stops a faulty update from ever storing -10 items on a shelf.",
+        "takeaway": "A constraint protects the data even from code that forgot to check."
+      }
+    },
+    {
+      "id": "q5",
+      "prompt": "The database already has a CHECK. Why should the application still check the quantity?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "The CHECK makes queries slower"
+        },
+        {
+          "id": "b",
+          "text": "The database is the last line of defence, not the only one: an earlier check can give the user a clear reason"
+        },
+        {
+          "id": "c",
+          "text": "A database cannot reject rows"
+        },
+        {
+          "id": "d",
+          "text": "A CHECK only works in SQLite"
+        }
+      ],
+      "correctChoiceId": "b",
+      "explanation": "A database constraint stops bad data, but it fires late and its message is meant for developers. Checking where the value first comes in lets the application say what is wrong, in words the user understands, before doing any work.",
+      "realWorld": {
+        "setting": "Sign-up form",
+        "scenario": "A form checks the age field as you type and says \"Age must be 18 or more\". The database still has its own CHECK as a safety net if the form is ever bypassed.",
+        "takeaway": "Use several layers: a friendly check at the door, a strict rule at the store."
+      }
+    }
+  ]
+}

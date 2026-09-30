@@ -396,6 +396,102 @@
       ]
     },
     {
+      "sectionId": "find-the-mistake-html.skipped-heading",
+      "hints": [
+        "Look at the heading tags and the order they come in. Do they step down one level at a time?",
+        "The page starts with an h1. Which heading comes next, and is it the very next level?",
+        "Line 6 is the one to tap: the recipe name is an h4, which skips h2 and h3."
+      ],
+      "walkthrough": [
+        {
+          "lines": [1, 4],
+          "text": "The same opening four lines, ending with the title Soup recipes."
+        },
+        {
+          "lines": [5, 5],
+          "text": "The page's main heading, the top of the outline."
+        },
+        {
+          "lines": [6, 6],
+          "text": "A heading that names the first recipe."
+        },
+        {
+          "lines": [7, 7],
+          "text": "A paragraph with the method."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Picking a heading tag because of how big it looks.",
+          "why": "Heading tags describe the outline, not the size. Size is a job for CSS, so any heading can be styled to look however you like."
+        }
+      ],
+      "questions": [
+        {
+          "question": "How does the checker know?",
+          "answer": "It counts heading levels. Going from an h1 straight to an h4 skips two, so it reports the h4 line. The checker reports it as an error."
+        },
+        {
+          "question": "Is it ever fine to skip a level?",
+          "answer": "Going back up is fine, such as an h4 followed by the next section's h2. The trouble is going down in a jump, like h1 straight to h4."
+        },
+        {
+          "question": "What would I use to make an h2 look smaller?",
+          "answer": "CSS. It changes the look without changing the tag, so the outline stays correct."
+        }
+      ]
+    },
+    {
+      "sectionId": "find-the-mistake-html.table-no-headers",
+      "hints": [
+        "This page is valid. Think about how a screen reader would read the price of the soup. What tells it this number is a price?",
+        "Look at the tags used in the first row compared with the rows below. Are they any different?",
+        "Line 6 is the one to tap: the heading row uses td, not th."
+      ],
+      "walkthrough": [
+        {
+          "lines": [1, 4],
+          "text": "The same opening four lines, ending with the title Prices."
+        },
+        {
+          "lines": [5, 5],
+          "text": "A table opens."
+        },
+        {
+          "lines": [6, 6],
+          "text": "The first row, with the words Item and Price."
+        },
+        {
+          "lines": [7, 8],
+          "text": "Two rows of data: the soup and the bread, each with a price."
+        },
+        {
+          "lines": [9, 9],
+          "text": "The table closes."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Thinking bold text is the same as a header cell.",
+          "why": "Bold only changes how text looks. A th tells browsers and screen readers that the cell names its column, which bold text never does."
+        }
+      ],
+      "questions": [
+        {
+          "question": "Why doesn't the validator flag it?",
+          "answer": "A table made only of td cells is valid HTML. The harm is to people who can't see it, so it is a review catch."
+        },
+        {
+          "question": "What do th cells change for someone who can see the page?",
+          "answer": "Most browsers show them in bold and centred. The bigger change is invisible: a screen reader uses them to say what each cell is."
+        },
+        {
+          "question": "Do column headings ever go down the side?",
+          "answer": "Yes. A th at the start of each row names the row, which suits tables where rows are the things being compared."
+        }
+      ]
+    },
+    {
       "sectionId": "find-the-mistake-html.checklist",
       "hints": [],
       "walkthrough": [],

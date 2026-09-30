@@ -1,0 +1,173 @@
+{
+  "schemaVersion": 3,
+  "id": "flat-not-nested",
+  "order": 7,
+  "title": "Flat, not nested",
+  "summary": "See how checking the bad cases first and returning early keeps the real work in plain sight instead of buried in nested ifs.",
+  "sections": [
+    {
+      "id": "flat-not-nested.intro",
+      "kind": "text",
+      "title": "Keep the main path straight",
+      "body": "When checks are nested inside each other, the code drifts to the right, and the real work ends up buried at the bottom. A reader has to hold every open check in their head to know where they are.\n\nThe fix is to check the bad cases first and return straight away. What is left reads in a straight line, top to bottom.\n\nThe task: decide whether an order can ship. It needs an address, payment and enough stock."
+    },
+    {
+      "id": "flat-not-nested.python-bad",
+      "kind": "code",
+      "title": "Python: the bad version",
+      "body": "Find the line that really ships the order, then count how many checks sit above it.",
+      "code": {
+        "language": "python",
+        "variant": "bad",
+        "source": "def ship_message(order):\n    if order[\"address\"] != \"\":\n        if order[\"paid\"]:\n            if order[\"stock\"] >= order[\"quantity\"]:\n                return \"Shipping order \" + str(order[\"id\"]) + \" to \" + order[\"address\"]\n            else:\n                return \"Order \" + str(order[\"id\"]) + \" is out of stock\"\n        else:\n            return \"Order \" + str(order[\"id\"]) + \" is not paid\"\n    else:\n        return \"Order \" + str(order[\"id\"]) + \" has no address\"\n",
+        "expectedOutput": null,
+        "explanation": "The checks are nested three deep, so the line that ships the order sits at the far right, inside all three. Each else is far from the if it belongs to: the no-address message on the last line answers the very first check. You have to keep three open questions in your head to know where you are.",
+        "realWorld": {
+          "setting": "Online shop warehouse",
+          "scenario": "A warehouse screen has a shipping check with six nested ifs. When a new rule about fragile items is added, the change goes into the wrong else, and for a week some unpaid orders are sent out.",
+          "takeaway": "Deep nesting hides which else belongs to which if."
+        }
+      }
+    },
+    {
+      "id": "flat-not-nested.python-good",
+      "kind": "code",
+      "title": "Python: the good version",
+      "body": "Predict both printed lines before you reveal them.",
+      "code": {
+        "language": "python",
+        "variant": "good",
+        "source": "from dataclasses import dataclass\n\n\n@dataclass(frozen=True)\nclass Order:\n    id: int\n    address: str\n    paid: bool\n    quantity: int\n    stock: int\n\n\ndef ship_message(order: Order) -> str:\n    if not order.address:\n        return f\"Order {order.id} has no address\"\n    if not order.paid:\n        return f\"Order {order.id} is not paid\"\n    if order.stock < order.quantity:\n        return f\"Order {order.id} is out of stock\"\n    return f\"Shipping order {order.id} to {order.address}\"\n\n\norders = [\n    Order(id=1042, address=\"12 Elm Street\", paid=True, quantity=3, stock=5),\n    Order(id=1043, address=\"9 Oak Lane\", paid=False, quantity=1, stock=4),\n]\nfor order in orders:\n    print(ship_message(order))\n",
+        "expectedOutput": "Shipping order 1042 to 12 Elm Street\nOrder 1043 is not paid\n",
+        "explanation": "Each check sits at the left edge and returns straight away if the order fails it. By the time you reach the last line, you know the order has an address, is paid and is in stock, so shipping needs no further checks. The bad version did the same checks but buried the work three levels deep.",
+        "realWorld": {
+          "setting": "Online shop warehouse",
+          "scenario": "The same shipping check, written flat, reads like a checklist: address, payment, stock. When the fragile-items rule arrives, it becomes a fourth short check in the obvious place.",
+          "takeaway": "A flat list of checks is easy to read and easy to extend."
+        }
+      }
+    },
+    {
+      "id": "flat-not-nested.dart",
+      "kind": "code",
+      "title": "Dart",
+      "body": "Dart has no special keyword for this: an if with an early return does the job.",
+      "code": {
+        "language": "dart",
+        "variant": "good",
+        "source": "class Order {\n  const Order({\n    required this.id,\n    required this.address,\n    required this.isPaid,\n    required this.quantity,\n    required this.stock,\n  });\n  final int id;\n  final String address;\n  final bool isPaid;\n  final int quantity;\n  final int stock;\n}\n\nString shipMessage(Order order) {\n  if (order.address.isEmpty) {\n    return 'Order ${order.id} has no address';\n  }\n  if (!order.isPaid) {\n    return 'Order ${order.id} is not paid';\n  }\n  if (order.stock < order.quantity) {\n    return 'Order ${order.id} is out of stock';\n  }\n  return 'Shipping order ${order.id} to ${order.address}';\n}\n\nvoid main() {\n  const orders = [\n    Order(id: 1042, address: '12 Elm Street', isPaid: true, quantity: 3, stock: 5),\n    Order(id: 1043, address: '9 Oak Lane', isPaid: false, quantity: 1, stock: 4),\n  ];\n  for (final order in orders) {\n    print(shipMessage(order));\n  }\n}\n",
+        "expectedOutput": "Shipping order 1042 to 12 Elm Street\nOrder 1043 is not paid\n",
+        "explanation": "Each if catches one bad case and returns straight away, so the last line only runs for an order that passed all three. Dart's final keyword on the fields means an order can't be changed after it's made, and required means you must pass each field by name when you create one.",
+        "realWorld": {
+          "setting": "Parcel locker app",
+          "scenario": "A Flutter app checks whether a parcel can be booked into a locker: size known, slot free, account active. Each check returns early, so the booking code at the bottom never has to wonder whether the slot is free.",
+          "takeaway": "With early returns, the lines that do the work can trust everything above them."
+        }
+      }
+    },
+    {
+      "id": "flat-not-nested.swift",
+      "kind": "code",
+      "title": "Swift",
+      "body": "Swift has a keyword built for this: guard.",
+      "code": {
+        "language": "swift",
+        "variant": "good",
+        "source": "struct Order {\n    let id: Int\n    let address: String\n    let isPaid: Bool\n    let quantity: Int\n    let stock: Int\n}\n\nfunc shipMessage(for order: Order) -> String {\n    guard !order.address.isEmpty else {\n        return \"Order \\(order.id) has no address\"\n    }\n    guard order.isPaid else {\n        return \"Order \\(order.id) is not paid\"\n    }\n    guard order.stock >= order.quantity else {\n        return \"Order \\(order.id) is out of stock\"\n    }\n    return \"Shipping order \\(order.id) to \\(order.address)\"\n}\n\nlet orders = [\n    Order(id: 1042, address: \"12 Elm Street\", isPaid: true, quantity: 3, stock: 5),\n    Order(id: 1043, address: \"9 Oak Lane\", isPaid: false, quantity: 1, stock: 4),\n]\nfor order in orders {\n    print(shipMessage(for: order))\n}\n",
+        "expectedOutput": "Shipping order 1042 to 12 Elm Street\nOrder 1043 is not paid\n",
+        "explanation": "guard says: this must be true to carry on, otherwise do what's in the else block. Swift insists that the else block leaves the function, here with return, so you can't forget to stop. After the three guards, the last line is the happy path.",
+        "realWorld": {
+          "setting": "Ticket scanner app",
+          "scenario": "A scanner app uses guard for each entry check: valid ticket, right date, not already used. The compiler won't allow a guard that carries on after a failed check.",
+          "takeaway": "guard makes the compiler enforce the early exit."
+        }
+      }
+    },
+    {
+      "id": "flat-not-nested.java",
+      "kind": "code",
+      "title": "Java",
+      "body": "Java uses a plain if with return, one check at a time.",
+      "code": {
+        "language": "java",
+        "variant": "good",
+        "source": "import java.util.List;\n\npublic class Main {\n    record Order(int id, String address, boolean isPaid, int quantity, int stock) {}\n\n    static String shipMessage(Order order) {\n        if (order.address().isEmpty()) {\n            return \"Order \" + order.id() + \" has no address\";\n        }\n        if (!order.isPaid()) {\n            return \"Order \" + order.id() + \" is not paid\";\n        }\n        if (order.stock() < order.quantity()) {\n            return \"Order \" + order.id() + \" is out of stock\";\n        }\n        return \"Shipping order \" + order.id() + \" to \" + order.address();\n    }\n\n    public static void main(String[] args) {\n        List<Order> orders = List.of(\n            new Order(1042, \"12 Elm Street\", true, 3, 5),\n            new Order(1043, \"9 Oak Lane\", false, 1, 4)\n        );\n        for (Order order : orders) {\n            System.out.println(shipMessage(order));\n        }\n    }\n}\n",
+        "expectedOutput": "Shipping order 1042 to 12 Elm Street\nOrder 1043 is not paid\n",
+        "explanation": "Each if handles one failure and returns, then the final return builds the shipping message. The record Order holds the five values and can't be changed after it's created, and fields are read with calls like order.stock().",
+        "realWorld": {
+          "setting": "Hospital booking system",
+          "scenario": "A booking method checks for a referral, a free slot and a consultant on duty. Written flat, a reviewer can tick off each rule against the hospital's policy document line by line.",
+          "takeaway": "Flat checks can be compared with a written rule, one line at a time."
+        }
+      }
+    },
+    {
+      "id": "flat-not-nested.rust",
+      "kind": "code",
+      "title": "Rust",
+      "body": "Rust uses return for the early exits and leaves it off the last line.",
+      "code": {
+        "language": "rust",
+        "variant": "good",
+        "source": "struct Order {\n    id: u32,\n    address: String,\n    is_paid: bool,\n    quantity: u32,\n    stock: u32,\n}\n\nfn ship_message(order: &Order) -> String {\n    if order.address.is_empty() {\n        return format!(\"Order {} has no address\", order.id);\n    }\n    if !order.is_paid {\n        return format!(\"Order {} is not paid\", order.id);\n    }\n    if order.stock < order.quantity {\n        return format!(\"Order {} is out of stock\", order.id);\n    }\n    format!(\"Shipping order {} to {}\", order.id, order.address)\n}\n\nfn main() {\n    let orders = [\n        Order { id: 1042, address: String::from(\"12 Elm Street\"), is_paid: true, quantity: 3, stock: 5 },\n        Order { id: 1043, address: String::from(\"9 Oak Lane\"), is_paid: false, quantity: 1, stock: 4 },\n    ];\n    for order in &orders {\n        println!(\"{}\", ship_message(order));\n    }\n}\n",
+        "expectedOutput": "Shipping order 1042 to 12 Elm Street\nOrder 1043 is not paid\n",
+        "explanation": "Each failing check returns early with the keyword return. The last line has no return and no semicolon: in Rust, the final expression of a function is its result. &Order borrows the order to read it without taking it.",
+        "realWorld": {
+          "setting": "Network firewall rules",
+          "scenario": "A packet filter tests a packet against a short list of rules: known sender, allowed port, size limit. Each rule rejects early, so the allow path is one plain line at the end.",
+          "takeaway": "Reject early and let the allowed path run straight to the end."
+        }
+      }
+    },
+    {
+      "id": "flat-not-nested.typescript",
+      "kind": "code",
+      "title": "TypeScript",
+      "body": "The same flat shape works in TypeScript.",
+      "code": {
+        "language": "typescript",
+        "variant": "good",
+        "source": "type Order = {\n  readonly id: number;\n  readonly address: string;\n  readonly isPaid: boolean;\n  readonly quantity: number;\n  readonly stock: number;\n};\n\nfunction shipMessage(order: Order): string {\n  if (order.address === \"\") {\n    return `Order ${order.id} has no address`;\n  }\n  if (!order.isPaid) {\n    return `Order ${order.id} is not paid`;\n  }\n  if (order.stock < order.quantity) {\n    return `Order ${order.id} is out of stock`;\n  }\n  return `Shipping order ${order.id} to ${order.address}`;\n}\n\nconst orders: readonly Order[] = [\n  { id: 1042, address: \"12 Elm Street\", isPaid: true, quantity: 3, stock: 5 },\n  { id: 1043, address: \"9 Oak Lane\", isPaid: false, quantity: 1, stock: 4 },\n];\nfor (const order of orders) {\n  console.log(shipMessage(order));\n}\n",
+        "expectedOutput": "Shipping order 1042 to 12 Elm Street\nOrder 1043 is not paid\n",
+        "explanation": "Three if statements each return early for one bad case, and the last return is the shipping message. readonly on the fields stops code from changing an order after it's made, and the type says every order has these five fields.",
+        "realWorld": {
+          "setting": "Sign-up form on a website",
+          "scenario": "A sign-up handler checks the email, the password length and that terms were accepted. Each check returns an error straight away, so the code that creates the account sits at the bottom, undisturbed.",
+          "takeaway": "Validation reads best as a list of early exits."
+        }
+      }
+    },
+    {
+      "id": "flat-not-nested.csharp",
+      "kind": "code",
+      "title": "C#",
+      "body": "Each check is a small if that returns, written in a function below the main lines.",
+      "code": {
+        "language": "csharp",
+        "variant": "good",
+        "source": "Order[] orders =\n[\n    new Order(Id: 1042, Address: \"12 Elm Street\", IsPaid: true, Quantity: 3, Stock: 5),\n    new Order(Id: 1043, Address: \"9 Oak Lane\", IsPaid: false, Quantity: 1, Stock: 4),\n];\nforeach (Order order in orders)\n{\n    Console.WriteLine(ShipMessage(order));\n}\n\nstatic string ShipMessage(Order order)\n{\n    if (order.Address.Length == 0)\n    {\n        return $\"Order {order.Id} has no address\";\n    }\n    if (!order.IsPaid)\n    {\n        return $\"Order {order.Id} is not paid\";\n    }\n    if (order.Stock < order.Quantity)\n    {\n        return $\"Order {order.Id} is out of stock\";\n    }\n    return $\"Shipping order {order.Id} to {order.Address}\";\n}\n\nrecord Order(int Id, string Address, bool IsPaid, int Quantity, int Stock);\n",
+        "expectedOutput": "Shipping order 1042 to 12 Elm Street\nOrder 1043 is not paid\n",
+        "explanation": "ShipMessage checks the three bad cases one after another, each with its own return, and then returns the shipping message. A record holds the five values of an order, which can't change after it's created. The statements at the top run first, and the function can be written below them.",
+        "realWorld": {
+          "setting": "Payroll software",
+          "scenario": "A payroll routine checks for a valid employee ID, a signed timesheet and an active contract before it calculates anything. The calculation itself isn't indented under any of the checks.",
+          "takeaway": "Keep the real calculation out from under the checks."
+        }
+      }
+    },
+    {
+      "id": "flat-not-nested.reading-key",
+      "kind": "checklist",
+      "title": "Reading key: spot code that is too nested",
+      "body": "Any of these is a sign the checks want to be flattened.",
+      "items": [
+        "The real work is indented three or more levels deep",
+        "An else sits many lines away from the if it belongs to",
+        "You have to keep several open questions in your head to know where you are",
+        "Fixing it: check the bad case first, return straight away, and leave the rest at the left edge",
+        "Good flat code reads as a checklist, then one plain line of real work"
+      ]
+    }
+  ],
+  "quizId": "flat-not-nested"
+}

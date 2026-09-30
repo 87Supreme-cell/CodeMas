@@ -216,6 +216,56 @@
       }
     },
     {
+      "id": "find-the-mistake-json.duplicate-key",
+      "kind": "findMistake",
+      "title": "Round 9: a mug with two prices",
+      "body": "A mug with a normal price and a sale price. The file is valid JSON. Does every key name something different?",
+      "code": {
+        "language": "json",
+        "variant": "bad",
+        "source": "{\n  \"sku\": \"MUG-042\",\n  \"title\": \"Blue mug\",\n  \"price\": 8.5,\n  \"price\": 6.0,\n  \"inStock\": true\n}",
+        "realWorld": {
+          "setting": "Online shop",
+          "scenario": "A product file lists \"price\" twice, once for the normal price and once for the sale. The shop's code reads only the last one, so the normal price is lost and the \"sale\" price shows as the everyday price.",
+          "takeaway": "Every key in an object should appear once."
+        }
+      },
+      "mistake": {
+        "line": 5,
+        "explanation": "Line 4 and line 5 both use the key \"price\". Python's parser doesn't complain: it quietly keeps the last value and drops the first, and other tools may behave differently. So the 8.5 vanishes and nobody is told. The second key was meant to be the sale price, so giving it its own name, salePrice, keeps both numbers.",
+        "checkedBy": "review",
+        "fixed": "{\n  \"sku\": \"MUG-042\",\n  \"title\": \"Blue mug\",\n  \"price\": 8.5,\n  \"salePrice\": 6.0,\n  \"inStock\": true\n}",
+        "changedLines": [
+          5
+        ]
+      }
+    },
+    {
+      "id": "find-the-mistake-json.two-spellings",
+      "kind": "findMistake",
+      "title": "Round 10: a user and a friend",
+      "body": "A user and one friend, both with an ID. The file is valid JSON. Do the keys match?",
+      "code": {
+        "language": "json",
+        "variant": "bad",
+        "source": "{\n  \"userId\": 3310,\n  \"name\": \"Lee\",\n  \"friend\": {\n    \"userID\": 4127,\n    \"name\": \"Mo\"\n  }\n}",
+        "realWorld": {
+          "setting": "Social app data export",
+          "scenario": "One part of an export spells the key userId and another spells it userID. A script that looks up userId finds every user's ID in one place and finds nothing in the other, so some friends quietly end up with no ID at all.",
+          "takeaway": "Spell a key one way, everywhere it appears."
+        }
+      },
+      "mistake": {
+        "line": 5,
+        "explanation": "Line 2 spells the key userId and line 5 spells it userID. They are two different keys, because JSON treats capital letters as part of the name. Python's parser accepts both, so nothing stops the file loading. Code that asks for userId will find the first and get nothing for the second, with no error to say why. Using one spelling in every object, here userId, lets one lookup work everywhere.",
+        "checkedBy": "review",
+        "fixed": "{\n  \"userId\": 3310,\n  \"name\": \"Lee\",\n  \"friend\": {\n    \"userId\": 4127,\n    \"name\": \"Mo\"\n  }\n}",
+        "changedLines": [
+          5
+        ]
+      }
+    },
+    {
       "id": "find-the-mistake-json.checklist",
       "kind": "checklist",
       "title": "Before you share JSON",

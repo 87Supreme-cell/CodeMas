@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 2,
+  "id": "flat-not-nested",
+  "lessonId": "flat-not-nested",
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "What makes the bad version hard to read?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "It gives the wrong answer for paid orders"
+        },
+        {
+          "id": "b",
+          "text": "The checks are nested, so the real work is buried and each else is far from its if"
+        },
+        {
+          "id": "c",
+          "text": "Python does not allow three ifs inside each other"
+        },
+        {
+          "id": "d",
+          "text": "It forgets to check the stock"
+        }
+      ],
+      "correctChoiceId": "b",
+      "explanation": "It does the same checks as the good version and gives the same answers. The trouble is the shape: the work is three levels deep, and the elses are at the bottom, far from the checks they answer.",
+      "realWorld": {
+        "setting": "Customer support tool",
+        "scenario": "A refund function nests five checks, and a new developer needs an afternoon to work out which message goes with which condition.",
+        "takeaway": "Nesting costs the reader time, not the computer."
+      }
+    },
+    {
+      "id": "q2",
+      "prompt": "What does an early return do in these functions?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "It runs the main work before the checks"
+        },
+        {
+          "id": "b",
+          "text": "It deals with a bad case straight away and leaves the function"
+        },
+        {
+          "id": "c",
+          "text": "It repeats the check until it passes"
+        },
+        {
+          "id": "d",
+          "text": "It hides an error so nobody sees it"
+        }
+      ],
+      "correctChoiceId": "b",
+      "explanation": "An early return handles one bad case and stops there. Whatever comes after it only runs for orders that got past the check.",
+      "realWorld": {
+        "setting": "Booking website",
+        "scenario": "A form handler returns \"date is in the past\" the moment it sees a past date, so none of the booking code runs.",
+        "takeaway": "Stop at the first problem and keep the rest simple."
+      }
+    },
+    {
+      "id": "q3",
+      "prompt": "In the good Python version, what do you know when line 20 runs?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Nothing yet, line 20 checks everything again"
+        },
+        {
+          "id": "b",
+          "text": "The order has an address, is paid and is in stock"
+        },
+        {
+          "id": "c",
+          "text": "Only that the order has an address"
+        },
+        {
+          "id": "d",
+          "text": "That the order is not paid"
+        }
+      ],
+      "correctChoiceId": "b",
+      "explanation": "Each check above returns if it fails, so the only way to reach line 20 is to pass all three. That is why the last line needs no checks of its own.",
+      "realWorld": {
+        "setting": "Airport check-in",
+        "scenario": "By the time a passenger reaches the gate, passport, ticket and baggage have all been checked. The gate staff don't check them again.",
+        "takeaway": "Every early return is a promise to the lines below it."
+      }
+    },
+    {
+      "id": "q4",
+      "prompt": "In Swift, what must the else block of a guard do?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Print a message and carry on"
+        },
+        {
+          "id": "b",
+          "text": "Leave the function, for example with return"
+        },
+        {
+          "id": "c",
+          "text": "Run the main work of the function"
+        },
+        {
+          "id": "d",
+          "text": "Nothing, it can be left empty"
+        }
+      ],
+      "correctChoiceId": "b",
+      "explanation": "guard means: this must be true to carry on. The compiler insists the else block leaves the function, so a failed check can never fall through into the code below.",
+      "realWorld": {
+        "setting": "Banking app",
+        "scenario": "A transfer function has guard lines for a positive amount and enough balance. The compiler refuses to build if one of them forgets to return.",
+        "takeaway": "guard turns a good habit into a rule the compiler checks."
+      }
+    },
+    {
+      "id": "q5",
+      "prompt": "What does every good version print?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Shipping order 1042 to 12 Elm Street, then Shipping order 1043 to 9 Oak Lane"
+        },
+        {
+          "id": "b",
+          "text": "Shipping order 1042 to 12 Elm Street, then Order 1043 is not paid"
+        },
+        {
+          "id": "c",
+          "text": "Order 1042 is not paid, then Order 1043 is not paid"
+        },
+        {
+          "id": "d",
+          "text": "Shipping order 1042 to 12 Elm Street, then Order 1043 is out of stock"
+        }
+      ],
+      "correctChoiceId": "b",
+      "explanation": "Order 1042 has an address, is paid and has enough stock, so it ships. Order 1043 has an address but is not paid, so the payment check stops it before the stock is even looked at.",
+      "realWorld": {
+        "setting": "Warehouse dashboard",
+        "scenario": "A Dart dashboard and a Python script run the same order list through the same three checks and print the same two lines.",
+        "takeaway": "Flat checks run in order, and the first failure wins."
+      }
+    }
+  ]
+}
