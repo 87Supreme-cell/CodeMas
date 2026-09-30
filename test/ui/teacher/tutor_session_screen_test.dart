@@ -21,6 +21,7 @@ Future<TutorSessionViewModel> _pumpSession(
     lessonId: 'sample',
     lessonRepository: lessons ?? FakeLessonRepository(),
     teacherRepository: teacher ?? FakeTeacherRepository(),
+    tutorSessionRepository: FakeTutorSessionRepository(),
     focus: CodeLanguage.dart,
   );
   await tester.pumpWidget(MaterialApp(

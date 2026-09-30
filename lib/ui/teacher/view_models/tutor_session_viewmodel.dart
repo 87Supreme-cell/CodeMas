@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 
 import '../../../data/repositories/lesson/lesson_repository.dart';
 import '../../../data/repositories/teacher/teacher_repository.dart';
+import '../../../data/repositories/tutor_session/tutor_session_repository.dart';
 import '../../../domain/models/lesson.dart';
 import '../../../domain/models/teacher_notes.dart';
 import '../../../utils/command.dart';
@@ -40,16 +42,19 @@ final class ReactionLine extends TranscriptEntry {
 typedef CodeExcerpt = ({List<String> lines, int firstLine});
 
 /// Runs one tutor session: the teacher's steps one at a time, the learner's
-/// answers and the branches they lead to. Nothing is saved; leaving the
-/// screen discards the session.
+/// answers and the branches they lead to. Only reaching the end is saved,
+/// marking the lesson's session finished; leaving midway discards the
+/// session.
 class TutorSessionViewModel extends ChangeNotifier {
   TutorSessionViewModel({
     required this.lessonId,
     required LessonRepository lessonRepository,
     required TeacherRepository teacherRepository,
+    required TutorSessionRepository tutorSessionRepository,
     this.focus,
   })  : _lessonRepository = lessonRepository,
-        _teacherRepository = teacherRepository {
+        _teacherRepository = teacherRepository,
+        _tutorSessionRepository = tutorSessionRepository {
     load = Command0(_load)..execute();
   }
 
@@ -60,8 +65,13 @@ class TutorSessionViewModel extends ChangeNotifier {
 
   final LessonRepository _lessonRepository;
   final TeacherRepository _teacherRepository;
+  final TutorSessionRepository _tutorSessionRepository;
 
   late final Command0<void> load;
+
+  /// Whether this session has already been marked finished, so starting
+  /// over and finishing again doesn't save it twice.
+  bool _markedFinished = false;
 
   Lesson? _lesson;
   Lesson? get lesson => _lesson;
@@ -173,6 +183,18 @@ class TutorSessionViewModel extends ChangeNotifier {
     _transcript = List<TranscriptEntry>.unmodifiable(
         [..._transcript, ...before, TeacherLine(next)]);
     notifyListeners();
+    if (next is EndStep) unawaited(_markFinished());
+  }
+
+  /// Saves that the session reached its end. A failed save is only logged:
+  /// the learner has still finished, and the session carries on as usual.
+  Future<void> _markFinished() async {
+    if (_markedFinished) return;
+    _markedFinished = true;
+    final result = await _tutorSessionRepository.markFinished(lessonId);
+    if (result case Error(:final error)) {
+      debugPrint('Could not save the finished tutor session: $error');
+    }
   }
 
   Future<Result<void>> _load() async {

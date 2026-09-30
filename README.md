@@ -51,7 +51,8 @@ offline.
   gives hints, a line-by-line walkthrough, common mistakes and answers to
   the questions learners ask. After a wrong quiz answer it says why that
   choice was tempting and which part to reread. The Teacher tab talks you
-  through a lesson with check-in questions. It all comes from notes
+  through a lesson with check-in questions and marks the sessions you've
+  finished. It all comes from notes
   written for each lesson (`content/teacher/`, see
   `docs/teacher-notes-guide.md`).
 - **An AI teacher, if you want one.** In Ask the teacher, type your own
@@ -64,7 +65,7 @@ offline.
 - **Resume and recent lessons.** The Continue card picks up exactly where you
   left off, and the Recent page lists the last five lessons you opened.
 - **Progress.** Lessons done, sections read and your quiz average, for your
-  language or all of them.
+  language or all of them, plus the tutor sessions you've finished.
 - **Settings.** Theme, language and progress reset, from the landing page or
   the gear icon.
 - **Four switchable themes** with translucent glass panels, chosen from Settings

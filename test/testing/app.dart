@@ -14,6 +14,7 @@ import 'package:reading_good_code/data/repositories/session/session_repository.d
 import 'package:reading_good_code/data/repositories/teacher/teacher_repository.dart';
 import 'package:reading_good_code/data/repositories/theme/theme_repository.dart';
 import 'package:reading_good_code/data/repositories/tour_progress/tour_progress_repository.dart';
+import 'package:reading_good_code/data/repositories/tutor_session/tutor_session_repository.dart';
 import 'package:reading_good_code/domain/models/lesson.dart';
 import 'package:reading_good_code/main.dart';
 import 'package:reading_good_code/ui/core/links/link_launcher.dart';
@@ -37,6 +38,7 @@ Widget testApp({
   FakeGgufRepository? gguf,
   FakeProjectRepository? projects,
   FakeTourProgressRepository? tours,
+  FakeTutorSessionRepository? tutorSessions,
   Duration minSplash = Duration.zero,
 }) =>
     MultiProvider(
@@ -64,6 +66,8 @@ Widget testApp({
             value: projects ?? FakeProjectRepository()),
         Provider<TourProgressRepository>.value(
             value: tours ?? FakeTourProgressRepository()),
+        Provider<TutorSessionRepository>.value(
+            value: tutorSessions ?? FakeTutorSessionRepository()),
         ...appViewModels,
       ],
       child: ReadingGoodCodeApp(minSplash: minSplash),

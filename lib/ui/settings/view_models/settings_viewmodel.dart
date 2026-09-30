@@ -2,6 +2,7 @@ import '../../../data/repositories/ai_provider/ai_provider_repository.dart';
 import '../../../data/repositories/gguf/gguf_repository.dart';
 import '../../../data/repositories/progress/progress_repository.dart';
 import '../../../data/repositories/session/session_repository.dart';
+import '../../../data/repositories/tutor_session/tutor_session_repository.dart';
 import '../../../utils/command.dart';
 import '../../../utils/result.dart';
 import 'ai_settings_viewmodel.dart';
@@ -12,10 +13,12 @@ class SettingsViewModel {
   SettingsViewModel({
     required ProgressRepository progressRepository,
     required SessionRepository sessionRepository,
+    required TutorSessionRepository tutorSessionRepository,
     required AiProviderRepository aiProviderRepository,
     required GgufRepository ggufRepository,
   })  : _progressRepository = progressRepository,
         _sessionRepository = sessionRepository,
+        _tutorSessionRepository = tutorSessionRepository,
         _aiProviderRepository = aiProviderRepository,
         _ggufRepository = ggufRepository {
     resetProgress = Command0(_resetProgress);
@@ -23,11 +26,12 @@ class SettingsViewModel {
 
   final ProgressRepository _progressRepository;
   final SessionRepository _sessionRepository;
+  final TutorSessionRepository _tutorSessionRepository;
   final AiProviderRepository _aiProviderRepository;
   final GgufRepository _ggufRepository;
 
-  /// Clears every lesson's progress and the recent lessons. The theme and
-  /// the chosen language stay.
+  /// Clears every lesson's progress, the finished tutor sessions and the
+  /// recent lessons. The theme, the chosen language and tours stay.
   late final Command0<void> resetProgress;
 
   /// The AI teacher section's view model; the section owns and disposes it.
@@ -39,6 +43,8 @@ class SettingsViewModel {
   Future<Result<void>> _resetProgress() async {
     final result = await _progressRepository.resetAll();
     if (result case Error(:final error)) return Result.error(error);
+    final sessions = await _tutorSessionRepository.resetAll();
+    if (sessions case Error(:final error)) return Result.error(error);
     return _sessionRepository.clearRecent();
   }
 }

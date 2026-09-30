@@ -334,3 +334,10 @@ id as `{isRight, points, choiceId?}`, `revealed` run stop ids, `helpUsed`
 by stop id), `bestScore` (int?), `finished` (bool: finished at least once)
 and `budget` (`{uses, since}` with `since` ISO-8601 UTC, or `null` for a
 full budget).
+
+## Tutor sessions
+
+Stored on the device only, under the single key `tutor.finished`: a JSON
+list of the lesson ids whose tutor session reached its end step at least
+once, no duplicates. Leaving a session midway saves nothing. Resetting
+progress in Settings clears it; tour progress is left alone.

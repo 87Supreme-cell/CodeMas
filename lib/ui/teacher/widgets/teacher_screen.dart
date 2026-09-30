@@ -6,6 +6,7 @@ import '../../core/themes/app_palette.dart';
 import '../../core/ui/glass_panel.dart';
 import '../../core/ui/load_state_view.dart';
 import '../../core/ui/pill_chip.dart';
+import '../../core/ui/reload_when_revisited.dart';
 import '../../core/ui/tab_app_bar.dart';
 import '../view_models/teacher_viewmodel.dart';
 import 'help_sheet.dart';
@@ -20,12 +21,16 @@ class TeacherScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: const TabAppBar(title: 'Teacher'),
-        body: LoadStateView(
-          command: viewModel.load,
-          onRetry: viewModel.load.execute,
-          builder: (context) => ListenableBuilder(
-            listenable: viewModel,
-            builder: (context, _) => _TeacherBody(viewModel: viewModel),
+        body: ReloadWhenRevisited(
+          // A session finished just now shows as Finished.
+          onRevisit: viewModel.load.execute,
+          child: LoadStateView(
+            command: viewModel.load,
+            onRetry: viewModel.load.execute,
+            builder: (context) => ListenableBuilder(
+              listenable: viewModel,
+              builder: (context, _) => _TeacherBody(viewModel: viewModel),
+            ),
           ),
         ),
       );
@@ -114,9 +119,24 @@ class _LessonCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            lesson.title,
-            style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  lesson.title,
+                  style: textTheme.titleLarge
+                      ?.copyWith(fontWeight: FontWeight.w700),
+                ),
+              ),
+              if (viewModel.isFinished(lesson.id))
+                PillChip(
+                  key: ValueKey('session-finished-${lesson.id}'),
+                  label: 'Finished',
+                  icon: Icons.check,
+                  foreground: palette.chipFg,
+                  background: palette.chipBg,
+                ),
+            ],
           ),
           const SizedBox(height: 6),
           Text(

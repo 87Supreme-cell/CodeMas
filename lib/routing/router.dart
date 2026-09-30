@@ -121,6 +121,7 @@ GoRouter buildRouter({required SessionViewModel session}) => GoRouter(
             create: (context) => SettingsViewModel(
               progressRepository: context.read(),
               sessionRepository: context.read(),
+              tutorSessionRepository: context.read(),
               aiProviderRepository: context.read(),
               ggufRepository: context.read(),
             ),
@@ -153,6 +154,8 @@ GoRouter buildRouter({required SessionViewModel session}) => GoRouter(
               progressRepository: context.read(),
               projectRepository: context.read(),
               tourProgressRepository: context.read(),
+              teacherRepository: context.read(),
+              tutorSessionRepository: context.read(),
               language: session.language,
             ),
             builder: (context, viewModel) => ProgressScreen(
@@ -263,6 +266,7 @@ GoRouter buildRouter({required SessionViewModel session}) => GoRouter(
                     create: (context) => TeacherViewModel(
                       lessonRepository: context.read(),
                       teacherRepository: context.read(),
+                      tutorSessionRepository: context.read(),
                       focus: session.language,
                     ),
                     builder: (context, viewModel) => TeacherScreen(
@@ -278,6 +282,7 @@ GoRouter buildRouter({required SessionViewModel session}) => GoRouter(
                           lessonId: state.pathParameters['lessonId']!,
                           lessonRepository: context.read(),
                           teacherRepository: context.read(),
+                          tutorSessionRepository: context.read(),
                           focus: session.language,
                         ),
                         builder: (context, viewModel) => TutorSessionScreen(

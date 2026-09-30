@@ -51,4 +51,43 @@ void main() {
     expect(find.byKey(const ValueKey('projects-toured')), findsNothing);
     expect(find.text('projects toured'), findsNothing);
   });
+
+  testWidgets('the summary says how many tutor sessions were finished',
+      (tester) async {
+    final viewModel = ProgressViewModel(
+      lessonRepository: FakeLessonRepository(),
+      progressRepository: FakeProgressRepository(),
+      teacherRepository: FakeTeacherRepository(),
+      tutorSessionRepository: FakeTutorSessionRepository(finished: {'sample'}),
+      language: CodeLanguage.dart,
+    );
+    await tester.pumpWidget(MaterialApp(
+      theme: AppTheme.build(ThemeChoice.fallback),
+      home: ProgressScreen(viewModel: viewModel),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('tutor-sessions')), findsOneWidget);
+    expect(find.text('tutor sessions finished'), findsOneWidget);
+  });
+
+  testWidgets('hides the tutor sessions line when they fail to load',
+      (tester) async {
+    final viewModel = ProgressViewModel(
+      lessonRepository: FakeLessonRepository(),
+      progressRepository: FakeProgressRepository(),
+      teacherRepository: FakeTeacherRepository(),
+      tutorSessionRepository: FakeTutorSessionRepository()..failReads = true,
+      language: CodeLanguage.dart,
+    );
+    await tester.pumpWidget(MaterialApp(
+      theme: AppTheme.build(ThemeChoice.fallback),
+      home: ProgressScreen(viewModel: viewModel),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('tutor-sessions')), findsNothing);
+    expect(find.text('tutor sessions finished'), findsNothing);
+    expect(find.byKey(const ValueKey('lessons-done')), findsOneWidget);
+  });
 }

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../../data/repositories/lesson/lesson_repository.dart';
 import '../../../data/repositories/teacher/teacher_repository.dart';
+import '../../../data/repositories/tutor_session/tutor_session_repository.dart';
 import '../../../domain/models/lesson.dart';
 import '../../../domain/models/teacher_notes.dart';
 import '../../../utils/command.dart';
@@ -17,14 +18,17 @@ class TeacherViewModel extends ChangeNotifier {
   TeacherViewModel({
     required LessonRepository lessonRepository,
     required TeacherRepository teacherRepository,
+    required TutorSessionRepository tutorSessionRepository,
     this.focus,
   })  : _lessonRepository = lessonRepository,
-        _teacherRepository = teacherRepository {
+        _teacherRepository = teacherRepository,
+        _tutorSessionRepository = tutorSessionRepository {
     load = Command0(_load)..execute();
   }
 
   final LessonRepository _lessonRepository;
   final TeacherRepository _teacherRepository;
+  final TutorSessionRepository _tutorSessionRepository;
 
   /// Lists only lessons that include this language; all of them when null.
   final CodeLanguage? focus;
@@ -33,6 +37,11 @@ class TeacherViewModel extends ChangeNotifier {
 
   List<TeacherLesson> _lessons = const [];
   List<TeacherLesson> get lessons => _lessons;
+
+  Set<String> _finished = const {};
+
+  /// Whether [lessonId]'s tutor session has reached its end at least once.
+  bool isFinished(String lessonId) => _finished.contains(lessonId);
 
   /// The sections of [item] the learner works through that have help.
   List<SectionWithHelp> helpSections(TeacherLesson item) {
@@ -57,8 +66,21 @@ class TeacherViewModel extends ChangeNotifier {
       items.add((lesson: lesson, notes: notes));
     }
     _lessons = List.unmodifiable(items);
+    _finished = await _finishedLessonIds();
     notifyListeners();
     return const Result.ok(null);
+  }
+
+  /// The "Finished" chips are a side line: if they can't be read, none
+  /// show and the lessons are unaffected.
+  Future<Set<String>> _finishedLessonIds() async {
+    switch (await _tutorSessionRepository.finishedLessonIds()) {
+      case Ok(:final value):
+        return value;
+      case Error(:final error):
+        debugPrint('Could not read the finished tutor sessions: $error');
+        return const {};
+    }
   }
 
   bool _isFocused(Lesson lesson) =>
