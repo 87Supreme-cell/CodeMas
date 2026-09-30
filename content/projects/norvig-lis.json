@@ -1,0 +1,358 @@
+{
+  "schemaVersion": 6,
+  "id": "norvig-lis",
+  "title": "A Lisp interpreter in 132 lines of Python",
+  "summary": "Peter Norvig's lis.py reads, parses and evaluates Scheme programs using nothing but Python's standard library.",
+  "language": "python",
+  "repo": "norvig/pytudes",
+  "commit": "276bb7246f1c96a281ab170ccf8d70f0d781c0bc",
+  "licence": "MIT",
+  "licenceFile": "LICENSE",
+  "copyright": "Copyright (c) 2010-2017 Peter Norvig",
+  "excerpt": "Two files from pytudes, Peter Norvig's collection of Python programs: the interpreter and its tests. lispytest.py also tests lispy.py, a longer interpreter this tour leaves out.",
+  "files": [
+    "py/lis.py",
+    "py/lispytest.py"
+  ],
+  "driver": {
+    "path": "py/tour_run.py",
+    "source": "# Written for this tour. lispytest.py's own main block also tests lispy.py,\n# a longer interpreter this tour leaves out, so this runs only lis.py's tests.\nimport lis\nimport lispytest\n\n# test() looks up parse, eval and lispstr in lispytest; give it lis.py's.\nlispytest.parse = lis.parse\nlispytest.eval = lis.eval\nlispytest.lispstr = lis.lispstr\nlispytest.test(lispytest.lis_tests, 'lis.py')\n"
+  },
+  "tour": [
+    {
+      "id": "norvig-lis.types",
+      "kind": "read",
+      "title": "Lisp values are Python values",
+      "file": "py/lis.py",
+      "lines": [
+        11,
+        13
+      ],
+      "explanation": "lis.py doesn't invent new types. A Lisp symbol is a Python str, a Lisp list is a Python list, and a number is an int or a float. Everything after this builds on these three lines.",
+      "help": {
+        "sectionId": "norvig-lis.types",
+        "hints": [],
+        "walkthrough": [],
+        "mistakes": [],
+        "questions": [
+          {
+            "question": "Why is Symbol = str and not a class?",
+            "answer": "It is an alias: a second name that says what the str is for. Nothing new is created, so a symbol compares and prints like any string."
+          },
+          {
+            "question": "What does (int, float) mean for Number?",
+            "answer": "It is a tuple of two types, so isinstance(x, Number) asks whether x is either one."
+          }
+        ]
+      }
+    },
+    {
+      "id": "norvig-lis.environment",
+      "kind": "read",
+      "title": "The built-ins are borrowed from Python",
+      "file": "py/lis.py",
+      "lines": [
+        25,
+        54
+      ],
+      "explanation": "standard_env builds the global environment: a plain dict from names to Python functions. It starts with everything in Python's math module, then adds Scheme's built-ins, so '+' is simply op.add and 'car' is a one-line lambda that returns the first item. Borrowing Python's own functions keeps this whole table to about thirty short lines.",
+      "help": {
+        "sectionId": "norvig-lis.environment",
+        "hints": [],
+        "walkthrough": [],
+        "mistakes": [
+          {
+            "mistake": "Thinking '+' is special syntax the interpreter handles itself.",
+            "why": "It is just an entry in this dict. When a program uses +, eval looks the name up like any other and gets op.add."
+          }
+        ],
+        "questions": [
+          {
+            "question": "What does env.update(vars(math)) put in the dict?",
+            "answer": "vars(math) is a dict of every name in Python's math module, such as sqrt, sin and pi, so update copies them all in as Scheme names."
+          },
+          {
+            "question": "Why is 'append' op.add?",
+            "answer": "Adding two Python lists with + joins them into a new list, which is exactly what Scheme's append does."
+          },
+          {
+            "question": "Why do car, cdr and cons use lambda?",
+            "answer": "Python has no ready-made function for \"the first item\" or \"everything but the first\", so a one-line lambda fills each gap, right where it is named."
+          }
+        ]
+      }
+    },
+    {
+      "id": "norvig-lis.tokenize",
+      "kind": "predict",
+      "title": "Chopping a program into tokens",
+      "file": "py/lis.py",
+      "lines": [
+        64,
+        66
+      ],
+      "explanation": "tokenize puts a space on both sides of every bracket, then split() cuts the string wherever there is white space. This is all the work it does; making sense of the pieces comes next.",
+      "question": {
+        "prompt": "What does tokenize('(+ 1 (* 2 3))') return?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "['(', '+', '1', '(', '*', '2', '3', ')', ')']",
+            "why": "Right: the added spaces free every bracket, so split() makes each one a string of its own. The numbers are still strings; atom turns them into numbers later."
+          },
+          {
+            "id": "b",
+            "text": "['(+', '1', '(*', '2', '3))']",
+            "why": "That is what split() alone would give. The two replace calls run first and put spaces around each bracket."
+          },
+          {
+            "id": "c",
+            "text": "['+', '1', '*', '2', '3']",
+            "why": "Nothing removes the brackets: replace only adds spaces around them, and they stay as tokens."
+          },
+          {
+            "id": "d",
+            "text": "['+', 1, ['*', 2, 3]]",
+            "why": "That nested list is what parse builds from the tokens. tokenize only cuts the text into strings."
+          }
+        ],
+        "correctChoiceId": "a"
+      },
+      "help": {
+        "sectionId": "norvig-lis.tokenize",
+        "hints": [
+          "Read the two replace calls before split(): what do they do to each bracket?",
+          "After the replaces every bracket has a space on each side, and split() cuts at spaces.",
+          "So each bracket, operator and number ends up as its own string, in the order they appear."
+        ],
+        "walkthrough": [],
+        "mistakes": [
+          {
+            "mistake": "Expecting tokenize to turn '1' into the number 1.",
+            "why": "It only returns strings; atom, a few lines down, makes the numbers."
+          }
+        ],
+        "questions": [
+          {
+            "question": "Why add spaces instead of scanning character by character?",
+            "answer": "Because Scheme only needs brackets split off; with spaces added, Python's split() does the rest in one call."
+          },
+          {
+            "question": "What happens to a string with extra spaces, like '(  + 1)'?",
+            "answer": "split() with no argument treats any run of white space as one gap, so the extra spaces vanish."
+          }
+        ]
+      }
+    },
+    {
+      "id": "norvig-lis.read-tokens",
+      "kind": "read",
+      "title": "Brackets become nested lists",
+      "file": "py/lis.py",
+      "lines": [
+        68,
+        82
+      ],
+      "explanation": "read_from_tokens takes the first token off the list. If it is '(', it calls itself again and again, reading one whole expression each time, until the next token is the matching ')'; the results go into a new list. Because every '(' starts a fresh call, brackets inside brackets become lists inside lists, and any other token is handed to atom.",
+      "help": {
+        "sectionId": "norvig-lis.read-tokens",
+        "hints": [],
+        "walkthrough": [],
+        "mistakes": [
+          {
+            "mistake": "Thinking the loop on line 75 reads one token per pass.",
+            "why": "Each pass reads one whole expression, which may be a long bracketed list; the recursive call on line 76 uses up all of its tokens before returning."
+          }
+        ],
+        "questions": [
+          {
+            "question": "Why does it use tokens.pop(0) instead of keeping a position?",
+            "answer": "pop(0) removes each token as it is read, so every call, however deep, works on the same shrinking list and simply sees what is left. No index has to be passed around."
+          },
+          {
+            "question": "What does parse('(+ 1 (* 2 3))') build?",
+            "answer": "The nested list ['+', 1, ['*', 2, 3]]: the inner brackets become a list inside the outer one."
+          },
+          {
+            "question": "What happens if a program is missing its closing bracket?",
+            "answer": "The loop on line 75 looks at tokens[0] after the list has run out, so Python raises an IndexError. The 'unexpected EOF' SyntaxError on line 71 only fires when there are no tokens at all, as with an empty program."
+          }
+        ]
+      }
+    },
+    {
+      "id": "norvig-lis.atom",
+      "kind": "predict",
+      "title": "Is it a number?",
+      "file": "py/lis.py",
+      "lines": [
+        84,
+        90
+      ],
+      "explanation": "atom turns one token into a value. It tries int first; if int() refuses the text with a ValueError, it tries float, and if that fails too, the token becomes a Symbol. Letting Python's own int() and float() decide means lis.py never has to spell out what a number looks like.",
+      "question": {
+        "prompt": "What does atom('2.0') return?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "2, an int",
+            "why": "Tempting, because int is tried first. But int() only accepts whole-number text, so int('2.0') raises ValueError and the except moves on."
+          },
+          {
+            "id": "b",
+            "text": "2.0, a float",
+            "why": "Right: int('2.0') raises ValueError, so the first except runs float('2.0'), which succeeds."
+          },
+          {
+            "id": "c",
+            "text": "'2.0', a Symbol (a str)",
+            "why": "A token only becomes a Symbol when float() fails too, and float() reads '2.0' without trouble."
+          },
+          {
+            "id": "d",
+            "text": "It raises ValueError",
+            "why": "Each ValueError is caught by its except, so none escapes from atom; the last step, Symbol(token), always works."
+          }
+        ],
+        "correctChoiceId": "b"
+      },
+      "help": {
+        "sectionId": "norvig-lis.atom",
+        "hints": [
+          "Take the lines in order: what does Python's int() do with text that has a decimal point?",
+          "int() only accepts whole-number text, so int('2.0') raises ValueError and the first except runs.",
+          "Now the inner try gets its turn: can float() read '2.0'?"
+        ],
+        "walkthrough": [],
+        "mistakes": [
+          {
+            "mistake": "Expecting a token like 'x' to cause an error.",
+            "why": "Both ValueErrors are caught; any token that is not a number becomes a Symbol."
+          }
+        ],
+        "questions": [
+          {
+            "question": "Why try int before float?",
+            "answer": "float() would accept '3' too and give 3.0. Trying the stricter int() first keeps whole numbers as ints."
+          },
+          {
+            "question": "Is try/except a good way to check for numbers?",
+            "answer": "Here, yes: int() and float() already know every way to write a number, such as '-3.14e159', so asking them is shorter and safer than writing those rules again."
+          }
+        ]
+      }
+    },
+    {
+      "id": "norvig-lis.eval",
+      "kind": "read",
+      "title": "One branch for each kind of expression",
+      "file": "py/lis.py",
+      "lines": [
+        110,
+        132
+      ],
+      "explanation": "eval asks what kind of expression it has and handles each kind in its own branch. A symbol is looked up in the environment, a number is returned as it is, and a list whose first word is quote, if, define or lambda gets its own rule; define, for example, stores a value in the environment. Any other list is a call: eval works out the procedure and every argument, then calls it. The comment beside each branch shows the Scheme form it handles.",
+      "help": {
+        "sectionId": "norvig-lis.eval",
+        "hints": [],
+        "walkthrough": [],
+        "mistakes": [
+          {
+            "mistake": "Expecting eval('x') to give back the name x.",
+            "why": "Line 113 looks the name up in env and returns its value. (quote x) is how you get the symbol itself."
+          }
+        ],
+        "questions": [
+          {
+            "question": "What does (_, test, conseq, alt) = x do?",
+            "answer": "It unpacks the list into named parts in one line. The underscore names the part that isn't needed, the word if itself."
+          },
+          {
+            "question": "Why is if a branch here and not a function in the dict?",
+            "answer": "A function call evaluates all its arguments first (line 131). if must evaluate only one of its two branches, so eval handles it itself."
+          },
+          {
+            "question": "How does a lambda remember its variables?",
+            "answer": "Line 128 wraps the parameters, body and current environment in a Procedure. When it is called, line 20 puts the arguments in front of that saved environment and evaluates the body there."
+          }
+        ]
+      }
+    },
+    {
+      "id": "norvig-lis.test-harness",
+      "kind": "read",
+      "title": "A tiny test harness",
+      "file": "py/lispytest.py",
+      "lines": [
+        101,
+        115
+      ],
+      "explanation": "test goes through (program, expected) pairs: it parses and evaluates each program, prints it as program => result, and checks the result against what was expected. If evaluating raises an error, it prints =raises=> and the error instead, which counts as a pass only when the test expected that kind of error. Each failure adds a FAIL!!! line, and one summary line closes the run.",
+      "help": {
+        "sectionId": "norvig-lis.test-harness",
+        "hints": [],
+        "walkthrough": [],
+        "mistakes": [
+          {
+            "mistake": "Thinking a test that raises an error always fails.",
+            "why": "Line 111 passes it when the test expected that type of error; lispy.py's tests use this to check bad programs are rejected."
+          }
+        ],
+        "questions": [
+          {
+            "question": "Where do parse, eval and lispstr come from? This file never defines them.",
+            "answer": "They are global names, looked up when test runs. The main block's from lis import * brings in lis.py's versions first, which is how one test function can check two interpreters."
+          },
+          {
+            "question": "What does the long ok = ... on line 111 check?",
+            "answer": "A test can expect an error class such as SyntaxError. The line checks that expected is an exception class and that the error raised is one of that kind."
+          }
+        ]
+      }
+    },
+    {
+      "id": "norvig-lis.tests",
+      "kind": "run",
+      "title": "Running the tests against lis.py",
+      "file": "py/tour_run.py",
+      "lines": [
+        1,
+        10
+      ],
+      "explanation": "This short file was written for the tour. It hands lis.py's parse, eval and lispstr to the test harness and runs the lis.py tests, the same way lispytest.py's own main block starts.",
+      "run": {
+        "prompt": "Each test prints one line, then test() prints a summary. What will the last line say?",
+        "files": [
+          "py/lis.py",
+          "py/lispytest.py",
+          "py/tour_run.py"
+        ],
+        "expectedOutput": "(quote (testing 1 (2.0) -3.14e159)) => (testing 1 (2.0) -3.14e+159)\n(+ 2 2) => 4\n(+ (* 2 100) (* 1 10)) => 210\n(if (> 6 5) (+ 1 1) (+ 2 2)) => 2\n(if (< 6 5) (+ 1 1) (+ 2 2)) => 4\n(define x 3) => None\nx => 3\n(+ x x) => 6\n((lambda (x) (+ x x)) 5) => 10\n(define twice (lambda (x) (* 2 x))) => None\n(twice 5) => 10\n(define compose (lambda (f g) (lambda (x) (f (g x))))) => None\n((compose list twice) 5) => (10)\n(define repeat (lambda (f) (compose f f))) => None\n((repeat twice) 5) => 20\n((repeat (repeat twice)) 5) => 80\n(define fact (lambda (n) (if (<= n 1) 1 (* n (fact (- n 1)))))) => None\n(fact 3) => 6\n(fact 50) => 30414093201713378043612608166064768844377641568960512000000000000\n(define abs (lambda (n) ((if (> n 0) + -) 0 n))) => None\n(list (abs -3) (abs 0) (abs 3)) => (3 0 3)\n(define combine (lambda (f)\n    (lambda (x y)\n      (if (null? x) (quote ())\n          (f (list (car x) (car y))\n             ((combine f) (cdr x) (cdr y))))))) => None\n(define zip (combine cons)) => None\n(zip (list 1 2 3 4) (list 5 6 7 8)) => ((1 5) (2 6) (3 7) (4 8))\n(define riff-shuffle (lambda (deck) (begin\n    (define take (lambda (n seq) (if (<= n 0) (quote ()) (cons (car seq) (take (- n 1) (cdr seq))))))\n    (define drop (lambda (n seq) (if (<= n 0) seq (drop (- n 1) (cdr seq)))))\n    (define mid (lambda (seq) (/ (length seq) 2)))\n    ((combine append) (take (mid deck) deck) (drop (mid deck) deck))))) => None\n(riff-shuffle (list 1 2 3 4 5 6 7 8)) => (1 5 2 6 3 7 4 8)\n((repeat riff-shuffle) (list 1 2 3 4 5 6 7 8)) => (1 3 5 7 2 4 6 8)\n(riff-shuffle (riff-shuffle (riff-shuffle (list 1 2 3 4 5 6 7 8)))) => (1 2 3 4 5 6 7 8)\n********************************************* lis.py: 0 out of 28 tests fail.\n"
+      },
+      "help": {
+        "sectionId": "norvig-lis.tests",
+        "hints": [
+          "Look at the last print in test(): what does it count?",
+          "It prints how many tests failed out of how many were run, after a row of 45 stars.",
+          "lis_tests has 28 tests, and lis.py is the interpreter they were written for."
+        ],
+        "walkthrough": [],
+        "mistakes": [],
+        "questions": [
+          {
+            "question": "Why not run lispytest.py itself?",
+            "answer": "Its main block also imports lispy.py, a longer interpreter that isn't part of this tour, so it would stop with an error after the lis.py tests."
+          },
+          {
+            "question": "Why do some tests print None?",
+            "answer": "define stores a value and returns nothing, and lispstr shows Python's None as None."
+          },
+          {
+            "question": "Why does the first line show -3.14e+159 when the test wrote -3.14e159?",
+            "answer": "atom made a float from the text, and lispstr prints it with str(), which writes very large or small floats with an explicit + or - in the exponent."
+          }
+        ]
+      }
+    }
+  ]
+}
