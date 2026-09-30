@@ -3,13 +3,17 @@ import 'package:flutter/foundation.dart';
 import '../../../data/repositories/language/language_repository.dart';
 import '../../../data/repositories/lesson/lesson_repository.dart';
 import '../../../data/repositories/progress/progress_repository.dart';
+import '../../../data/repositories/project/project_repository.dart';
 import '../../../data/repositories/session/session_repository.dart';
+import '../../../data/repositories/tour_progress/tour_progress_repository.dart';
+import '../../../domain/models/finish_line.dart';
 import '../../../domain/models/language_profile.dart';
 import '../../../domain/models/lesson.dart';
 import '../../../domain/models/progress_report.dart';
 import '../../../domain/models/resume_placement.dart';
 import '../../../utils/command.dart';
 import '../../../utils/result.dart';
+import '../../core/finish_line_loader.dart';
 import '../../core/lesson_progress.dart';
 import '../../core/recent_lessons.dart';
 
@@ -22,11 +26,15 @@ class HomeViewModel extends ChangeNotifier {
     required LessonRepository lessonRepository,
     required ProgressRepository progressRepository,
     required SessionRepository sessionRepository,
+    ProjectRepository? projectRepository,
+    TourProgressRepository? tourProgressRepository,
     this.focus,
   })  : _languageRepository = languageRepository,
         _lessonRepository = lessonRepository,
         _progressRepository = progressRepository,
-        _sessionRepository = sessionRepository {
+        _sessionRepository = sessionRepository,
+        _projectRepository = projectRepository,
+        _tourProgressRepository = tourProgressRepository {
     load = Command0(_load)..execute();
   }
 
@@ -34,6 +42,8 @@ class HomeViewModel extends ChangeNotifier {
   final LessonRepository _lessonRepository;
   final ProgressRepository _progressRepository;
   final SessionRepository _sessionRepository;
+  final ProjectRepository? _projectRepository;
+  final TourProgressRepository? _tourProgressRepository;
 
   /// The chosen language, if any; it decides which sections count.
   final CodeLanguage? focus;
@@ -58,6 +68,11 @@ class HomeViewModel extends ChangeNotifier {
   /// Progress over the lessons for [focus] (every lesson without one).
   /// Quiz averages aren't needed here, so question counts are left out.
   ProgressReport get progress => _progress;
+
+  FinishLine? _finishLine;
+
+  /// The finish line in [focus]; null before a language is chosen.
+  FinishLine? get finishLine => _finishLine;
 
   Future<Result<void>> _load() async {
     final languagesResult = await _languageRepository.getLanguages();
@@ -85,7 +100,21 @@ class HomeViewModel extends ChangeNotifier {
       questionCounts: const {},
       focus: focus,
     );
+    _finishLine = await _loadFinishLine();
     notifyListeners();
     return const Result.ok(null);
+  }
+
+  Future<FinishLine?> _loadFinishLine() async {
+    final projects = _projectRepository;
+    final tours = _tourProgressRepository;
+    if (projects == null || tours == null) return null;
+    return loadFinishLineIfChosen(
+      lessonRepository: _lessonRepository,
+      progressRepository: _progressRepository,
+      projectRepository: projects,
+      tourProgressRepository: tours,
+      language: focus,
+    );
   }
 }

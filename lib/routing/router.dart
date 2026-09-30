@@ -94,6 +94,8 @@ GoRouter buildRouter({required SessionViewModel session}) => GoRouter(
               lessonRepository: context.read(),
               progressRepository: context.read(),
               sessionRepository: context.read(),
+              projectRepository: context.read(),
+              tourProgressRepository: context.read(),
               focus: session.language,
             ),
             builder: (context, viewModel) => HomeScreen(
