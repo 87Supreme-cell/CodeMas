@@ -86,6 +86,12 @@ class TutorSessionViewModel extends ChangeNotifier {
   List<TranscriptEntry> _transcript = const [];
   List<TranscriptEntry> get transcript => _transcript;
 
+  /// Right choices so far in this run; 0 again after [startOver].
+  int get correctAnswers => _transcript
+      .whereType<ReactionLine>()
+      .where((line) => line.wasCorrect)
+      .length;
+
   /// Moves a say step on to its next step.
   void continueOn() {
     final step = _current;
