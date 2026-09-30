@@ -28,7 +28,7 @@
         11,
         13
       ],
-      "explanation": "lis.py doesn't invent new types. A Lisp symbol is a Python str, a Lisp list is a Python list, and a number is an int or a float. Everything after this builds on these three lines.",
+      "explanation": "lis.py doesn't invent new types for its data: a Lisp symbol is a Python str, a Lisp list is a Python list, and a number is an int or a float. The rest of the interpreter builds on these three lines.",
       "help": {
         "sectionId": "norvig-lis.types",
         "hints": [],
@@ -55,7 +55,7 @@
         25,
         54
       ],
-      "explanation": "standard_env builds the global environment: a plain dict from names to Python functions. It starts with everything in Python's math module, then adds Scheme's built-ins, so '+' is simply op.add and 'car' is a one-line lambda that returns the first item. Borrowing Python's own functions keeps this whole table to about thirty short lines.",
+      "explanation": "standard_env builds the global environment: a plain dict from names to values, mostly Python functions. It starts with everything in Python's math module, then adds Scheme's built-ins, so '+' is op.add and 'car' is a one-line lambda (a small function with no name) that returns the first item. Borrowing Python's own functions keeps this whole table to about thirty short lines.",
       "help": {
         "sectionId": "norvig-lis.environment",
         "hints": [],
@@ -73,11 +73,11 @@
           },
           {
             "question": "Why is 'append' op.add?",
-            "answer": "Adding two Python lists with + joins them into a new list, which is exactly what Scheme's append does."
+            "answer": "Adding two Python lists with + joins them into a new list, which is what Scheme's append does with two lists."
           },
           {
             "question": "Why do car, cdr and cons use lambda?",
-            "answer": "Python has no ready-made function for \"the first item\" or \"everything but the first\", so a one-line lambda fills each gap, right where it is named."
+            "answer": "Python has no built-in function named for \"the first item\", \"everything but the first\" or \"put x in front of a list\", so a one-line lambda fills each gap, right where it is named."
           }
         ]
       }
@@ -122,8 +122,8 @@
         "sectionId": "norvig-lis.tokenize",
         "hints": [
           "Read the two replace calls before split(): what do they do to each bracket?",
-          "After the replaces every bracket has a space on each side, and split() cuts at spaces.",
-          "So each bracket, operator and number ends up as its own string, in the order they appear."
+          "Picture the string after both replaces: '( + 1 ( * 2 3 ) )'.",
+          "Where will split() cut '( + 1 ( * 2 3 ) )'?"
         ],
         "walkthrough": [],
         "mistakes": [
@@ -153,7 +153,7 @@
         68,
         82
       ],
-      "explanation": "read_from_tokens takes the first token off the list. If it is '(', it calls itself again and again, reading one whole expression each time, until the next token is the matching ')'; the results go into a new list. Because every '(' starts a fresh call, brackets inside brackets become lists inside lists, and any other token is handed to atom.",
+      "explanation": "read_from_tokens takes the first token off the list. If it is '(', it calls itself again and again, reading one whole expression each time, until the next token is the matching ')'; the results go into a new list. Because every '(' starts a fresh call, brackets inside brackets become lists inside lists. A ')' in the wrong place is an error, and any other token is handed to atom.",
       "help": {
         "sectionId": "norvig-lis.read-tokens",
         "hints": [],
@@ -161,13 +161,13 @@
         "mistakes": [
           {
             "mistake": "Thinking the loop on line 75 reads one token per pass.",
-            "why": "Each pass reads one whole expression, which may be a long bracketed list; the recursive call on line 76 uses up all of its tokens before returning."
+            "why": "Each pass reads one whole expression, which may be a long bracketed list; the call on line 76, where read_from_tokens calls itself, uses up all of its tokens before returning."
           }
         ],
         "questions": [
           {
             "question": "Why does it use tokens.pop(0) instead of keeping a position?",
-            "answer": "pop(0) removes each token as it is read, so every call, however deep, works on the same shrinking list and simply sees what is left. No index has to be passed around."
+            "answer": "pop(0) removes each token as it is read, so every call, however deep, works on the same shrinking list and sees what is left. No index has to be passed around."
           },
           {
             "question": "What does parse('(+ 1 (* 2 3))') build?",
@@ -175,7 +175,7 @@
           },
           {
             "question": "What happens if a program is missing its closing bracket?",
-            "answer": "The loop on line 75 looks at tokens[0] after the list has run out, so Python raises an IndexError. The 'unexpected EOF' SyntaxError on line 71 only fires when there are no tokens at all, as with an empty program."
+            "answer": "Python raises an IndexError: the loop on line 75 asks for tokens[0] after the list has run out. You might expect the 'unexpected EOF' (end of input) SyntaxError on line 71, but that only fires when there are no tokens to start with, as with an empty program."
           }
         ]
       }
@@ -237,7 +237,7 @@
           },
           {
             "question": "Is try/except a good way to check for numbers?",
-            "answer": "Here, yes: int() and float() already know every way to write a number, such as '-3.14e159', so asking them is shorter and safer than writing those rules again."
+            "answer": "Here, yes: int() and float() already know the ways to write a number, such as '-3.14e159', so asking them is much shorter than writing those rules again."
           }
         ]
       }
@@ -273,7 +273,7 @@
           },
           {
             "question": "How does a lambda remember its variables?",
-            "answer": "Line 128 wraps the parameters, body and current environment in a Procedure. When it is called, line 20 puts the arguments in front of that saved environment and evaluates the body there."
+            "answer": "Line 128 wraps the parameters, body and current environment in a Procedure. When it is called, lines 20–21 (in the Procedure class, above) put the arguments in front of that saved environment and evaluate the body there."
           }
         ]
       }
@@ -287,7 +287,7 @@
         101,
         115
       ],
-      "explanation": "test goes through (program, expected) pairs: it parses and evaluates each program, prints it as program => result, and checks the result against what was expected. If evaluating raises an error, it prints =raises=> and the error instead, which counts as a pass only when the test expected that kind of error. Each failure adds a FAIL!!! line, and one summary line closes the run.",
+      "explanation": "test goes through (program, expected) pairs: it parses and evaluates each program, prints it as program => result, and checks the result against what was expected. If parsing or evaluating raises an error, it prints =raises=> and the error instead, which counts as a pass only when the test expected that kind of error. lispstr, on lines 101–106 of lis.py, turns each result back into Scheme text. Each failure adds a FAIL!!! line, and one summary line closes the run.",
       "help": {
         "sectionId": "norvig-lis.test-harness",
         "hints": [],
@@ -341,7 +341,7 @@
         "questions": [
           {
             "question": "Why not run lispytest.py itself?",
-            "answer": "Its main block also imports lispy.py, a longer interpreter that isn't part of this tour, so it would stop with an error after the lis.py tests."
+            "answer": "Its main block goes on to import lispy.py, a longer interpreter this tour doesn't include, so here it would stop with an error after the lis.py tests."
           },
           {
             "question": "Why do some tests print None?",
