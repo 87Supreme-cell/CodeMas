@@ -11,6 +11,7 @@ import 'package:reading_good_code/data/repositories/session/session_repository.d
 import 'package:reading_good_code/data/repositories/teacher/teacher_repository.dart';
 import 'package:reading_good_code/data/repositories/theme/theme_repository.dart';
 import 'package:reading_good_code/domain/ai_teacher/grounding.dart';
+import 'package:reading_good_code/domain/ai_teacher/tour_grounding.dart';
 import 'package:reading_good_code/domain/models/ai_provider.dart';
 import 'package:reading_good_code/domain/models/chat.dart';
 import 'package:reading_good_code/domain/models/gguf_file.dart';
@@ -779,6 +780,17 @@ class FakeAiTeacherRepository implements AiTeacherRepository {
     if (holdGround case final hold?) await hold.future;
     if (groundError case final error?) throw error;
     return buildGrounding(context);
+  }
+
+  /// The context given to each groundTour() call.
+  final List<TourAskContext> groundedTours = [];
+
+  @override
+  Future<Grounding> groundTour(TourAskContext context) async {
+    groundedTours.add(context);
+    if (holdGround case final hold?) await hold.future;
+    if (groundError case final error?) throw error;
+    return buildTourGrounding(context);
   }
 
   @override

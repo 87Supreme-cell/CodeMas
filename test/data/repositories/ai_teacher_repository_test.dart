@@ -8,12 +8,14 @@ import 'package:reading_good_code/data/repositories/ai_teacher/ai_teacher_reposi
 import 'package:reading_good_code/data/services/ai/ai_provider_service.dart';
 import 'package:reading_good_code/data/services/ai/chat_client_factory.dart';
 import 'package:reading_good_code/domain/ai_teacher/grounding.dart';
+import 'package:reading_good_code/domain/ai_teacher/tour_grounding.dart';
 import 'package:reading_good_code/domain/models/ai_provider.dart';
 import 'package:reading_good_code/domain/models/chat.dart';
 import 'package:reading_good_code/domain/models/lesson.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../testing/fakes.dart';
+import '../../testing/project_fixture.dart';
 
 const _ollama = AiProvider(
   id: 'p1',
@@ -107,5 +109,20 @@ void main() {
     final events =
         await teacher.ask(grounding: grounding, turns: _question).toList();
     expect(events.single, _failedWith(isA<KeyMissing>()));
+  });
+
+  test('grounds a tour question in the stop, not in a lesson', () async {
+    final (teacher, _, _) = await _repositories();
+
+    final grounding = await teacher.groundTour(TourAskContext(
+      project: sampleProject,
+      stop: sampleProject.tour[1],
+      fileText: sampleGreetPy,
+    ));
+
+    expect(grounding.system, contains('[[sample-project.greet]]'));
+    expect(grounding.system, contains('Give hints only'));
+    expect(
+        grounding.citable['sample-project.intro']!.projectId, 'sample-project');
   });
 }
