@@ -93,8 +93,8 @@ class _OfflineNote extends StatelessWidget {
             'Hints, a line-by-line walkthrough and answers to common '
             'questions on any section, or a tutor session that talks you '
             'through the lesson. It works offline, from notes prepared for '
-            'each lesson. An AI teacher that answers your own questions is '
-            'coming next.',
+            'each lesson. To ask your own questions too, add an AI teacher '
+            'in Settings.',
             style: textTheme.bodyMedium?.copyWith(color: palette.muted),
           ),
         ],

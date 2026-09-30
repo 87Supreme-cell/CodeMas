@@ -44,9 +44,9 @@ offline.
   its official home) before you start.
 - **Five tabs, plus Home.** Learn (lessons focused on your language, with
   the others folded away), Library (reading keys for each language),
-  Teacher (help and tutor sessions), Extra credit (coming next) and
-  Resources (official sites and organisations). Home, first in the tab
-  bar, goes back to the landing page.
+  Teacher (help and tutor sessions), Extra credit (guided tours of real
+  open-source projects) and Resources (official sites and organisations).
+  Home, first in the tab bar, goes back to the landing page.
 - **A teacher that works offline.** "Ask the teacher" on a lesson section
   gives hints, a line-by-line walkthrough, common mistakes and answers to
   the questions learners ask. After a wrong quiz answer it says why that

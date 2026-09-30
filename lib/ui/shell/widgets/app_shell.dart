@@ -107,7 +107,12 @@ class AppShell extends StatelessWidget {
                   ),
               ],
             ),
-            Expanded(child: navigationShell),
+            // Its own semantics container: each tab's page route blocks the
+            // semantics of everything painted before it in its container,
+            // which in this Row would include the rail.
+            Expanded(
+              child: Semantics(container: true, child: navigationShell),
+            ),
           ],
         ),
       );
