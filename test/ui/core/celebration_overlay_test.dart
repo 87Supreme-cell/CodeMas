@@ -190,4 +190,152 @@ void main() {
     expect(find.semantics.byLabel('Page beneath'), findsOneWidget);
     handle.dispose();
   });
+
+  group('the waiting overlay and keyboard focus', () {
+    late FocusNode pageButton;
+    var opened = 0;
+
+    setUp(() {
+      pageButton = FocusNode();
+      opened = 0;
+    });
+    tearDown(() => pageButton.dispose());
+
+    Future<void> showFinished(WidgetTester tester,
+        {bool pageHasFocus = true}) async {
+      await tester.pumpWidget(MaterialApp(
+        theme: AppTheme.build(ThemeChoice.fallback),
+        // The page lives in a nested Navigator, as in the real app, so the
+        // root overlay sits outside the page route's FocusScope.
+        home: Navigator(
+          onGenerateRoute: (_) => MaterialPageRoute<void>(
+            builder: (_) => Scaffold(
+              body: Column(children: [
+                TextButton(
+                  key: const ValueKey('page-button'),
+                  focusNode: pageButton,
+                  onPressed: () {},
+                  child: const Text('Page'),
+                ),
+                const Text('Celebrate'),
+              ]),
+            ),
+          ),
+        ),
+      ));
+      if (pageHasFocus) pageButton.requestFocus();
+      await tester.pump();
+      CelebrationOverlay.show(tester.element(find.text('Celebrate')),
+          Celebration.forBadge(RewardBadge.finished),
+          onAction: () => opened++);
+      await tester.pump();
+      await tester.pump();
+    }
+
+    bool inOverlay(FocusNode? node) {
+      final context = node?.context;
+      if (context == null) return false;
+      return find
+          .descendant(
+              of: find.byKey(const ValueKey('celebration-overlay')),
+              matching: find.byElementPredicate((e) => e == context))
+          .evaluate()
+          .isNotEmpty;
+    }
+
+    testWidgets('View certificate has primary focus', (tester) async {
+      await showFinished(tester, pageHasFocus: false);
+
+      final primary = FocusManager.instance.primaryFocus;
+      expect(primary, isNot(pageButton));
+      expect(
+          find
+              .descendant(
+                  of: find.byKey(const ValueKey('celebration-action')),
+                  matching:
+                      find.byElementPredicate((e) => e == primary?.context))
+              .evaluate(),
+          isNotEmpty);
+    });
+
+    testWidgets('Enter runs the action', (tester) async {
+      await showFinished(tester, pageHasFocus: false);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+
+      expect(opened, 1);
+      expect(_title, findsNothing);
+    });
+
+    testWidgets('Tab and Shift+Tab stay inside the overlay', (tester) async {
+      await showFinished(tester);
+
+      for (var i = 0; i < 5; i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pump();
+        expect(inOverlay(FocusManager.instance.primaryFocus), isTrue,
+            reason: 'Tab $i');
+      }
+      for (var i = 0; i < 5; i++) {
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+        await tester.pump();
+        expect(inOverlay(FocusManager.instance.primaryFocus), isTrue,
+            reason: 'Shift+Tab $i');
+      }
+    });
+
+    testWidgets('closing returns focus to the page button', (tester) async {
+      await showFinished(tester);
+
+      await tester.tap(find.byKey(const ValueKey('celebration-close')));
+      await tester.pumpAndSettle();
+
+      expect(FocusManager.instance.primaryFocus, pageButton);
+      expect(opened, 0);
+    });
+
+    testWidgets('it wins focus over a page that autofocuses in the same frame',
+        (tester) async {
+      await tester.pumpWidget(MaterialApp(
+        theme: AppTheme.build(ThemeChoice.fallback),
+        home: Navigator(
+          onGenerateRoute: (_) => MaterialPageRoute<void>(
+            builder: (_) => Builder(builder: (context) {
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                CelebrationOverlay.show(
+                    context, Celebration.forBadge(RewardBadge.finished),
+                    onAction: () => opened++);
+              });
+              return Scaffold(
+                body: TextButton(
+                  focusNode: pageButton,
+                  autofocus: true,
+                  onPressed: () {},
+                  child: const Text('Page'),
+                ),
+              );
+            }),
+          ),
+        ),
+      ));
+      await tester.pump();
+      await tester.pump();
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(opened, 1);
+    });
+
+    testWidgets('Escape returns focus to the page button', (tester) async {
+      await showFinished(tester);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+
+      expect(FocusManager.instance.primaryFocus, pageButton);
+    });
+  });
 }

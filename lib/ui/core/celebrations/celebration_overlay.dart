@@ -191,9 +191,11 @@ class _OverlayCard extends StatelessWidget {
 }
 
 /// An overlay that waits for the learner: it names itself as the current
-/// route so screen readers leave the page beneath, keeps keyboard focus
-/// inside, and closes on Escape.
-class _Modal extends StatelessWidget {
+/// route so screen readers leave the page beneath, takes keyboard focus
+/// (the entry sits in the root overlay, outside the page route's focus scope,
+/// so `autofocus` alone would not), keeps Tab inside, and closes on Escape.
+/// Focus goes back to whatever had it when the overlay goes.
+class _Modal extends StatefulWidget {
   const _Modal({
     required this.title,
     required this.onDismiss,
@@ -205,23 +207,69 @@ class _Modal extends StatelessWidget {
   final Widget child;
 
   @override
+  State<_Modal> createState() => _ModalState();
+}
+
+class _ModalState extends State<_Modal> {
+  final FocusScopeNode _scope = FocusScopeNode(debugLabel: 'celebration-modal');
+  final FocusNode _firstFocus = FocusNode(debugLabel: 'celebration-action');
+  FocusNode? _previousFocus;
+
+  @override
+  void initState() {
+    super.initState();
+    _previousFocus = FocusManager.instance.primaryFocus;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _scope.requestFocus(_firstFocus);
+    });
+  }
+
+  @override
+  void dispose() {
+    final previous = _previousFocus;
+    _scope.dispose();
+    _firstFocus.dispose();
+    if (previous != null && previous.context != null) {
+      previous.requestFocus();
+    }
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return BlockSemantics(
         child: Semantics(
       scopesRoute: true,
       namesRoute: true,
       explicitChildNodes: true,
-      label: title,
+      label: widget.title,
       child: FocusScope(
-        child: CallbackShortcuts(
-          bindings: {
-            const SingleActivator(LogicalKeyboardKey.escape): onDismiss
-          },
-          child: child,
+        node: _scope,
+        child: FocusTraversalGroup(
+          child: CallbackShortcuts(
+            bindings: {
+              const SingleActivator(LogicalKeyboardKey.escape): widget.onDismiss
+            },
+            child: _ModalFocus(node: _firstFocus, child: widget.child),
+          ),
         ),
       ),
     ));
   }
+}
+
+/// Hands the modal's first-focus node down to the action button.
+class _ModalFocus extends InheritedWidget {
+  const _ModalFocus({required this.node, required super.child});
+
+  final FocusNode node;
+
+  static FocusNode? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_ModalFocus>()?.node;
+
+  @override
+  bool updateShouldNotify(_ModalFocus old) => node != old.node;
 }
 
 class _CodeyAndTitle extends StatelessWidget {
@@ -270,7 +318,7 @@ class _Buttons extends StatelessWidget {
         const SizedBox(height: 20),
         FilledButton(
           key: const ValueKey('celebration-action'),
-          autofocus: true,
+          focusNode: _ModalFocus.maybeOf(context),
           onPressed: () {
             onDismiss();
             onAction?.call();
