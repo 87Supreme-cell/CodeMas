@@ -204,7 +204,8 @@ class _Modal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
+    return BlockSemantics(
+        child: Semantics(
       scopesRoute: true,
       namesRoute: true,
       explicitChildNodes: true,
@@ -217,7 +218,7 @@ class _Modal extends StatelessWidget {
           child: child,
         ),
       ),
-    );
+    ));
   }
 }
 

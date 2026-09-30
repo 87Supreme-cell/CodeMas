@@ -13,6 +13,7 @@ Future<void> _show(
   Celebration celebration, {
   VoidCallback? onAction,
   bool reduceMotion = false,
+  FocusNode? pageFocus,
 }) async {
   await tester.pumpWidget(MaterialApp(
     theme: AppTheme.build(ThemeChoice.fallback),
@@ -21,16 +22,27 @@ Future<void> _show(
       child: child!,
     ),
     home: Scaffold(
-      body: Builder(
-        builder: (context) => TextButton(
-          key: const ValueKey('celebrate'),
-          onPressed: () =>
-              CelebrationOverlay.show(context, celebration, onAction: onAction),
-          child: const Text('Celebrate'),
+      body: Column(children: [
+        Semantics(
+          label: 'Page beneath',
+          child: Focus(
+            focusNode: pageFocus,
+            child: const SizedBox(width: 10, height: 10),
+          ),
         ),
-      ),
+        Builder(
+          builder: (context) => TextButton(
+            key: const ValueKey('celebrate'),
+            onPressed: () => CelebrationOverlay.show(context, celebration,
+                onAction: onAction),
+            child: const Text('Celebrate'),
+          ),
+        ),
+      ]),
     ),
   ));
+  pageFocus?.requestFocus();
+  await tester.pump();
   await tester.tap(find.byKey(const ValueKey('celebrate')));
   await tester.pump();
 }
@@ -147,16 +159,35 @@ void main() {
     expect(_title, findsNothing);
   });
 
-  testWidgets('a timed overlay does not take focus from the page',
+  testWidgets(
+      'a timed overlay leaves focus on the page; a waiting one takes it',
       (tester) async {
-    await _show(tester, lesson);
+    final pageFocus = FocusNode();
+    addTearDown(pageFocus.dispose);
+
+    await _show(tester, lesson, pageFocus: pageFocus);
+    expect(_title, findsOneWidget);
+    expect(FocusManager.instance.primaryFocus, pageFocus);
+    await tester.pump(overlayShowsFor);
+    await tester.pumpAndSettle();
+
+    await _show(tester, Celebration.forBadge(RewardBadge.finished),
+        pageFocus: pageFocus);
+    expect(FocusManager.instance.primaryFocus, isNot(pageFocus));
+  });
+
+  testWidgets('the waiting overlay hides the page beneath from assistive tech',
+      (tester) async {
+    final handle = tester.ensureSemantics();
+    await _show(tester, Celebration.forBadge(RewardBadge.finished));
     await tester.pump();
 
-    expect(
-        Focus.of(
-                tester.element(find.byKey(const ValueKey('celebration-title'))),
-                scopeOk: true)
-            .hasPrimaryFocus,
-        isFalse);
+    expect(find.semantics.byLabel('Page beneath'), findsNothing);
+    expect(find.semantics.byLabel('Badge: Finished'), findsWidgets);
+
+    await tester.tap(find.byKey(const ValueKey('celebration-close')));
+    await tester.pumpAndSettle();
+    expect(find.semantics.byLabel('Page beneath'), findsOneWidget);
+    handle.dispose();
   });
 }
