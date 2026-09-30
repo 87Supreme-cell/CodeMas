@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reading_good_code/domain/models/lesson.dart';
 
@@ -43,6 +44,25 @@ void main() {
 
       expect(find.text('What do you want to learn?'), findsOneWidget);
       expect(find.byKey(const ValueKey('tile-settings')), findsOneWidget);
+    });
+
+    testWidgets('screen readers can reach every tab in the $layout',
+        (tester) async {
+      final semantics = tester.ensureSemantics();
+      setScreenSize(tester, size);
+      await tester.pumpWidget(testApp());
+      await tester.pumpAndSettle();
+      await startLearning(tester, CodeLanguage.dart);
+
+      expect(_tappableTabLabels(tester), [
+        'Home\nTab 1 of 6',
+        'Learn\nTab 2 of 6',
+        'Library\nTab 3 of 6',
+        'Teacher\nTab 4 of 6',
+        'Extra credit\nTab 5 of 6',
+        'Resources\nTab 6 of 6',
+      ]);
+      semantics.dispose();
     });
   }
 
@@ -110,4 +130,25 @@ void main() {
         findsOneWidget);
     expect(find.text('Not toured yet'), findsOneWidget);
   });
+}
+
+/// The labels of the tappable tab nodes in the semantics tree, in order:
+/// what a screen reader offers for switching tabs.
+List<String> _tappableTabLabels(WidgetTester tester) {
+  final labels = <String>[];
+  void visit(SemanticsNode node) {
+    final data = node.getSemanticsData();
+    if (data.hasAction(SemanticsAction.tap) &&
+        RegExp(r'\nTab \d+ of \d+$').hasMatch(data.label)) {
+      labels.add(data.label);
+    }
+    node.visitChildren((child) {
+      visit(child);
+      return true;
+    });
+  }
+
+  visit(tester
+      .binding.renderViews.first.owner!.semanticsOwner!.rootSemanticsNode!);
+  return labels;
 }
