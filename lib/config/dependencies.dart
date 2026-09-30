@@ -19,6 +19,8 @@ import '../data/repositories/progress/progress_repository.dart';
 import '../data/repositories/progress/progress_repository_local.dart';
 import '../data/repositories/project/project_repository.dart';
 import '../data/repositories/project/project_repository_local.dart';
+import '../data/repositories/rewards/rewards_repository.dart';
+import '../data/repositories/rewards/rewards_repository_local.dart';
 import '../data/repositories/session/session_repository.dart';
 import '../data/repositories/session/session_repository_local.dart';
 import '../data/repositories/teacher/teacher_repository.dart';
@@ -36,6 +38,7 @@ import '../data/services/ai/hugging_face_gguf_service.dart';
 import '../data/services/content_service.dart';
 import '../data/services/progress_service.dart';
 import '../data/services/project_file_service.dart';
+import '../data/services/rewards_service.dart';
 import '../data/services/session_service.dart';
 import '../data/services/theme_service.dart';
 import '../data/services/tour_progress_service.dart';
@@ -59,6 +62,7 @@ List<SingleChildWidget> providersLocal({
       Provider(create: (_) => SessionService(preferences)),
       Provider(create: (_) => TourProgressService(preferences)),
       Provider(create: (_) => TutorSessionService(preferences)),
+      Provider(create: (_) => RewardsService(preferences)),
       Provider(create: (_) => ChatClientFactory()),
       Provider(create: (_) => AiProviderService(preferences)),
       Provider(create: (_) => HuggingFaceGgufService(createHttpClient())),
@@ -95,6 +99,9 @@ List<SingleChildWidget> providersLocal({
       Provider<TutorSessionRepository>(
         create: (context) =>
             TutorSessionRepositoryLocal(service: context.read()),
+      ),
+      Provider<RewardsRepository>(
+        create: (context) => RewardsRepositoryLocal(service: context.read()),
       ),
       Provider<TeacherRepository>(
         create: (context) =>
