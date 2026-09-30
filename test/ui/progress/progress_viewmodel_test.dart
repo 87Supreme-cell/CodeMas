@@ -104,4 +104,35 @@ void main() {
     final viewModel = await _loaded();
     expect(viewModel.projectCount, 0);
   });
+
+  test('hides projects toured when the projects fail to load', () async {
+    final viewModel = ProgressViewModel(
+      lessonRepository: FakeLessonRepository(),
+      progressRepository: FakeProgressRepository(),
+      projectRepository: FakeProjectRepository()..failProjects = true,
+      tourProgressRepository: FakeTourProgressRepository(records: {
+        'sample-project':
+            const TourRecord(projectId: 'sample-project').finished(5),
+      }),
+      language: CodeLanguage.dart,
+    );
+    await Future<void>.delayed(Duration.zero);
+
+    expect(viewModel.projectCount, 0);
+    expect(viewModel.report.rows, isNotEmpty);
+  });
+
+  test('hides projects toured when the finished ids fail to load', () async {
+    final viewModel = ProgressViewModel(
+      lessonRepository: FakeLessonRepository(),
+      progressRepository: FakeProgressRepository(),
+      projectRepository: FakeProjectRepository(projects: [sampleProject]),
+      tourProgressRepository: FakeTourProgressRepository()..failFinished = true,
+      language: CodeLanguage.dart,
+    );
+    await Future<void>.delayed(Duration.zero);
+
+    expect(viewModel.projectCount, 0);
+    expect(viewModel.report.rows, isNotEmpty);
+  });
 }

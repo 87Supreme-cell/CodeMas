@@ -89,6 +89,7 @@ class _Summary extends StatelessWidget {
         runSpacing: 16,
         children: [
           _Stat(
+            key: const ValueKey('lessons-done'),
             value: '${report.lessonsDone} of ${report.rows.length}',
             label: 'lessons done',
           ),

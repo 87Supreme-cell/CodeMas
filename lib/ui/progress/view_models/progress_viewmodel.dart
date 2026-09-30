@@ -90,20 +90,19 @@ class ProgressViewModel extends ChangeNotifier {
     return const Result.ok(null);
   }
 
-  /// Projects are a side line here: if they can't be read, the page still
-  /// loads, without the line.
+  /// Projects are a side line here: if either repository fails, the
+  /// "Projects toured" line is hidden ([projectCount] stays 0) and the
+  /// rest of the page is unaffected.
   Future<void> _loadProjects() async {
     final projects = _projectRepository;
     final tours = _tourProgressRepository;
     if (projects == null || tours == null) return;
     if (await projects.getProjects() case Ok(value: final all)) {
-      final finished = switch (await tours.finishedProjectIds()) {
-        Ok(:final value) => value,
-        Error() => const <String>{},
-      };
-      _projectCount = all.length;
-      _projectsToured =
-          all.where((project) => finished.contains(project.id)).length;
+      if (await tours.finishedProjectIds() case Ok(value: final finished)) {
+        _projectCount = all.length;
+        _projectsToured =
+            all.where((project) => finished.contains(project.id)).length;
+      }
     }
   }
 }

@@ -61,6 +61,7 @@ class FakeTourProgressRepository implements TourProgressRepository {
 
   final Map<String, TourRecord> records;
   bool failSaves = false;
+  bool failFinished = false;
   int saves = 0;
 
   @override
@@ -76,10 +77,12 @@ class FakeTourProgressRepository implements TourProgressRepository {
   }
 
   @override
-  Future<Result<Set<String>>> finishedProjectIds() async => Result.ok({
-        for (final record in records.values)
-          if (record.isFinished) record.projectId,
-      });
+  Future<Result<Set<String>>> finishedProjectIds() async => failFinished
+      ? Result.error(Exception('load failed'))
+      : Result.ok({
+          for (final record in records.values)
+            if (record.isFinished) record.projectId,
+        });
 }
 
 /// A help gate whose state a test sets directly.
