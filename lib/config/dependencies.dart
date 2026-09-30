@@ -7,6 +7,8 @@ import '../data/repositories/ai_provider/ai_provider_repository.dart';
 import '../data/repositories/ai_provider/ai_provider_repository_local.dart';
 import '../data/repositories/ai_teacher/ai_teacher_repository.dart';
 import '../data/repositories/ai_teacher/ai_teacher_repository_local.dart';
+import '../data/repositories/app_config/app_config_repository.dart';
+import '../data/repositories/app_config/app_config_repository_local.dart';
 import '../data/repositories/gguf/gguf_repository.dart';
 import '../data/repositories/gguf/gguf_repository_remote.dart';
 import '../data/repositories/language/language_repository.dart';
@@ -102,6 +104,10 @@ List<SingleChildWidget> providersLocal({
       ),
       Provider<RewardsRepository>(
         create: (context) => RewardsRepositoryLocal(service: context.read()),
+      ),
+      Provider<AppConfigRepository>(
+        create: (context) =>
+            AppConfigRepositoryLocal(contentService: context.read()),
       ),
       Provider<TeacherRepository>(
         create: (context) =>

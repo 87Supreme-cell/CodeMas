@@ -1,4 +1,6 @@
+import 'package:reading_good_code/data/repositories/app_config/app_config_repository.dart';
 import 'package:reading_good_code/data/repositories/rewards/rewards_repository.dart';
+import 'package:reading_good_code/domain/models/app_config.dart';
 import 'package:reading_good_code/domain/models/progress.dart';
 import 'package:reading_good_code/domain/models/tour_record.dart';
 import 'package:reading_good_code/utils/result.dart';
@@ -54,3 +56,13 @@ Progress completedProgress(String lessonId, {int quizScore = 5}) =>
 /// Shared sample: the tour of [projectId] finished with [score].
 TourRecord finishedTourRecord(String projectId, {int score = 5}) =>
     TourRecord(projectId: projectId).finished(score);
+
+/// Serves [config]; set it to give the certificate a premium URL.
+class FakeAppConfigRepository implements AppConfigRepository {
+  FakeAppConfigRepository({this.config = AppConfig.none});
+
+  AppConfig config;
+
+  @override
+  Future<Result<AppConfig>> getConfig() async => Result.ok(config);
+}

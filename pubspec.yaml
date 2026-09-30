@@ -29,6 +29,7 @@ flutter:
     - content/languages/
     - content/teacher/
     - content/projects/
+    - content/app.json
     - content/library/csharp/
     - content/library/dart/
     - content/library/html/
