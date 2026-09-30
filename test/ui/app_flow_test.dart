@@ -519,7 +519,9 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(find.text('0 of 1'), findsOneWidget);
+    // "0 of 1" is both lessons done and, coincidentally, projects toured
+    // (the default fixture has one project, not yet toured).
+    expect(find.text('0 of 1'), findsNWidgets(2));
     expect(find.text('1 of 2'), findsOneWidget);
     expect(find.text('50%'), findsOneWidget);
 

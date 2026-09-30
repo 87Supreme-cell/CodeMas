@@ -1,9 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reading_good_code/domain/models/lesson.dart';
 import 'package:reading_good_code/domain/models/progress.dart';
+import 'package:reading_good_code/domain/models/tour_record.dart';
 import 'package:reading_good_code/ui/progress/view_models/progress_viewmodel.dart';
 
 import '../../testing/fakes.dart';
+import '../../testing/project_fixture.dart';
+import '../../testing/tour_fakes.dart';
 
 Future<ProgressViewModel> _loaded({
   CodeLanguage? language = CodeLanguage.dart,
@@ -71,5 +74,34 @@ void main() {
     final viewModel = await _loaded(lessons: FakeLessonRepository(fail: true));
 
     expect(viewModel.load.error, isTrue);
+  });
+
+  test('counts the projects whose tour was finished', () async {
+    final viewModel = ProgressViewModel(
+      lessonRepository: FakeLessonRepository(),
+      progressRepository: FakeProgressRepository(),
+      projectRepository: FakeProjectRepository(projects: [
+        sampleProject,
+        sampleProjectVariant(id: 'other-project'),
+      ]),
+      tourProgressRepository: FakeTourProgressRepository(records: {
+        'sample-project':
+            const TourRecord(projectId: 'sample-project').finished(5),
+        'other-project': const TourRecord(
+          projectId: 'other-project',
+          attempt: TourAttempt(),
+        ),
+      }),
+      language: CodeLanguage.dart,
+    );
+    await Future<void>.delayed(Duration.zero);
+
+    expect(viewModel.projectCount, 2);
+    expect(viewModel.projectsToured, 1);
+  });
+
+  test('without the project repositories there are no projects', () async {
+    final viewModel = await _loaded();
+    expect(viewModel.projectCount, 0);
   });
 }

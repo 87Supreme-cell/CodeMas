@@ -151,6 +151,8 @@ GoRouter buildRouter({required SessionViewModel session}) => GoRouter(
             create: (context) => ProgressViewModel(
               lessonRepository: context.read(),
               progressRepository: context.read(),
+              projectRepository: context.read(),
+              tourProgressRepository: context.read(),
               language: session.language,
             ),
             builder: (context, viewModel) => ProgressScreen(
