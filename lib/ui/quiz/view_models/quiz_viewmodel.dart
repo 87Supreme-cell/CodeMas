@@ -10,6 +10,7 @@ import '../../../domain/models/teacher_notes.dart';
 import '../../../utils/clock.dart';
 import '../../../utils/command.dart';
 import '../../../utils/result.dart';
+import '../../core/celebrations/celebration.dart';
 
 /// A wrong choice of the current question, with the teacher's note on it.
 typedef CoachedChoice = ({Choice choice, ChoiceCoaching coaching});
@@ -24,10 +25,12 @@ class QuizViewModel extends ChangeNotifier {
     required TeacherRepository teacherRepository,
     this.focus,
     Clock clock = DateTime.now,
+    CelebrationSink? celebrations,
   })  : _lessonRepository = lessonRepository,
         _progressRepository = progressRepository,
         _teacherRepository = teacherRepository,
-        _clock = clock {
+        _clock = clock,
+        _celebrations = celebrations {
     load = Command0(_load)..execute();
     submit = Command0(_submit);
   }
@@ -42,6 +45,7 @@ class QuizViewModel extends ChangeNotifier {
   final ProgressRepository _progressRepository;
   final TeacherRepository _teacherRepository;
   final Clock _clock;
+  final CelebrationSink? _celebrations;
 
   late final Command0<void> load;
   late final Command0<Progress> submit;
@@ -170,8 +174,8 @@ class QuizViewModel extends ChangeNotifier {
     final progressResult = await _progressRepository.getProgress(lessonId);
     if (progressResult case Error(:final error)) return Result.error(error);
 
-    var progress =
-        (progressResult as Ok<Progress>).value.withQuizAttempt(score);
+    final before = (progressResult as Ok<Progress>).value;
+    var progress = before.withQuizAttempt(score);
     final allSectionsViewed = lesson
         .sectionsFor(focus)
         .every((s) => progress.sectionsViewed.contains(s.id));
@@ -181,6 +185,18 @@ class QuizViewModel extends ChangeNotifier {
 
     final saveResult = await _progressRepository.saveProgress(progress);
     if (saveResult case Error(:final error)) return Result.error(error);
+    if (_rewardFor(before: before, after: progress) case final event?) {
+      await _celebrations?.celebrate(event: event, language: focus);
+    }
     return Result.ok(progress);
+  }
+
+  /// Completing the lesson outranks passing the quiz; a failed attempt
+  /// celebrates nothing (it can't earn a badge either).
+  RewardEvent? _rewardFor({required Progress before, required Progress after}) {
+    if (!before.isCompleted && after.isCompleted) {
+      return RewardEvent.lessonCompleted;
+    }
+    return passed ? RewardEvent.quizPassed : null;
   }
 }

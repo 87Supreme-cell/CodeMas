@@ -16,6 +16,7 @@ import '../../../domain/models/tour_score.dart';
 import '../../../utils/clock.dart';
 import '../../../utils/command.dart';
 import '../../../utils/result.dart';
+import '../../core/celebrations/celebration.dart';
 import '../../teacher/view_models/ask_viewmodel.dart';
 import '../../teacher/view_models/help_gate.dart';
 import 'tour_help_gate.dart';
@@ -46,10 +47,13 @@ class TourViewModel extends ChangeNotifier {
     required ProjectRepository projectRepository,
     required TourProgressRepository tourProgressRepository,
     AiTeacherRepository? aiTeacherRepository,
+    CelebrationSink? celebrations,
+    this.language,
     Clock clock = DateTime.now,
   })  : _projects = projectRepository,
         _tours = tourProgressRepository,
         _ai = aiTeacherRepository,
+        _celebrations = celebrations,
         _clock = clock {
     load = Command0(_load)..execute();
   }
@@ -58,6 +62,10 @@ class TourViewModel extends ChangeNotifier {
   final ProjectRepository _projects;
   final TourProgressRepository _tours;
   final AiTeacherRepository? _ai;
+  final CelebrationSink? _celebrations;
+
+  /// The chosen language, for the badge check; null skips it.
+  final CodeLanguage? language;
   final Clock _clock;
 
   late final Command0<void> load;
@@ -245,16 +253,22 @@ class TourViewModel extends ChangeNotifier {
   }
 
   /// Ends the attempt: the project is done, and the score replaces the
-  /// best only when it is higher.
+  /// best only when it is higher. The first finish celebrates the tour; a
+  /// retake only checks for newly earned badges.
   Future<void> finish() async {
     if (_isAtEnd) return;
     final record = _current;
+    final isFirstFinish = !record.isFinished;
     _bestBefore = record.bestScore;
     _finalScore = _attempt.score;
     _record = record.finished(_attempt.score);
     _isAtEnd = true;
     notifyListeners();
     _logFailure(await _tours.saveRecord(_record!));
+    await _celebrations?.celebrate(
+      event: isFirstFinish ? RewardEvent.tourCompleted : null,
+      language: language,
+    );
   }
 
   /// A fresh score and a full budget, from stop 1.

@@ -10,6 +10,7 @@ import '../../../domain/models/lesson.dart';
 import '../../../domain/models/teacher_notes.dart';
 import '../../../utils/command.dart';
 import '../../../utils/result.dart';
+import '../../core/celebrations/celebration.dart';
 
 /// One line of the conversation so far.
 sealed class TranscriptEntry {
@@ -52,7 +53,9 @@ class TutorSessionViewModel extends ChangeNotifier {
     required TeacherRepository teacherRepository,
     required TutorSessionRepository tutorSessionRepository,
     this.focus,
-  })  : _lessonRepository = lessonRepository,
+    CelebrationSink? celebrations,
+  })  : _celebrations = celebrations,
+        _lessonRepository = lessonRepository,
         _teacherRepository = teacherRepository,
         _tutorSessionRepository = tutorSessionRepository {
     load = Command0(_load)..execute();
@@ -66,6 +69,7 @@ class TutorSessionViewModel extends ChangeNotifier {
   final LessonRepository _lessonRepository;
   final TeacherRepository _teacherRepository;
   final TutorSessionRepository _tutorSessionRepository;
+  final CelebrationSink? _celebrations;
 
   late final Command0<void> load;
 
@@ -192,8 +196,9 @@ class TutorSessionViewModel extends ChangeNotifier {
     if (next is EndStep) unawaited(_markFinished());
   }
 
-  /// Saves that the session reached its end. A failed save is only logged:
-  /// the learner has still finished, and the session carries on as usual.
+  /// Saves that the session reached its end, then celebrates. A failed save
+  /// is only logged: the learner has still finished, and the session
+  /// carries on as usual. Once per run of this view model.
   Future<void> _markFinished() async {
     if (_markedFinished) return;
     _markedFinished = true;
@@ -201,6 +206,10 @@ class TutorSessionViewModel extends ChangeNotifier {
     if (result case Error(:final error)) {
       debugPrint('Could not save the finished tutor session: $error');
     }
+    await _celebrations?.celebrate(
+      event: RewardEvent.tutorSessionFinished,
+      language: focus,
+    );
   }
 
   Future<Result<void>> _load() async {
