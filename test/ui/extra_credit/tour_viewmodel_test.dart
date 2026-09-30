@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reading_good_code/domain/models/help_budget.dart';
 import 'package:reading_good_code/domain/models/teacher_notes.dart';
@@ -262,5 +264,110 @@ void main() {
     expect(ai.groundedTours.single.answered, isFalse);
     expect(ai.groundedTours.single.stop.id, 'sample-project.greet');
     expect(viewModel.usesLeft, 2);
+  });
+
+  test('a failed save does not crash and keeps the answer in memory', () async {
+    final tours = FakeTourProgressRepository()..failSaves = true;
+    final viewModel = await _loaded(tours: tours);
+    await viewModel.next();
+
+    await viewModel.choose('b');
+
+    expect(viewModel.answerFor(viewModel.stop)!.points, 3);
+  });
+
+  test('resumes a partially spent budget and lets it refill', () async {
+    final since = _t0;
+    final tours = _toursWith(TourRecord(
+      projectId: _id,
+      attempt: const TourAttempt(),
+      budget: HelpBudget(uses: 0, since: since),
+    ));
+    final viewModel = await _loaded(
+      tours: tours,
+      clock: () => since.add(const Duration(minutes: 20)),
+    );
+
+    expect(viewModel.usesLeft, 2);
+  });
+
+  test('help used on a stop is restored on resume and lowers its score',
+      () async {
+    final viewModel = await _loaded(
+      tours: _toursWith(const TourRecord(
+        projectId: _id,
+        attempt: TourAttempt(
+          stopIndex: 1,
+          helpUsed: {'sample-project.greet': 1},
+        ),
+      )),
+    );
+
+    await viewModel.choose('b');
+
+    expect(viewModel.answerFor(viewModel.stop)!.points, 2);
+  });
+
+  test('"Not quite" on a run stop scores 0', () async {
+    final viewModel = await _loaded();
+    await viewModel.goToStop('sample-project.output');
+    await viewModel.reveal();
+
+    await viewModel.markRun(gotIt: false);
+
+    expect(viewModel.answerFor(viewModel.stop)!.points, 0);
+  });
+
+  test('help used on a run stop is deducted from "I got it"', () async {
+    final viewModel = await _loaded();
+    await viewModel.goToStop('sample-project.output');
+    expect(viewModel.spendHelp('sample-project.output'), isTrue);
+    await viewModel.reveal();
+
+    await viewModel.markRun(gotIt: true);
+
+    expect(viewModel.answerFor(viewModel.stop)!.points, 2);
+  });
+
+  test('disposing while the files are still loading does not throw', () async {
+    final projects = FakeProjectRepository()..holdFiles = Completer<void>();
+    final viewModel = TourViewModel(
+      projectId: _id,
+      projectRepository: projects,
+      tourProgressRepository: FakeTourProgressRepository(),
+      clock: () => _t0,
+    );
+    await pumpEventQueue();
+
+    viewModel.dispose();
+    projects.holdFiles!.complete();
+    await pumpEventQueue();
+  });
+
+  test('a double finish keeps the first isNewBest result', () async {
+    final viewModel = await _loaded();
+    await viewModel.next();
+    await viewModel.choose('b');
+    await viewModel.finish();
+
+    await viewModel.finish();
+
+    expect(viewModel.isNewBest, isTrue);
+    expect(viewModel.finalScore, 3);
+  });
+
+  test(
+      'back at the end view does nothing, and does not resurrect the '
+      'attempt', () async {
+    final tours = FakeTourProgressRepository();
+    final viewModel = await _loaded(tours: tours);
+    await viewModel.next();
+    await viewModel.finish();
+
+    await viewModel.back();
+
+    expect(viewModel.isAtEnd, isTrue);
+    expect(viewModel.index, 1);
+    expect(tours.records[_id]!.attempt, isNull);
   });
 }

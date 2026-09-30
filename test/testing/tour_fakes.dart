@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:reading_good_code/data/repositories/project/project_repository.dart';
 import 'package:reading_good_code/data/repositories/tour_progress/tour_progress_repository.dart';
@@ -24,6 +26,10 @@ class FakeProjectRepository implements ProjectRepository {
   /// How many times [getFiles] was called.
   int fileLoads = 0;
 
+  /// When set, [getFiles] waits for it before returning, as when a fetch
+  /// outlasts the learner navigating away.
+  Completer<void>? holdFiles;
+
   @override
   Future<Result<List<Project>>> getProjects() async => failProjects
       ? Result.error(Exception('load failed'))
@@ -41,6 +47,7 @@ class FakeProjectRepository implements ProjectRepository {
   @override
   Future<Result<Map<String, String>>> getFiles(Project project) async {
     fileLoads++;
+    if (holdFiles case final hold?) await hold.future;
     return failFiles
         ? Result.error(Exception('offline'))
         : Result.ok(Map.unmodifiable(files));

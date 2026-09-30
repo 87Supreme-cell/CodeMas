@@ -72,6 +72,7 @@ class TourViewModel extends ChangeNotifier {
   bool _isAtEnd = false;
   int? _finalScore;
   int? _bestBefore;
+  bool _disposed = false;
 
   /// Run-stop predictions typed so far; free text, never scored or saved.
   final Map<String, String> _predictions = {};
@@ -146,11 +147,14 @@ class TourViewModel extends ChangeNotifier {
 
   Future<Result<void>> _load() async {
     final projectResult = await _projects.getProject(projectId);
+    if (_disposed) return const Result.ok(null);
     if (projectResult case Error(:final error)) return Result.error(error);
     final project = (projectResult as Ok<Project>).value;
     final filesResult = await _projects.getFiles(project);
+    if (_disposed) return const Result.ok(null);
     if (filesResult case Error(:final error)) return Result.error(error);
     final saved = await _readRecord();
+    if (_disposed) return const Result.ok(null);
     final record = saved.attempt == null ? saved.started(_clock()) : saved;
     final attempt = record.attempt!;
     _project = project;
@@ -167,11 +171,17 @@ class TourViewModel extends ChangeNotifier {
   Future<TourRecord> _readRecord() async =>
       switch (await _tours.getRecord(projectId)) {
         Ok(:final value) => value,
-        Error() => TourRecord.empty(projectId),
+        Error(:final error) => _emptyRecordAfter(error),
       };
+
+  TourRecord _emptyRecordAfter(Object error) {
+    debugPrint('Could not read the tour: $error');
+    return TourRecord.empty(projectId);
+  }
 
   /// Answers the current predict stop. Only the first pick counts.
   Future<void> choose(String choiceId) async {
+    if (_isAtEnd) return;
     final current = stop;
     final question = current.question;
     if (question == null || _attempt.answers.containsKey(current.id)) return;
@@ -181,6 +191,7 @@ class TourViewModel extends ChangeNotifier {
 
   /// Shows the current run stop's recorded output.
   Future<void> reveal() async {
+    if (_isAtEnd) return;
     final current = stop;
     if (current.run == null || isRevealed(current)) return;
     _attempt = _attempt.withRevealed(current.id);
@@ -190,6 +201,7 @@ class TourViewModel extends ChangeNotifier {
 
   /// "I got it" or "Not quite", after Reveal.
   Future<void> markRun({required bool gotIt}) async {
+    if (_isAtEnd) return;
     final current = stop;
     if (!isRevealed(current) || _attempt.answers.containsKey(current.id)) {
       return;
@@ -226,6 +238,7 @@ class TourViewModel extends ChangeNotifier {
   }
 
   Future<void> _goTo(int target) async {
+    if (_isAtEnd) return;
     _attempt = _attempt.atStop(target);
     notifyListeners();
     await _save();
@@ -234,6 +247,7 @@ class TourViewModel extends ChangeNotifier {
   /// Ends the attempt: the project is done, and the score replaces the
   /// best only when it is higher.
   Future<void> finish() async {
+    if (_isAtEnd) return;
     final record = _current;
     _bestBefore = record.bestScore;
     _finalScore = _attempt.score;
@@ -260,6 +274,7 @@ class TourViewModel extends ChangeNotifier {
   TourRecord get _current => _record!.withAttempt(_attempt).withBudget(_budget);
 
   Future<void> _save() async {
+    if (_disposed) return;
     final record = _current;
     _record = record;
     _logFailure(await _tours.saveRecord(record));
@@ -318,5 +333,17 @@ class TourViewModel extends ChangeNotifier {
           ),
           gate: gateFor(stop),
         );
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    // A load still in flight will resume after dispose (e.g. a slow file
+    // fetch outlasting the learner backing out); disposing load here would
+    // make its own pending notifyListeners() throw, so only dispose it once
+    // it is no longer running. The `_disposed` checks in _load and _save
+    // keep this view model itself from touching listeners meanwhile.
+    if (!load.running) load.dispose();
+    super.dispose();
   }
 }
