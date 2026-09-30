@@ -43,6 +43,15 @@ help budget that make answering on your own worth something.
   project says so and links the original.
 - Attribution on every project: licence, copyright holder, and a link to
   the original at the pinned commit.
+- Driver file: a project may bundle one small file written for the tour
+  (at most 20 lines, inside the project JSON, not fetched) when the
+  original code prints nothing on its own, e.g. a few lines that call a
+  library and print the results. The app labels it "Written for this
+  tour" and it is covered by this repo's licence, not the project's.
+- Chosen projects (owner, 2026-09-29): Python, norvig/pytudes
+  `py/lis.py` + `py/lispytest.py`; TypeScript, developit/mitt `index.ts`
+  with a driver file; SQL, Bmowville/sql-mini-challenges (2–3 challenge
+  folders). Details and commits: `.superpowers/project-shortlist.md`.
 - Project selection is its own plan step: an agent shortlists candidates
   (allowed licence, size limits, no third-party packages, deterministic
   output, readable idiomatic code) and the owner picks three before any
