@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reading_good_code/data/repositories/tour_progress/tour_progress_repository_local.dart';
 import 'package:reading_good_code/data/services/tour_progress_service.dart';
@@ -64,5 +66,27 @@ void main() {
     final ids = await repository.finishedProjectIds();
 
     expect((ids as Ok<Set<String>>).value, {'a'});
+  });
+
+  test('a record saved under the wrong project key is unreadable', () async {
+    final repository = await _repositoryWith({
+      'tour.p': jsonEncode({'projectId': 'q'}),
+    });
+
+    final record = _read(await repository.getRecord('p'));
+
+    expect(record.toJson(), TourRecord.empty('p').toJson());
+  });
+
+  test('a mismatched record is not reported as finished', () async {
+    final repository = await _repositoryWith({
+      'tour.p': jsonEncode(
+        const TourRecord(projectId: 'q').finished(5).toJson(),
+      ),
+    });
+
+    final ids = await repository.finishedProjectIds();
+
+    expect((ids as Ok<Set<String>>).value, <String>{});
   });
 }

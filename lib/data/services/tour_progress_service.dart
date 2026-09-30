@@ -23,7 +23,13 @@ class TourProgressService {
       if (decoded is! Map<String, Object?>) {
         throw const FormatException('Stored tour record is not a JSON object');
       }
-      return Result.ok(TourRecord.fromJson(decoded));
+      final record = TourRecord.fromJson(decoded);
+      if (record.projectId != projectId) {
+        throw FormatException(
+          'Stored tour record has projectId ${record.projectId}, expected $projectId',
+        );
+      }
+      return Result.ok(record);
     } on FormatException catch (e) {
       return Result.error(e);
     }
