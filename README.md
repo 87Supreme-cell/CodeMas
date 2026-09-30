@@ -152,6 +152,17 @@ offline.
   </tr>
 </table>
 
+### CODEy and the finish line
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/tutor-happy.png" width="200" alt="CODEy happy, typing nice, after a right answer in a tutor session"><br>CODEy cheers a right answer</td>
+    <td align="center"><img src="docs/screenshots/celebration.png" width="200" alt="CODEy celebrating the Halfway badge over a passed quiz"><br>A badge celebration</td>
+    <td align="center"><img src="docs/screenshots/badges.png" width="200" alt="Progress page with the finish-line bar and five badges, two earned"><br>Finish line and badges</td>
+    <td align="center"><img src="docs/screenshots/certificate.png" width="200" alt="The certificate: You finished CodeMas in Python, with CODEy celebrating"><br>Certificate</td>
+  </tr>
+</table>
+
 ### Recent lessons and Progress
 
 <table>
@@ -199,14 +210,15 @@ The app follows the layered architecture from Flutter's
 
 ```
 lib/
-  domain/models/     Lesson, Quiz, Progress, ThemeChoice: plain data, no Flutter
+  domain/models/     Lesson, Quiz, Progress, FinishLine, badges: plain data, no Flutter
   data/services/     Reads bundled content and device storage
   data/repositories/ The single source of truth each view model talks to
   ui/<feature>/      view_models/ (state and commands) and widgets/ (screens)
-  ui/core/           Themes, glass panel, theme picker, shared widgets
+  ui/core/           Themes, glass panel, CODEy, celebrations, shared widgets
   config/            Dependency wiring
   routing/           go_router routes
-content/             Lesson and quiz JSON, bundled as assets
+content/             Lessons, quizzes, teacher notes, Extra credit projects and
+                     app.json, bundled as assets
 tool/                Snippet and round verifier used by CI (runners in tool/snippets/)
 ```
 
