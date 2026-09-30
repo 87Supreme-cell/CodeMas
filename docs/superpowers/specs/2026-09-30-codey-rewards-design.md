@@ -126,3 +126,14 @@ already saves:
 Avatars, streaks, more badges, names on certificates, the premium app, its
 final challenge and bot protection (they belong to the premium app's own
 design), and the two new lessons per language.
+
+## Amendments (from implementation planning, 2026-09-30)
+
+- The Finished badge's overlay waits for the learner (View certificate or
+  Close) instead of dismissing itself: a button that vanishes after 2.5
+  seconds fails WCAG 2.2.1. Every other overlay dismisses itself.
+- The certificate date is the latest lesson completion: tour records store
+  no finish date, and their format does not change.
+- Small-win toasts read "Quiz passed" and "Session finished" beside a happy
+  CODEy typing `> nice`. A newly earned badge replaces a toast as well as a
+  lesson or tour overlay.
