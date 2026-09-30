@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
 
 import '../themes/app_palette.dart';
 import '../ui/codey.dart';
@@ -142,12 +143,14 @@ class _OverlayCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _AutoDismiss(
-      after: celebration.actionLabel == null ? overlayShowsFor : null,
+    final waits = celebration.actionLabel != null;
+    final card = _AutoDismiss(
+      after: waits ? null : overlayShowsFor,
       onDismiss: onDismiss,
       child: GestureDetector(
         key: const ValueKey('celebration-overlay'),
         behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: true,
         onTap: onDismiss,
         child: ColoredBox(
           color: _scrim,
@@ -176,6 +179,42 @@ class _OverlayCard extends StatelessWidget {
               ),
             ),
           ),
+        ),
+      ),
+    );
+    return waits
+        ? _Modal(title: celebration.title, onDismiss: onDismiss, child: card)
+        : card;
+  }
+}
+
+/// An overlay that waits for the learner: it names itself as the current
+/// route so screen readers leave the page beneath, keeps keyboard focus
+/// inside, and closes on Escape.
+class _Modal extends StatelessWidget {
+  const _Modal({
+    required this.title,
+    required this.onDismiss,
+    required this.child,
+  });
+
+  final String title;
+  final VoidCallback onDismiss;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      scopesRoute: true,
+      namesRoute: true,
+      explicitChildNodes: true,
+      label: title,
+      child: FocusScope(
+        child: CallbackShortcuts(
+          bindings: {
+            const SingleActivator(LogicalKeyboardKey.escape): onDismiss
+          },
+          child: child,
         ),
       ),
     );
@@ -228,6 +267,7 @@ class _Buttons extends StatelessWidget {
         const SizedBox(height: 20),
         FilledButton(
           key: const ValueKey('celebration-action'),
+          autofocus: true,
           onPressed: () {
             onDismiss();
             onAction?.call();

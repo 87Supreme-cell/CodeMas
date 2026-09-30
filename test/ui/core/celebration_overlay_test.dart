@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reading_good_code/domain/models/badge.dart';
 import 'package:reading_good_code/domain/models/theme_choice.dart';
@@ -122,5 +123,40 @@ void main() {
     expect(codeyPoseOf(paint).progress, 0);
     expect(
         tester.takeAnnouncements().map((a) => a.message), ['Lesson complete!']);
+  });
+
+  testWidgets('the Finished overlay focuses its action, and Escape closes it',
+      (tester) async {
+    var opened = 0;
+    await _show(tester, Celebration.forBadge(RewardBadge.finished),
+        onAction: () => opened++);
+    await tester.pump();
+
+    final focused = FocusManager.instance.primaryFocus?.context;
+    expect(focused, isNotNull);
+    expect(
+        find.descendant(
+            of: find.byKey(const ValueKey('celebration-action')),
+            matching: find.byElementPredicate((e) => e == focused)),
+        findsOneWidget);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+
+    expect(opened, 0);
+    expect(_title, findsNothing);
+  });
+
+  testWidgets('a timed overlay does not take focus from the page',
+      (tester) async {
+    await _show(tester, lesson);
+    await tester.pump();
+
+    expect(
+        Focus.of(
+                tester.element(find.byKey(const ValueKey('celebration-title'))),
+                scopeOk: true)
+            .hasPrimaryFocus,
+        isFalse);
   });
 }
