@@ -68,14 +68,27 @@ class CelebrationsViewModel extends ChangeNotifier implements CelebrationSink {
     }
   }
 
+  Future<void> _queue = Future<void>.value();
+
+  /// Calls run one at a time, so two quick ones never both find the same
+  /// badge new.
   @override
-  Future<void> celebrate({RewardEvent? event, CodeLanguage? language}) async {
+  Future<void> celebrate({RewardEvent? event, CodeLanguage? language}) {
+    final run = _queue.then((_) => _celebrate(event, language));
+    _queue = run.catchError((Object _) {});
+    return run;
+  }
+
+  Future<void> _celebrate(RewardEvent? event, CodeLanguage? language) async {
     final newBadges = language == null
         ? const <RewardBadge>[]
         : await _takeNewBadges(language);
     final celebration =
         decideCelebration(event: event, newBadges: newBadges, isOn: _isOn);
     if (celebration == null) return;
+    // A badge is already marked celebrated, so a plain event never replaces
+    // one still waiting to be shown.
+    if (_pending?.badge != null && celebration.badge == null) return;
     _pending = celebration;
     notifyListeners();
   }

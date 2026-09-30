@@ -65,16 +65,16 @@ void main() {
 
   test('a passed lesson and a tour at half the points finish the line',
       () async {
+    final done = completedProgress('sample', quizScore: 2);
     final line = await _load(
-      progress: FakeProgressRepository()
-        ..saved['sample'] = completedProgress('sample', quizScore: 2),
+      progress: FakeProgressRepository()..saved['sample'] = done,
       tours: FakeTourProgressRepository(records: {
         'sample-project': finishedTourRecord('sample-project'),
       }),
     );
 
     expect(line!.isFinished, isTrue);
-    expect(line.finishedAt, isNotNull);
+    expect(line.finishedAt, done.completedAt);
   });
 
   test('no finish line when lessons or projects cannot be read', () async {

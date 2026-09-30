@@ -142,4 +142,18 @@ void main() {
     expect(viewModel.takePending(), isNull);
     expect(viewModel.pending, isNull);
   });
+
+  test('overlapping calls decide a badge once, and a toast keeps it', () async {
+    final rewards = FakeRewardsRepository();
+    final viewModel = await _loaded(rewards: rewards, progress: _lessonDone());
+
+    final first = viewModel.celebrate(
+        event: RewardEvent.lessonCompleted, language: CodeLanguage.dart);
+    final second = viewModel.celebrate(
+        event: RewardEvent.quizPassed, language: CodeLanguage.dart);
+    await Future.wait([first, second]);
+
+    expect(viewModel.takePending()!.title, 'Badge: All lessons');
+    expect(viewModel.takePending(), isNull);
+  });
 }
