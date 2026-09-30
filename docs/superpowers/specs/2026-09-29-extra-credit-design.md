@@ -1,9 +1,6 @@
 # Extra credit: guided tours of real open-source projects
 
-Status: draft, 2026-09-29. Sections 1–3 approved by the owner; section 4
-(code structure, CI, testing) presented and waiting for approval. Next
-steps: approve section 4, self-review, owner reviews this spec, then the
-implementation plan.
+Status: approved design, 2026-09-29 (all four sections approved by the owner).
 Scope: Part D, first stage (D1). The live in-browser sandbox is D2, later
 (see "D2: live sandbox, later").
 
@@ -115,7 +112,7 @@ help budget that make answering on your own worth something.
 - Progress page: a "Projects toured" line. Finishing a tour marks the
   project done.
 
-## Section 4: code structure, CI and testing (awaiting approval)
+## Section 4: code structure, CI and testing
 
 - Content: `content/projects/<projectId>.json`, schemaVersion 6. Stop ids
   `<projectId>.<slug>`. Commit is a 40-character SHA. Licence is one of
