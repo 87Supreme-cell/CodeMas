@@ -188,7 +188,7 @@
         5,
         10
       ],
-      "explanation": "The second challenge has its own table: one row per order, not per customer. customer_id is text like 'C001', and the same customer can appear on several rows. In the rows below it, C001, C002 and C003 order twice each, and C004 and C005 once.",
+      "explanation": "The second challenge has its own table: one row per order, not per customer. customer_id is text like 'C001', and the same customer can appear on several rows. Line 13 starts its eight orders: C001, C002 and C003 order twice each, and C004 and C005 once. Whole file shows them all.",
       "help": {
         "sectionId": "bmowville-sql-mini-challenges.orders-table",
         "hints": [],
@@ -363,7 +363,7 @@
       ],
       "explanation": "This challenge's schema file makes its own orders table, with whole-number customer ids, and then the query runs. The last SELECT keeps the rows whose previous month is exactly one month earlier, and prints the customer, that month and this one.",
       "run": {
-        "prompt": "Which customers ordered in back-to-back months? Each line is a customer, the earlier month and the later one.",
+        "prompt": "In 2024, customer 101 ordered in January, February and April; 102 in January and March; 103 in February, March and April; 104 in January and February; 105 in March. Which customers ordered in back-to-back months? Each line is a customer, the earlier month and the later one.",
         "files": [
           "challenges/003_customer_retention/schema.sql",
           "challenges/003_customer_retention/solution.sql"
@@ -373,7 +373,7 @@
       "help": {
         "sectionId": "bmowville-sql-mini-challenges.retention-run",
         "hints": [
-          "List each customer's months first: 101 ordered in January, February and April.",
+          "Take one customer at a time and look at each month next to the one before it in their list.",
           "Only a gap of exactly one month counts, so 101's February to April is left out.",
           "102 goes from January to March, and 105 ordered in one month only, so neither appears."
         ],
