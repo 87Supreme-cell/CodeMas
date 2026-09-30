@@ -46,6 +46,7 @@ import '../data/services/theme_service.dart';
 import '../data/services/tour_progress_service.dart';
 import '../data/services/tutor_session_service.dart';
 import '../ui/core/links/link_launcher.dart';
+import '../ui/core/view_models/celebrations_viewmodel.dart';
 import '../ui/core/view_models/session_viewmodel.dart';
 import '../ui/core/view_models/theme_viewmodel.dart';
 
@@ -138,8 +139,8 @@ List<SingleChildWidget> providersLocal({
     ];
 
 /// View models that live above the router because every screen uses them.
-/// Needs a [ThemeRepository] and a [SessionRepository] provided above it,
-/// real or fake.
+/// Needs the theme, session, rewards, lesson, progress, project and tour
+/// progress repositories provided above it, real or fake.
 List<SingleChildWidget> get appViewModels => [
       ChangeNotifierProvider(
         create: (context) => ThemeViewModel(themeRepository: context.read()),
@@ -147,5 +148,14 @@ List<SingleChildWidget> get appViewModels => [
       ChangeNotifierProvider(
         create: (context) =>
             SessionViewModel(sessionRepository: context.read()),
+      ),
+      ChangeNotifierProvider(
+        create: (context) => CelebrationsViewModel(
+          rewardsRepository: context.read(),
+          lessonRepository: context.read(),
+          progressRepository: context.read(),
+          projectRepository: context.read(),
+          tourProgressRepository: context.read(),
+        ),
       ),
     ];

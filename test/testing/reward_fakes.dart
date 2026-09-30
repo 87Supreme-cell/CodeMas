@@ -1,8 +1,10 @@
 import 'package:reading_good_code/data/repositories/app_config/app_config_repository.dart';
 import 'package:reading_good_code/data/repositories/rewards/rewards_repository.dart';
 import 'package:reading_good_code/domain/models/app_config.dart';
+import 'package:reading_good_code/domain/models/lesson.dart';
 import 'package:reading_good_code/domain/models/progress.dart';
 import 'package:reading_good_code/domain/models/tour_record.dart';
+import 'package:reading_good_code/ui/core/celebrations/celebration.dart';
 import 'package:reading_good_code/utils/result.dart';
 
 /// The Celebrations switch and the celebrated badge ids, in memory.
@@ -65,4 +67,16 @@ class FakeAppConfigRepository implements AppConfigRepository {
 
   @override
   Future<Result<AppConfig>> getConfig() async => Result.ok(config);
+}
+
+typedef CelebrateCall = ({RewardEvent? event, CodeLanguage? language});
+
+/// Records every celebrate call.
+class FakeCelebrationSink implements CelebrationSink {
+  final List<CelebrateCall> calls = [];
+
+  @override
+  Future<void> celebrate({RewardEvent? event, CodeLanguage? language}) async {
+    calls.add((event: event, language: language));
+  }
 }
