@@ -9,6 +9,7 @@ import '../../core/view_models/session_viewmodel.dart';
 import '../../core/view_models/theme_viewmodel.dart';
 import '../view_models/settings_viewmodel.dart';
 import 'ai_teacher_section.dart';
+import 'celebrations_switch.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({required this.viewModel, super.key});
@@ -77,6 +78,7 @@ class SettingsScreen extends StatelessWidget {
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => context.go(Routes.home),
                 ),
+                const CelebrationsSwitch(),
                 ListTile(
                   key: const ValueKey('settings-reset'),
                   leading: const Icon(Icons.restart_alt),

@@ -304,6 +304,18 @@ it, with the lesson snippet runners:
   and fed to `sqlite3 -batch -bail :memory:` (`|` between columns, no
   header row).
 
+## App config
+
+File: `content/app.json`, a single object. It has its own `schemaVersion`,
+separate from the content versions in the table above.
+
+| Field | Type | Rules |
+|---|---|---|
+| `schemaVersion` | int | `1` |
+| `premiumUrl` | string? | `null`, or an absolute `https` URL with a host. When set, the certificate shows "Get CodeMas AI", which opens it; `null` or anything else shows no button |
+
+No other keys. `test/content/app_config_contract_test.dart` checks the file.
+
 ## Progress
 
 Stored on the device only (never in `content/`), one record per lesson.
@@ -341,3 +353,21 @@ Stored on the device only, under the single key `tutor.finished`: a JSON
 list of the lesson ids whose tutor session reached its end step at least
 once, no duplicates. Leaving a session midway saves nothing. Resetting
 progress in Settings clears it; tour progress is left alone.
+
+## Rewards
+
+Stored on the device only:
+
+- `settings.celebrations`: a bool, the Celebrations switch in Settings;
+  missing means on. Off hides the celebration overlays and toasts (the
+  teacher's CODEy stays).
+- `rewards.celebrated`: a JSON list of the badge ids already celebrated,
+  sorted, no duplicates, so each badge celebrates once. Ids:
+  `first-lesson`, `halfway`, `all-lessons`, `tour-guide`, `finished`.
+  Resetting progress in Settings clears it; the switch stays.
+
+The finish line and the badges are never stored: they are counted from
+lesson progress, quiz question counts and tour progress each time. A lesson
+step is done when the lesson is completed and its best quiz score is at
+least 80% of its questions (rounded up); a tour step is done when the tour
+has been finished and its best score is at least half its maximum.

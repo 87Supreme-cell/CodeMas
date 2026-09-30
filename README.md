@@ -69,12 +69,23 @@ offline.
   read, predict what it does, or say what it prints, then compare with the
   output CI recorded. The teacher helps on every stop, and your best score
   is kept.
+- **CODEy and the finish line.** CODEy, a small robot drawn in code, sits
+  with the teacher (Ask the teacher and tutor sessions) and cheers your
+  wins: a small win gets a toast, a finished lesson, tour or badge gets a
+  full celebration. The finish line is every lesson in your language passed
+  at 80% or more, plus every Extra credit tour at half its points or more.
+  A progress bar on the landing and Progress pages counts the steps, five
+  badges mark the way, and reaching it opens a certificate. "Get CodeMas AI"
+  appears on it only once a premium link is set in `content/app.json`.
+  Celebrations can be switched off in Settings, and CODEy holds still when
+  reduced motion is on.
 - **Resume and recent lessons.** The Continue card picks up exactly where you
   left off, and the Recent page lists the last five lessons you opened.
 - **Progress.** Lessons done, sections read and your quiz average, for your
-  language or all of them, plus the tutor sessions you've finished.
-- **Settings.** Theme, language and progress reset, from the landing page or
-  the gear icon.
+  language or all of them, plus the tutor sessions you've finished, the
+  steps to the finish line and your badges.
+- **Settings.** Theme, language, celebrations on or off, and progress reset,
+  from the landing page or the gear icon.
 - **Four switchable themes** with translucent glass panels, chosen from Settings
   and remembered between launches. Code always sits on a solid, high-contrast
   background, and every theme is tested for WCAG AA contrast.
