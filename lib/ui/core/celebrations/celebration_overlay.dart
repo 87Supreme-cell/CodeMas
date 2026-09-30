@@ -32,7 +32,9 @@ class CelebrationHandle {
   void dismiss() {
     final entry = _entry;
     _entry = null;
-    entry?.remove();
+    entry
+      ?..remove()
+      ..dispose();
   }
 }
 

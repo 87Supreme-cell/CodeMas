@@ -27,6 +27,8 @@ class _CelebrationHostState extends State<CelebrationHost> {
   void initState() {
     super.initState();
     _celebrations.addListener(_showPending);
+    // One set while no host was mounted is shown now, not at a later moment.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _showPending());
   }
 
   void _showPending() {

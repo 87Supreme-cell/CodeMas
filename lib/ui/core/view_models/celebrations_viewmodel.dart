@@ -61,7 +61,7 @@ class CelebrationsViewModel extends ChangeNotifier implements CelebrationSink {
   Future<void> setOn(bool on) async {
     _hasChosen = true;
     _isOn = on;
-    notifyListeners();
+    if (!_isDisposed) notifyListeners();
     final result = await _rewards.setCelebrationsOn(on);
     if (result case Error(:final error)) {
       debugPrint('Could not save the Celebrations setting: $error');
@@ -69,13 +69,25 @@ class CelebrationsViewModel extends ChangeNotifier implements CelebrationSink {
   }
 
   Future<void> _queue = Future<void>.value();
+  bool _isDisposed = false;
+
+  @override
+  void dispose() {
+    _isDisposed = true;
+    super.dispose();
+  }
 
   /// Calls run one at a time, so two quick ones never both find the same
   /// badge new.
   @override
   Future<void> celebrate({RewardEvent? event, CodeLanguage? language}) {
-    final run = _queue.then((_) => _celebrate(event, language));
-    _queue = run.catchError((Object _) {});
+    // The sink never fails: callers await it after their own save succeeded.
+    final run = _queue
+        .then((_) => _celebrate(event, language))
+        .catchError((Object error, StackTrace _) {
+      debugPrint('Celebration failed: $error');
+    });
+    _queue = run;
     return run;
   }
 
@@ -90,7 +102,7 @@ class CelebrationsViewModel extends ChangeNotifier implements CelebrationSink {
     // one still waiting to be shown.
     if (_pending?.badge != null && celebration.badge == null) return;
     _pending = celebration;
-    notifyListeners();
+    if (!_isDisposed) notifyListeners();
   }
 
   /// Badges earned but not yet celebrated. They are marked celebrated even
@@ -130,7 +142,7 @@ class CelebrationsViewModel extends ChangeNotifier implements CelebrationSink {
         // A switch flipped while loading wins over the saved value.
         if (!_hasChosen && value != _isOn) {
           _isOn = value;
-          notifyListeners();
+          if (!_isDisposed) notifyListeners();
         }
         return const Result.ok(null);
       case Error(:final error):
