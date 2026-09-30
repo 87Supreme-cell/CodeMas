@@ -66,6 +66,24 @@
       }
     },
     {
+      "id": "naming.swift",
+      "kind": "code",
+      "title": "Swift",
+      "body": "By default, Swift gives each parameter a label that the caller must write.",
+      "code": {
+        "language": "swift",
+        "variant": "good",
+        "source": "import Foundation\n\nlet vatRate = 0.20\n\nfunc orderTotal(of itemPrices: [Double], includeVat: Bool) -> Double {\n    let subtotal = itemPrices.reduce(0, +)\n    return includeVat ? subtotal * (1 + vatRate) : subtotal\n}\n\nlet basket = [4.50, 3.25, 2.25]\nlet total = orderTotal(of: basket, includeVat: true)\nprint(\"Total: \\(String(format: \"%.2f\", total))\")\n",
+        "expectedOutput": "Total: 12.00\n",
+        "explanation": "orderTotal(of: basket, includeVat: true) reads like a sentence. A parameter can have two names: of is the label the caller writes, and itemPrices is the name the body uses, so each side gets the name that reads best there. let vatRate names the tax rate once, and let means it can never change.",
+        "realWorld": {
+          "setting": "iPhone fitness app",
+          "scenario": "A workout screen calls caloriesBurned(during: session, weighingKilograms: 70). Anyone reading the screen can tell that 70 is a body weight, not minutes or a heart rate, without opening the function.",
+          "takeaway": "Argument labels let a call explain every value it passes."
+        }
+      }
+    },
+    {
       "id": "naming.java",
       "kind": "code",
       "title": "Java",
@@ -80,6 +98,42 @@
           "setting": "Hotel billing system",
           "scenario": "A billing method takes three booleans. The team replaces each bare true or false at the call sites with a named local variable, and a bug where two flags were swapped becomes obvious in review.",
           "takeaway": "When the language can't name an argument, name the value you pass."
+        }
+      }
+    },
+    {
+      "id": "naming.rust",
+      "kind": "code",
+      "title": "Rust",
+      "body": "Rust has no named arguments either, so name the value, as in Java.",
+      "code": {
+        "language": "rust",
+        "variant": "good",
+        "source": "const VAT_RATE: f64 = 0.20;\n\nfn order_total(item_prices: &[f64], include_vat: bool) -> f64 {\n    let subtotal: f64 = item_prices.iter().sum();\n    if include_vat {\n        subtotal * (1.0 + VAT_RATE)\n    } else {\n        subtotal\n    }\n}\n\nfn main() {\n    let basket = [4.50, 3.25, 2.25];\n    let include_vat = true;\n    println!(\"Total: {:.2}\", order_total(&basket, include_vat));\n}\n",
+        "expectedOutput": "Total: 12.00\n",
+        "explanation": "order_total says what comes back, item_prices says what goes in, and const VAT_RATE names the rate in one place. Rust matches arguments by position only, so main puts true in a variable called include_vat, and the call order_total(&basket, include_vat) says what the flag is for.",
+        "realWorld": {
+          "setting": "Command-line backup tool",
+          "scenario": "A backup tool calls copy_files(&paths, true), and a reader has to open copy_files to learn whether true means overwrite or skip. Writing let skip_existing = true; first and passing skip_existing answers the question at the call.",
+          "takeaway": "A bare true hides its meaning; a named one shows it."
+        }
+      }
+    },
+    {
+      "id": "naming.typescript",
+      "kind": "code",
+      "title": "TypeScript",
+      "body": "TypeScript has no named arguments, so pass an object whose keys are the names.",
+      "code": {
+        "language": "typescript",
+        "variant": "good",
+        "source": "const VAT_RATE = 0.20;\n\ntype TotalOptions = {\n  readonly includeVat: boolean;\n};\n\nfunction orderTotal(\n  itemPrices: readonly number[],\n  { includeVat }: TotalOptions,\n): number {\n  const subtotal = itemPrices.reduce((sum, price) => sum + price, 0);\n  return includeVat ? subtotal * (1 + VAT_RATE) : subtotal;\n}\n\nconst basket = [4.50, 3.25, 2.25];\nconsole.log(`Total: ${orderTotal(basket, { includeVat: true }).toFixed(2)}`);\n",
+        "expectedOutput": "Total: 12.00\n",
+        "explanation": "orderTotal(basket, { includeVat: true }) puts the flag's name right in the call, because the key includeVat travels with its value. The type TotalOptions says which keys are allowed, so your editor or the TypeScript checker reports a misspelt key before the program runs. VAT_RATE in capitals marks a constant.",
+        "realWorld": {
+          "setting": "Web shop front end",
+          "scenario": "A product page calls fetchProducts(category, { inStockOnly: true, sortBy: \"price\" }). A new developer knows what each value does from the call alone, and adding another option later doesn't break the calls already written.",
+          "takeaway": "An options object gives every argument a name at the call."
         }
       }
     },
@@ -130,7 +184,7 @@
         "A boolean reads clearly where it is used: include_vat=True, not True",
         "A number with meaning gets a name: VAT_RATE, not 1.2",
         "Short names are fine for tiny scopes: price inside a one-line fold",
-        "Constants look different: VAT_RATE (Python, Java), vatRate with const (Dart), VatRate with const (C#)"
+        "Constants look different: VAT_RATE (Python, Java, Rust, TypeScript), vatRate with const (Dart), vatRate, written like any other name (Swift), VatRate with const (C#)"
       ]
     }
   ],

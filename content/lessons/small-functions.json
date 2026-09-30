@@ -48,6 +48,24 @@
       }
     },
     {
+      "id": "small-functions.dart",
+      "kind": "code",
+      "title": "Dart",
+      "body": "Dart's named arguments let the discount call say what true means.",
+      "code": {
+        "language": "dart",
+        "variant": "good",
+        "source": "const memberDiscount = 0.10;\n\nclass LineItem {\n  const LineItem({required this.price, required this.quantity});\n  final double price;\n  final int quantity;\n}\n\ndouble subtotal(List<LineItem> items) =>\n    items.fold(0, (sum, item) => sum + item.price * item.quantity);\n\ndouble applyMemberDiscount(double amount, {required bool isMember}) =>\n    isMember ? amount * (1 - memberDiscount) : amount;\n\nString formatReceipt(String customer, double total) =>\n    'Receipt for $customer\\nTotal: ${total.toStringAsFixed(2)}';\n\nvoid main() {\n  const items = [\n    LineItem(price: 2.50, quantity: 2),\n    LineItem(price: 5.00, quantity: 1),\n  ];\n  final total = applyMemberDiscount(subtotal(items), isMember: true);\n  print(formatReceipt('Ada Lopez', total));\n}\n",
+        "expectedOutput": "Receipt for Ada Lopez\nTotal: 9.00\n",
+        "explanation": "subtotal, applyMemberDiscount and formatReceipt each do one job and return a value; main only wires them together and prints once. The => arrow is a short way to write a function whose body is one expression. Because isMember is a required named argument, every call has to write isMember: true, so the call reads like the rule instead of a bare true.",
+        "realWorld": {
+          "setting": "Food truck ordering app",
+          "scenario": "A Flutter app works out the order total on the customer's phone, and the truck's server checks the same total before taking payment. The rules are plain Dart functions with no screen code in them, so the very same functions run in both places.",
+          "takeaway": "Functions that only work out an answer can run anywhere."
+        }
+      }
+    },
+    {
       "id": "small-functions.swift",
       "kind": "code",
       "title": "Swift",
@@ -66,6 +84,24 @@
       }
     },
     {
+      "id": "small-functions.java",
+      "kind": "code",
+      "title": "Java",
+      "body": "Java keeps every function inside a class, but each one still does one job.",
+      "code": {
+        "language": "java",
+        "variant": "good",
+        "source": "import java.util.List;\nimport java.util.Locale;\n\npublic class Main {\n    static final double MEMBER_DISCOUNT = 0.10;\n\n    record LineItem(double price, int quantity) {}\n\n    static double subtotal(List<LineItem> items) {\n        return items.stream().mapToDouble(item -> item.price() * item.quantity()).sum();\n    }\n\n    static double applyMemberDiscount(double amount, boolean isMember) {\n        return isMember ? amount * (1 - MEMBER_DISCOUNT) : amount;\n    }\n\n    static String formatReceipt(String customer, double total) {\n        return String.format(Locale.ROOT, \"Receipt for %s\\nTotal: %.2f\", customer, total);\n    }\n\n    public static void main(String[] args) {\n        List<LineItem> items = List.of(new LineItem(2.50, 2), new LineItem(5.00, 1));\n        boolean isMember = true;\n        double total = applyMemberDiscount(subtotal(items), isMember);\n        System.out.println(formatReceipt(\"Ada Lopez\", total));\n    }\n}\n",
+        "expectedOutput": "Receipt for Ada Lopez\nTotal: 9.00\n",
+        "explanation": "subtotal, applyMemberDiscount and formatReceipt are small static methods: each takes values, does one job and returns a result. main only builds the items, wires the steps together and prints once. The record LineItem holds a price and a quantity that can't change after it's created, and Locale.ROOT makes %.2f always use a dot before the pennies, whatever country the computer is set to.",
+        "realWorld": {
+          "setting": "Airline booking system",
+          "scenario": "Each fare rule lives in its own small method with its own tests. When the loyalty discount changes, one method and its tests change, and the website, the app and the call-centre screens all pick up the new rule.",
+          "takeaway": "One rule, one method, one place to change it."
+        }
+      }
+    },
+    {
       "id": "small-functions.rust",
       "kind": "code",
       "title": "Rust",
@@ -80,6 +116,24 @@
           "setting": "Payment processing",
           "scenario": "A payments service keeps every amount in whole cents and has one small function per rule. Auditors can check the discount rule by reading a four-line function instead of a 200-line one.",
           "takeaway": "Small functions are small enough to check with your eyes."
+        }
+      }
+    },
+    {
+      "id": "small-functions.typescript",
+      "kind": "code",
+      "title": "TypeScript",
+      "body": "Each step is a plain function that says what goes in and what comes out.",
+      "code": {
+        "language": "typescript",
+        "variant": "good",
+        "source": "const MEMBER_DISCOUNT = 0.10;\n\ntype LineItem = {\n  readonly price: number;\n  readonly quantity: number;\n};\n\nfunction subtotal(items: readonly LineItem[]): number {\n  return items.reduce((sum, item) => sum + item.price * item.quantity, 0);\n}\n\nfunction applyMemberDiscount(amount: number, isMember: boolean): number {\n  return isMember ? amount * (1 - MEMBER_DISCOUNT) : amount;\n}\n\nfunction formatReceipt(customer: string, total: number): string {\n  return `Receipt for ${customer}\\nTotal: ${total.toFixed(2)}`;\n}\n\nconst items: readonly LineItem[] = [\n  { price: 2.50, quantity: 2 },\n  { price: 5.00, quantity: 1 },\n];\nconst isMember = true;\nconst total = applyMemberDiscount(subtotal(items), isMember);\nconsole.log(formatReceipt(\"Ada Lopez\", total));\n",
+        "expectedOutput": "Receipt for Ada Lopez\nTotal: 9.00\n",
+        "explanation": "Each function's types say what it takes and what it gives back, like (amount: number, isMember: boolean): number, and each one returns a value instead of logging. The only console.log is on the last line. readonly means the functions can read the items but not change them, and toFixed(2) shows the total with two decimal places.",
+        "realWorld": {
+          "setting": "Online shop checkout",
+          "scenario": "The same subtotal and applyMemberDiscount functions run in the shopper's browser to show the basket total and on the server to charge the card, so the price shown is the price paid.",
+          "takeaway": "Functions that only return values can be shared between the browser and the server."
         }
       }
     },
