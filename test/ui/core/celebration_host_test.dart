@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -95,6 +96,66 @@ void main() {
 
     expect(find.text('Certificate'), findsOneWidget);
     expect(find.text('Badge: Finished'), findsNothing);
+  });
+
+  group('the Finished dialog from the keyboard', () {
+    Future<CelebrationsViewModel> showFinished(WidgetTester tester) async {
+      final celebrations = await _pumpHost(
+        tester,
+        rewards: FakeRewardsRepository(celebrated: {..._lessonBadges}),
+        tours: FakeTourProgressRepository(records: {
+          'sample-project':
+              const TourRecord(projectId: 'sample-project').finished(5),
+        }),
+      );
+      await celebrations.celebrate(
+          event: RewardEvent.tourCompleted, language: CodeLanguage.dart);
+      await tester.pump();
+      await tester.pump();
+      return celebrations;
+    }
+
+    testWidgets('View certificate has focus and Enter opens the certificate',
+        (tester) async {
+      await showFinished(tester);
+
+      final focused = FocusManager.instance.primaryFocus?.context;
+      expect(
+          find.descendant(
+              of: find.byKey(const ValueKey('celebration-action')),
+              matching: find.byElementPredicate((e) => e == focused)),
+          findsOneWidget);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Certificate'), findsOneWidget);
+      expect(find.text('Badge: Finished'), findsNothing);
+    });
+
+    testWidgets('Escape closes it and stays on the page', (tester) async {
+      await showFinished(tester);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Badge: Finished'), findsNothing);
+      expect(find.text('Certificate'), findsNothing);
+      expect(find.text('A tab'), findsOneWidget);
+    });
+
+    testWidgets('a later celebration does not stack on the open dialog',
+        (tester) async {
+      final celebrations = await showFinished(tester);
+
+      await celebrations.celebrate(
+          event: RewardEvent.lessonCompleted, language: CodeLanguage.dart);
+      await tester.pump();
+
+      expect(find.text('Badge: Finished'), findsOneWidget);
+      expect(find.text('Lesson complete!'), findsNothing);
+      expect(find.byKey(const ValueKey('celebration-action')), findsOneWidget);
+    });
   });
 
   testWidgets('switched off, nothing shows', (tester) async {

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reading_good_code/domain/models/badge.dart';
@@ -180,15 +181,77 @@ void main() {
       (tester) async {
     final handle = tester.ensureSemantics();
     await _show(tester, Celebration.forBadge(RewardBadge.finished));
-    await tester.pump();
+    await tester.pumpAndSettle();
 
     expect(find.semantics.byLabel('Page beneath'), findsNothing);
     expect(find.semantics.byLabel('Badge: Finished'), findsWidgets);
+    expect(
+        tester.getSemantics(find.byKey(const ValueKey('celebration-overlay'))),
+        isSemantics(
+            label: 'Badge: Finished',
+            namesRoute: true,
+            role: SemanticsRole.dialog));
 
     await tester.tap(find.byKey(const ValueKey('celebration-close')));
     await tester.pumpAndSettle();
     expect(find.semantics.byLabel('Page beneath'), findsOneWidget);
     handle.dispose();
+  });
+
+  testWidgets('the waiting one is a dialog route; timed ones are not routes',
+      (tester) async {
+    await _show(tester, lesson);
+    expect(ModalRoute.of(tester.element(_title)), isNull);
+    await tester.pump(overlayShowsFor);
+    await tester.pumpAndSettle();
+
+    await _show(tester, Celebration.forBadge(RewardBadge.finished));
+    final route = ModalRoute.of(tester.element(_title));
+    expect(route, isA<RawDialogRoute<bool>>());
+    expect(route!.barrierDismissible, isTrue);
+    expect(route.barrierLabel, 'Close');
+  });
+
+  testWidgets('a tap outside the waiting card closes it without the action',
+      (tester) async {
+    var opened = 0;
+    await _show(tester, Celebration.forBadge(RewardBadge.finished),
+        onAction: () => opened++);
+    await tester.pumpAndSettle();
+
+    await tester.tapAt(const Offset(4, 4));
+    await tester.pumpAndSettle();
+
+    expect(opened, 0);
+    expect(_title, findsNothing);
+  });
+
+  testWidgets('dismissing the handle closes the waiting dialog',
+      (tester) async {
+    var opened = 0;
+    late CelebrationHandle handle;
+    await tester.pumpWidget(MaterialApp(
+      theme: AppTheme.build(ThemeChoice.fallback),
+      home: Builder(builder: (context) {
+        return TextButton(
+          onPressed: () => handle = CelebrationOverlay.show(
+              context, Celebration.forBadge(RewardBadge.finished),
+              onAction: () => opened++),
+          child: const Text('Celebrate'),
+        );
+      }),
+    ));
+    await tester.tap(find.text('Celebrate'));
+    await tester.pumpAndSettle();
+    expect(handle.isModal, isTrue);
+    expect(handle.isShowing, isTrue);
+
+    handle.dismiss();
+    await tester.pumpAndSettle();
+
+    expect(_title, findsNothing);
+    expect(handle.isShowing, isFalse);
+    expect(opened, 0);
   });
 
   group('the waiting overlay and keyboard focus', () {
@@ -205,8 +268,8 @@ void main() {
         {bool pageHasFocus = true}) async {
       await tester.pumpWidget(MaterialApp(
         theme: AppTheme.build(ThemeChoice.fallback),
-        // The page lives in a nested Navigator, as in the real app, so the
-        // root overlay sits outside the page route's FocusScope.
+        // The page lives in a nested Navigator, as in the real app; the
+        // dialog goes on the root navigator, above the nested one.
         home: Navigator(
           onGenerateRoute: (_) => MaterialPageRoute<void>(
             builder: (_) => Scaffold(

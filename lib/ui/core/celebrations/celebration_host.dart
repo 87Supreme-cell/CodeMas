@@ -8,7 +8,9 @@ import 'celebration_overlay.dart';
 
 /// Shows each celebration [CelebrationsViewModel] hands over. It wraps the
 /// tab shell, so the quiz, the tutor session and the tour celebrate without
-/// knowing about overlays. A new celebration replaces one still showing.
+/// knowing about overlays. A new celebration replaces a timed one still
+/// showing; while the waiting Finished dialog is open, later ones are dropped,
+/// so dialogs never stack and the certificate offer is never lost.
 class CelebrationHost extends StatefulWidget {
   const CelebrationHost({required this.child, super.key});
 
@@ -35,18 +37,27 @@ class _CelebrationHostState extends State<CelebrationHost> {
     if (!mounted) return;
     final celebration = _celebrations.takePending();
     if (celebration == null) return;
+    if (_showing case final showing?
+        when showing.isModal && showing.isShowing) {
+      return;
+    }
     _showing?.dismiss();
+    // Looked up now: the action runs after the dialog has closed, when this
+    // host may no longer be mounted.
+    final router = GoRouter.maybeOf(context);
     _showing = CelebrationOverlay.show(
       context,
       celebration,
-      onAction: () => GoRouter.of(context).push(Routes.finished),
+      onAction: () => router?.push(Routes.finished),
     );
   }
 
   @override
   void dispose() {
     _celebrations.removeListener(_showPending);
-    _showing?.dismiss();
+    // The waiting dialog belongs to the root navigator, which closes it
+    // itself; removing a route while the tree is torn down is not allowed.
+    if (_showing case final showing? when !showing.isModal) showing.dismiss();
     super.dispose();
   }
 

@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
-import 'package:flutter/services.dart';
 
 import '../themes/app_palette.dart';
 import '../ui/codey.dart';
@@ -19,56 +18,96 @@ const double _cardRadius = 24;
 /// Keeps the toast above the bottom navigation bar.
 const double _toastBottomGap = 96;
 const Color _scrim = Color(0x8A000000);
+const Duration _dialogFadeIn = Duration(milliseconds: 150);
 
 /// A celebration on screen.
 class CelebrationHandle {
-  CelebrationHandle._();
+  CelebrationHandle._({required this.isModal});
 
-  OverlayEntry? _entry;
+  /// Whether this is the waiting dialog, which stays until the learner acts.
+  final bool isModal;
 
-  bool get isShowing => _entry != null;
+  VoidCallback? _remove;
+
+  bool get isShowing => _remove != null;
 
   /// Takes the celebration away; later calls do nothing.
   void dismiss() {
-    final entry = _entry;
-    _entry = null;
-    entry
-      ?..remove()
-      ..dispose();
+    final remove = _remove;
+    _remove = null;
+    remove?.call();
   }
 }
 
 abstract final class CelebrationOverlay {
-  /// Shows [celebration] above everything, as an overlay entry rather than
-  /// a route, so navigation is untouched, and announces its title to screen
+  /// Shows [celebration] above everything and announces its title to screen
   /// readers. An overlay goes after [overlayShowsFor] and a toast after
-  /// [toastShowsFor], or on a tap. One with an action (the Finished badge's
-  /// "View certificate") stays until the learner acts or closes it, so no
-  /// one has to beat a timer to press it; [onAction] runs after it closes.
+  /// [toastShowsFor], or on a tap; both are overlay entries rather than
+  /// routes, so navigation and keyboard focus are untouched. One with an
+  /// action (the Finished badge's "View certificate") is a dialog on the root
+  /// navigator instead: it takes keyboard focus, keeps Tab inside, and stays
+  /// until the learner acts or closes it (Close, Escape or a tap outside), so
+  /// no one has to beat a timer. [onAction] runs after it has closed.
   static CelebrationHandle show(
     BuildContext context,
     Celebration celebration, {
     VoidCallback? onAction,
   }) {
-    final handle = CelebrationHandle._();
-    final entry = OverlayEntry(
-      builder: (_) => switch (celebration.style) {
-        CelebrationStyle.overlay => _OverlayCard(
-            celebration: celebration,
-            onDismiss: handle.dismiss,
-            onAction: onAction,
-          ),
-        CelebrationStyle.toast =>
-          _Toast(celebration: celebration, onDismiss: handle.dismiss),
-      },
-    );
-    handle._entry = entry;
-    Overlay.of(context, rootOverlay: true).insert(entry);
+    final handle = celebration.actionLabel == null
+        ? _insertEntry(context, celebration)
+        : _pushDialog(context, celebration, onAction);
     unawaited(SemanticsService.sendAnnouncement(
       View.of(context),
       celebration.title,
       Directionality.of(context),
     ));
+    return handle;
+  }
+
+  static CelebrationHandle _insertEntry(
+    BuildContext context,
+    Celebration celebration,
+  ) {
+    final handle = CelebrationHandle._(isModal: false);
+    final entry = OverlayEntry(
+      builder: (_) => switch (celebration.style) {
+        CelebrationStyle.overlay =>
+          _OverlayCard(celebration: celebration, onDismiss: handle.dismiss),
+        CelebrationStyle.toast =>
+          _Toast(celebration: celebration, onDismiss: handle.dismiss),
+      },
+    );
+    handle._remove = () => entry
+      ..remove()
+      ..dispose();
+    Overlay.of(context, rootOverlay: true).insert(entry);
+    return handle;
+  }
+
+  static CelebrationHandle _pushDialog(
+    BuildContext context,
+    Celebration celebration,
+    VoidCallback? onAction,
+  ) {
+    final handle = CelebrationHandle._(isModal: true);
+    final route = RawDialogRoute<bool>(
+      barrierDismissible: true,
+      barrierLabel: 'Close',
+      barrierColor: _scrim,
+      traversalEdgeBehavior: TraversalEdgeBehavior.closedLoop,
+      transitionDuration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : _dialogFadeIn,
+      pageBuilder: (_, __, ___) => _WaitingCard(celebration: celebration),
+    );
+    handle._remove = () {
+      if (route.isActive) route.navigator?.removeRoute(route);
+    };
+    unawaited(
+        Navigator.of(context, rootNavigator: true).push(route).then((chose) {
+      handle._remove = null;
+      if (chose ?? false) onAction?.call();
+    }));
     return handle;
   }
 }
@@ -133,21 +172,15 @@ class _SolidCard extends StatelessWidget {
 }
 
 class _OverlayCard extends StatelessWidget {
-  const _OverlayCard({
-    required this.celebration,
-    required this.onDismiss,
-    required this.onAction,
-  });
+  const _OverlayCard({required this.celebration, required this.onDismiss});
 
   final Celebration celebration;
   final VoidCallback onDismiss;
-  final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) {
-    final waits = celebration.actionLabel != null;
-    final card = _AutoDismiss(
-      after: waits ? null : overlayShowsFor,
+    return _AutoDismiss(
+      after: overlayShowsFor,
       onDismiss: onDismiss,
       child: GestureDetector(
         key: const ValueKey('celebration-overlay'),
@@ -156,120 +189,64 @@ class _OverlayCard extends StatelessWidget {
         onTap: onDismiss,
         child: ColoredBox(
           color: _scrim,
-          child: SafeArea(
-            child: Center(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: _cardMaxWidth),
-                  child: _SolidCard(
-                    padding: const EdgeInsets.all(24),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        _CodeyAndTitle(title: celebration.title),
-                        if (celebration.actionLabel case final label?)
-                          _Buttons(
-                            actionLabel: label,
-                            onDismiss: onDismiss,
-                            onAction: onAction,
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
+          child: _CenteredCard(
+            child: _CodeyAndTitle(title: celebration.title),
           ),
         ),
       ),
     );
-    return waits
-        ? _Modal(title: celebration.title, onDismiss: onDismiss, child: card)
-        : card;
   }
 }
 
-/// An overlay that waits for the learner: it names itself as the current
-/// route so screen readers leave the page beneath, takes keyboard focus
-/// (the entry sits in the root overlay, outside the page route's focus scope,
-/// so `autofocus` alone would not), keeps Tab inside, and closes on Escape.
-/// Focus goes back to whatever had it when the overlay goes.
-class _Modal extends StatefulWidget {
-  const _Modal({
-    required this.title,
-    required this.onDismiss,
-    required this.child,
-  });
+/// The waiting celebration's content inside its dialog route. The route
+/// scopes semantics, traps focus and closes on Escape or a tap outside; this
+/// node is the dialog screen readers meet, named by the title.
+class _WaitingCard extends StatelessWidget {
+  const _WaitingCard({required this.celebration});
 
-  final String title;
-  final VoidCallback onDismiss;
-  final Widget child;
-
-  @override
-  State<_Modal> createState() => _ModalState();
-}
-
-class _ModalState extends State<_Modal> {
-  final FocusScopeNode _scope = FocusScopeNode(debugLabel: 'celebration-modal');
-  final FocusNode _firstFocus = FocusNode(debugLabel: 'celebration-action');
-  FocusNode? _previousFocus;
-
-  @override
-  void initState() {
-    super.initState();
-    _previousFocus = FocusManager.instance.primaryFocus;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      _scope.requestFocus(_firstFocus);
-    });
-  }
-
-  @override
-  void dispose() {
-    final previous = _previousFocus;
-    _scope.dispose();
-    _firstFocus.dispose();
-    if (previous != null && previous.context != null) {
-      previous.requestFocus();
-    }
-    super.dispose();
-  }
+  final Celebration celebration;
 
   @override
   Widget build(BuildContext context) {
-    return BlockSemantics(
-        child: Semantics(
-      scopesRoute: true,
+    return Semantics(
+      key: const ValueKey('celebration-overlay'),
+      role: SemanticsRole.dialog,
       namesRoute: true,
+      label: celebration.title,
       explicitChildNodes: true,
-      label: widget.title,
-      child: FocusScope(
-        node: _scope,
-        child: FocusTraversalGroup(
-          child: CallbackShortcuts(
-            bindings: {
-              const SingleActivator(LogicalKeyboardKey.escape): widget.onDismiss
-            },
-            child: _ModalFocus(node: _firstFocus, child: widget.child),
-          ),
+      child: _CenteredCard(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _CodeyAndTitle(title: celebration.title),
+            _Buttons(actionLabel: celebration.actionLabel ?? ''),
+          ],
         ),
       ),
-    ));
+    );
   }
 }
 
-/// Hands the modal's first-focus node down to the action button.
-class _ModalFocus extends InheritedWidget {
-  const _ModalFocus({required this.node, required super.child});
+/// The solid card, centred and at most [_cardMaxWidth] wide.
+class _CenteredCard extends StatelessWidget {
+  const _CenteredCard({required this.child});
 
-  final FocusNode node;
-
-  static FocusNode? maybeOf(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<_ModalFocus>()?.node;
+  final Widget child;
 
   @override
-  bool updateShouldNotify(_ModalFocus old) => node != old.node;
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: _cardMaxWidth),
+            child: _SolidCard(padding: const EdgeInsets.all(24), child: child),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _CodeyAndTitle extends StatelessWidget {
@@ -299,16 +276,12 @@ class _CodeyAndTitle extends StatelessWidget {
   }
 }
 
+/// View certificate (focused first) closes the dialog choosing the action;
+/// Close closes it without.
 class _Buttons extends StatelessWidget {
-  const _Buttons({
-    required this.actionLabel,
-    required this.onDismiss,
-    required this.onAction,
-  });
+  const _Buttons({required this.actionLabel});
 
   final String actionLabel;
-  final VoidCallback onDismiss;
-  final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) {
@@ -318,16 +291,13 @@ class _Buttons extends StatelessWidget {
         const SizedBox(height: 20),
         FilledButton(
           key: const ValueKey('celebration-action'),
-          focusNode: _ModalFocus.maybeOf(context),
-          onPressed: () {
-            onDismiss();
-            onAction?.call();
-          },
+          autofocus: true,
+          onPressed: () => Navigator.of(context).pop(true),
           child: Text(actionLabel),
         ),
         TextButton(
           key: const ValueKey('celebration-close'),
-          onPressed: onDismiss,
+          onPressed: () => Navigator.of(context).pop(false),
           child: const Text('Close'),
         ),
       ],
