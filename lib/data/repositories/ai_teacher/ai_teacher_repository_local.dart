@@ -1,4 +1,5 @@
 import '../../../domain/ai_teacher/grounding.dart';
+import '../../../domain/ai_teacher/tour_grounding.dart';
 import '../../../domain/models/ai_provider.dart';
 import '../../../domain/models/chat.dart';
 import '../../../domain/models/lesson.dart';
@@ -33,6 +34,10 @@ class AiTeacherRepositoryLocal implements AiTeacherRepository {
         context,
         readingKey: await _readingKey(context.language),
       );
+
+  @override
+  Future<Grounding> groundTour(TourAskContext context) async =>
+      buildTourGrounding(context);
 
   /// The `<language>-reading-key` guide, or the language's first guide.
   /// No guide only means a smaller prompt.

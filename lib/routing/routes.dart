@@ -13,6 +13,8 @@ abstract final class Routes {
   static const String teacher = '/teacher';
   static const String tutorSessionSegment = 'session/:lessonId';
   static const String extraCredit = '/extra-credit';
+  static const String projectSegment = 'project/:projectId';
+  static const String tourSegment = 'tour';
   static const String resources = '/resources';
   static const String settings = '/settings';
   static const String recent = '/recent';
@@ -57,4 +59,10 @@ abstract final class Routes {
   static String tutorSession(String lessonId) => '$teacher/session/$lessonId';
 
   static String guide(String guideId) => '$library/$guideId';
+
+  /// An Extra credit project's page, inside the Extra credit tab.
+  static String project(String projectId) => '$extraCredit/project/$projectId';
+
+  /// The guided tour of a project.
+  static String tour(String projectId) => '${project(projectId)}/tour';
 }

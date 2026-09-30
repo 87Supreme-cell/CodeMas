@@ -8,9 +8,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:reading_good_code/domain/models/language_profile.dart';
 import 'package:reading_good_code/domain/models/lesson.dart';
 import 'package:reading_good_code/domain/models/library_guide.dart';
+import 'package:reading_good_code/domain/models/project.dart';
 import 'package:reading_good_code/domain/models/quiz.dart';
 import 'package:reading_good_code/domain/models/schema_version.dart';
 import 'package:reading_good_code/domain/models/teacher_notes.dart';
+import 'package:reading_good_code/domain/project_check.dart';
 import 'package:reading_good_code/domain/teacher_notes_check.dart';
 
 Map<String, Map<String, Object?>> _readDirectory(String path) => {
@@ -241,6 +243,57 @@ void main() {
     test('the teacher folder is listed as an asset in pubspec.yaml', () {
       expect(File('pubspec.yaml').readAsStringSync(),
           contains('- content/teacher/'));
+    });
+  });
+
+  group('projects', () {
+    // Optional: the folder may hold no JSON files (tests use the fixture
+    // project, never these). Read as text, so a file that isn't valid JSON
+    // fails its own check by path.
+    final projectFiles = Directory('content/projects').existsSync()
+        ? [
+            for (final file in Directory('content/projects')
+                .listSync()
+                .whereType<File>()
+                .where((f) => f.path.endsWith('.json')))
+              file,
+          ]
+        : const <File>[];
+
+    test('each file is named after its id and passes checkProject', () {
+      for (final file in projectFiles) {
+        final fileName = file.uri.pathSegments.last.replaceAll('.json', '');
+        final path = 'content/projects/$fileName.json';
+        try {
+          final project = Project.fromJson(
+              jsonDecode(file.readAsStringSync()) as Map<String, Object?>);
+          expect(project.id, fileName, reason: path);
+          expect(checkProject(project), isEmpty, reason: path);
+        } on TestFailure {
+          rethrow;
+        } on Object catch (error) {
+          fail('$path: $error');
+        }
+      }
+    });
+
+    test('the projects folder exists and is listed in pubspec.yaml', () {
+      expect(Directory('content/projects').existsSync(), isTrue);
+      expect(File('pubspec.yaml').readAsStringSync(),
+          contains('- content/projects/'));
+    });
+
+    test('only project files use schemaVersion $projectsSinceVersion', () {
+      final others = [
+        ...lessonJson.values,
+        ...quizJson.values,
+        ..._readDirectory('content/languages').values,
+        ..._readGuides().values,
+        ..._readDirectory('content/teacher').values,
+      ];
+      for (final json in others) {
+        expect(json['schemaVersion'], lessThan(projectsSinceVersion));
+      }
     });
   });
 }

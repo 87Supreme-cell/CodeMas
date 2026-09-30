@@ -3,9 +3,14 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../domain/models/lesson.dart';
-import '../ui/coming_next/widgets/coming_next_screen.dart';
 import '../ui/core/view_model_scope.dart';
 import '../ui/core/view_models/session_viewmodel.dart';
+import '../ui/extra_credit/view_models/extra_credit_viewmodel.dart';
+import '../ui/extra_credit/view_models/project_viewmodel.dart';
+import '../ui/extra_credit/view_models/tour_viewmodel.dart';
+import '../ui/extra_credit/widgets/extra_credit_screen.dart';
+import '../ui/extra_credit/widgets/project_screen.dart';
+import '../ui/extra_credit/widgets/tour_screen.dart';
 import '../ui/home/view_models/home_viewmodel.dart';
 import '../ui/home/widgets/home_screen.dart';
 import '../ui/language_profile/view_models/language_profile_viewmodel.dart';
@@ -146,6 +151,8 @@ GoRouter buildRouter({required SessionViewModel session}) => GoRouter(
             create: (context) => ProgressViewModel(
               lessonRepository: context.read(),
               progressRepository: context.read(),
+              projectRepository: context.read(),
+              tourProgressRepository: context.read(),
               language: session.language,
             ),
             builder: (context, viewModel) => ProgressScreen(
@@ -286,7 +293,50 @@ GoRouter buildRouter({required SessionViewModel session}) => GoRouter(
               routes: [
                 GoRoute(
                   path: Routes.extraCredit,
-                  builder: (context, state) => extraCreditComingNext,
+                  builder: (context, state) => scopedScreen(
+                    state,
+                    create: (context) => ExtraCreditViewModel(
+                      projectRepository: context.read(),
+                      tourProgressRepository: context.read(),
+                      focus: session.language,
+                    ),
+                    builder: (context, viewModel) => ExtraCreditScreen(
+                      viewModel: viewModel,
+                    ),
+                  ),
+                  routes: [
+                    GoRoute(
+                      path: Routes.projectSegment,
+                      builder: (context, state) => scopedScreen(
+                        state,
+                        create: (context) => ProjectViewModel(
+                          projectId: state.pathParameters['projectId']!,
+                          projectRepository: context.read(),
+                          tourProgressRepository: context.read(),
+                        ),
+                        builder: (context, viewModel) => ProjectScreen(
+                          viewModel: viewModel,
+                        ),
+                      ),
+                      routes: [
+                        GoRoute(
+                          path: Routes.tourSegment,
+                          builder: (context, state) => scopedScreen(
+                            state,
+                            create: (context) => TourViewModel(
+                              projectId: state.pathParameters['projectId']!,
+                              projectRepository: context.read(),
+                              tourProgressRepository: context.read(),
+                              aiTeacherRepository: context.read(),
+                            ),
+                            builder: (context, viewModel) => TourScreen(
+                              viewModel: viewModel,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ],
             ),

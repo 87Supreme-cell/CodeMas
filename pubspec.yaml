@@ -28,6 +28,7 @@ flutter:
     - content/quizzes/
     - content/languages/
     - content/teacher/
+    - content/projects/
     - content/library/csharp/
     - content/library/dart/
     - content/library/html/

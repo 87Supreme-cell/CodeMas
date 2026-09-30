@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart';
 
 import '../../../data/repositories/lesson/lesson_repository.dart';
 import '../../../data/repositories/progress/progress_repository.dart';
+import '../../../data/repositories/project/project_repository.dart';
+import '../../../data/repositories/tour_progress/tour_progress_repository.dart';
 import '../../../domain/models/lesson.dart';
 import '../../../domain/models/progress.dart';
 import '../../../domain/models/progress_report.dart';
@@ -14,14 +16,20 @@ class ProgressViewModel extends ChangeNotifier {
   ProgressViewModel({
     required LessonRepository lessonRepository,
     required ProgressRepository progressRepository,
+    ProjectRepository? projectRepository,
+    TourProgressRepository? tourProgressRepository,
     this.language,
   })  : _lessonRepository = lessonRepository,
-        _progressRepository = progressRepository {
+        _progressRepository = progressRepository,
+        _projectRepository = projectRepository,
+        _tourProgressRepository = tourProgressRepository {
     load = Command0(_load)..execute();
   }
 
   final LessonRepository _lessonRepository;
   final ProgressRepository _progressRepository;
+  final ProjectRepository? _projectRepository;
+  final TourProgressRepository? _tourProgressRepository;
 
   /// The chosen language, if any. Without one, only "All languages" shows.
   final CodeLanguage? language;
@@ -31,6 +39,15 @@ class ProgressViewModel extends ChangeNotifier {
   List<Lesson> _lessons = const [];
   Map<String, Progress> _progress = const {};
   Map<String, int> _questionCounts = const {};
+
+  int _projectCount = 0;
+  int _projectsToured = 0;
+
+  /// Extra credit projects; 0 when they can't be read.
+  int get projectCount => _projectCount;
+
+  /// Projects whose tour has been finished at least once.
+  int get projectsToured => _projectsToured;
 
   bool _showAll = false;
 
@@ -68,7 +85,24 @@ class ProgressViewModel extends ChangeNotifier {
     _lessons = lessons;
     _progress = await loadLessonProgress(_progressRepository, lessons);
     _questionCounts = Map.unmodifiable(questionCounts);
+    await _loadProjects();
     notifyListeners();
     return const Result.ok(null);
+  }
+
+  /// Projects are a side line here: if either repository fails, the
+  /// "Projects toured" line is hidden ([projectCount] stays 0) and the
+  /// rest of the page is unaffected.
+  Future<void> _loadProjects() async {
+    final projects = _projectRepository;
+    final tours = _tourProgressRepository;
+    if (projects == null || tours == null) return;
+    if (await projects.getProjects() case Ok(value: final all)) {
+      if (await tours.finishedProjectIds() case Ok(value: final finished)) {
+        _projectCount = all.length;
+        _projectsToured =
+            all.where((project) => finished.contains(project.id)).length;
+      }
+    }
   }
 }

@@ -8,7 +8,7 @@ Bump `schemaVersion` when a change is approved.
 
 ## Versions
 
-The app reads `schemaVersion` 1 to 5.
+The app reads `schemaVersion` 1 to 6.
 
 | Version | Change |
 |---|---|
@@ -17,6 +17,7 @@ The app reads `schemaVersion` 1 to 5.
 | 3 | Adds language profiles, library guides and the csharp, html and json code languages (approved 2026-09-27) |
 | 4 | Adds teacher notes, one file per lesson (approved 2026-09-28) |
 | 5 | Adds `findMistake` lesson sections (approved 2026-09-29) |
+| 6 | Adds projects for Extra credit tours; only project files use it (approved 2026-09-29) |
 
 ## Lesson
 
@@ -226,6 +227,83 @@ Graph rules:
   main-path step within 4 `next` hops.
 - 8–16 main-path steps, at least 2 of them `ask` steps.
 
+## Projects
+
+File: `content/projects/<id>.json`, one per project, for the Extra credit
+tab. The folder may hold no JSON files (it keeps a `.gitkeep`) and must be
+listed under `assets` in `pubspec.yaml`. `Project.fromJson`
+(`lib/domain/models/project.dart`) enforces the shapes and `checkProject`
+(`lib/domain/project_check.dart`) the rules below; the contract test runs
+both, offline. `tool/verify_projects.dart` (CI) fetches every file at the
+pinned commit and checks the rest: the licence file, line ranges, the
+400-line limit, TypeScript imports and every run stop's output.
+
+| Field | Type | Rules |
+|---|---|---|
+| `schemaVersion` | int | `6` |
+| `id` | string | kebab-case, unique, equals the file name |
+| `title` | string | non-empty |
+| `summary` | string | non-empty, one sentence |
+| `language` | `"python"` \| `"typescript"` \| `"sql"` | |
+| `repo` | string | `<owner>/<repo>` on GitHub |
+| `commit` | string | the pinned commit, a 40-character lowercase SHA |
+| `licence` | `"MIT"` \| `"ISC"` \| `"BSD-2-Clause"` \| `"BSD-3-Clause"` | no Apache-2.0, no copyleft |
+| `licenceFile` | string | the licence file's path in the repo. CI: its first line is `MIT License`, `ISC License`, `BSD 2-Clause License` or `BSD 3-Clause License` to match `licence`, and it contains `copyright` exactly |
+| `copyright` | string | the copyright line, as the licence file has it |
+| `excerpt` | string? | set when the files are an excerpt of a larger project, and says so |
+| `files` | string[] | paths in the repo, fetched from `https://cdn.jsdelivr.net/gh/<repo>@<commit>/<path>` when a learner opens the project; each listed once, and each ends in `.py`, `.ts` or `.sql` to match `language` |
+| `driver` | Driver? | a file written for the tour |
+| `tour` | Stop[] | 6–10 stops, at least one `predict` and one `run` |
+
+Size: at most 7 paths counting the driver (under 8 files) and at most 400
+lines in all, driver included (CI). Python uses the standard library only
+(CI runs plain `python3`); TypeScript imports only relative paths (CI);
+SQL is schema, seed data and queries.
+
+Every path — in `files`, the driver's `path`, and every stop's `file` and
+run `files` — must be a plain relative path: no `.` or `..` segment, no
+empty segment (so no leading or doubled `/`), and none of `\`, `?`, `#`,
+`%` or whitespace. These paths are dropped into a jsDelivr URL, so an
+unsafe one would build a broken or unintended URL.
+
+Driver: `path` (not one of `files`; same extension rule) and `source` (at
+most 20 lines). It is bundled, never fetched; the app labels it "Written
+for this tour", and it is covered by this repo's licence, not the
+project's.
+
+### Stop
+
+| Field | Type | Rules |
+|---|---|---|
+| `id` | string | `<projectId>.<slug>`, slug kebab-case, unique in the tour; the AI teacher cites this |
+| `kind` | `"read"` \| `"predict"` \| `"run"` | |
+| `title` | string | non-empty |
+| `file` | string | one of `files` or the driver's `path` |
+| `lines` | int[2] | 1-based, inclusive, start ≤ end, within the file as the code card counts lines (trailing blank lines dropped) |
+| `explanation` | string | what these lines do, plain text |
+| `question` | Question | predict stops only |
+| `run` | Run | run stops only |
+| `help` | SectionHelp | the [SectionHelp](#sectionhelp) shape with `sectionId` equal to the stop `id` and `walkthrough` empty. Predict and run stops: 2–3 hints, from a nudge to nearly the answer; read stops: 0–3 hints. 0–3 mistakes, 2–4 questions |
+
+Question: `prompt` (non-empty), `choices` (2–4 of `{id, text, why}`; ids
+unique; every `why` non-empty: why it is right, or why it is tempting but
+wrong) and `correctChoiceId` (one of the choice ids).
+
+Run: `prompt` (non-empty: what to predict), `files` (each one of `files`
+or the driver's `path`, listed once, in run order; the last is the entry
+point) and `expectedOutput` (exact stdout, verified by CI). How CI runs
+it, with the lesson snippet runners:
+
+- python: every run file except the entry is written at its path
+  relative to the entry's folder, and the entry runs as `main.py` with
+  `python3`. Every run file is in the entry's folder or below it.
+- typescript: the same, with the entry run as `main.ts` by
+  `npx --yes tsx` (Node 22), so the files compile together with the
+  driver. Same folder rule.
+- sql: the run files are joined in order with one newline between them
+  and fed to `sqlite3 -batch -bail :memory:` (`|` between columns, no
+  header row).
+
 ## Progress
 
 Stored on the device only (never in `content/`), one record per lesson.
@@ -247,3 +325,12 @@ recent lessons, a list of up to five resume points, newest first, one per
 lesson (`lessonId`, `sectionId`, `updatedAt` as ISO-8601 UTC). The first one
 is where the Continue card resumes. A single resume point saved by an older
 build is read as a one-entry list until the next save replaces it.
+
+## Tour progress
+
+Stored on the device only, one record per project under `tour.<projectId>`:
+`attempt` (the tour in progress, or `null`: `stopIndex`, `answers` by stop
+id as `{isRight, points, choiceId?}`, `revealed` run stop ids, `helpUsed`
+by stop id), `bestScore` (int?), `finished` (bool: finished at least once)
+and `budget` (`{uses, since}` with `since` ISO-8601 UTC, or `null` for a
+full budget).

@@ -5,8 +5,10 @@ import 'package:flutter/foundation.dart';
 import '../../../data/repositories/ai_teacher/ai_teacher_repository.dart';
 import '../../../domain/ai_teacher/answer_parser.dart';
 import '../../../domain/ai_teacher/grounding.dart';
+import '../../../domain/ai_teacher/tour_grounding.dart';
 import '../../../domain/models/ai_provider.dart';
 import '../../../domain/models/chat.dart';
+import 'help_gate.dart';
 
 /// One question and the answer so far.
 class ChatExchange {
@@ -46,16 +48,27 @@ class ChatExchange {
 /// The learner's own questions about one section, for as long as the
 /// Ask the teacher sheet is open.
 class AskViewModel extends ChangeNotifier {
+  /// Questions about a lesson section.
   AskViewModel({
     required AiTeacherRepository repository,
     required AskContext context,
-  })  : _repository = repository,
-        _context = context;
+    HelpGate? gate,
+  }) : this._(repository, () => repository.ground(context), gate);
+
+  /// Questions about a tour stop.
+  AskViewModel.forTour({
+    required AiTeacherRepository repository,
+    required TourAskContext context,
+    HelpGate? gate,
+  }) : this._(repository, () => repository.groundTour(context), gate);
+
+  AskViewModel._(this._repository, this._ground, this._gate);
 
   static const int maxQuestions = 10;
 
   final AiTeacherRepository _repository;
-  final AskContext _context;
+  final Future<Grounding> Function() _ground;
+  final HelpGate? _gate;
 
   Grounding? _grounding;
   List<ChatExchange> _exchanges = const [];
@@ -77,7 +90,10 @@ class AskViewModel extends ChangeNotifier {
 
   bool get isFull => _exchanges.length >= maxQuestions;
 
-  bool get canAsk => isSetUp && !isAnswering && !isFull;
+  /// The tour's help budget is spent for this stop.
+  bool get isLocked => _gate?.isLocked ?? false;
+
+  bool get canAsk => isSetUp && !isAnswering && !isFull && !isLocked;
 
   ParsedAnswer parsed(ChatExchange exchange) =>
       parseAnswer(exchange.answer, _grounding?.citable ?? const {});
@@ -85,6 +101,7 @@ class AskViewModel extends ChangeNotifier {
   Future<void> ask(String question) async {
     final text = question.trim();
     if (text.isEmpty || !canAsk) return;
+    if (_gate case final gate? when !gate.trySpend()) return;
     final turns = [..._history(), ChatTurn(ChatRole.user, text)];
     _exchanges =
         List.unmodifiable([..._exchanges, ChatExchange(question: text)]);
@@ -93,7 +110,7 @@ class AskViewModel extends ChangeNotifier {
     notifyListeners();
     final Grounding grounding;
     try {
-      grounding = _grounding ??= await _repository.ground(_context);
+      grounding = _grounding ??= await _ground();
     } on Object catch (error) {
       if (_isCurrent(generation)) {
         _fail(BadResponse('could not prepare the lesson: $error'));

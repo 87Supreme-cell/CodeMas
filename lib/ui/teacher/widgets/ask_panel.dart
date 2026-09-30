@@ -80,6 +80,7 @@ class _AskPanelState extends State<AskPanel> {
                   _InputRow(
                     controller: _question,
                     isAnswering: viewModel.isAnswering,
+                    isLocked: viewModel.isLocked,
                     onSend: _send,
                     onStop: viewModel.stop,
                   ),
@@ -122,12 +123,14 @@ class _InputRow extends StatelessWidget {
   const _InputRow({
     required this.controller,
     required this.isAnswering,
+    required this.isLocked,
     required this.onSend,
     required this.onStop,
   });
 
   final TextEditingController controller;
   final bool isAnswering;
+  final bool isLocked;
   final VoidCallback onSend;
   final VoidCallback onStop;
 
@@ -138,7 +141,7 @@ class _InputRow extends StatelessWidget {
             child: TextField(
               key: const ValueKey('ask-input'),
               controller: controller,
-              enabled: !isAnswering,
+              enabled: !isAnswering && !isLocked,
               minLines: 1,
               maxLines: 4,
               textInputAction: TextInputAction.send,
@@ -159,7 +162,7 @@ class _InputRow extends StatelessWidget {
             IconButton(
               key: const ValueKey('ask-send'),
               tooltip: 'Send',
-              onPressed: onSend,
+              onPressed: isLocked ? null : onSend,
               icon: const Icon(Icons.send),
             ),
         ],

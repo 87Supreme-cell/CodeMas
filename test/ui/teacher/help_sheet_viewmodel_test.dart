@@ -3,6 +3,7 @@ import 'package:reading_good_code/domain/models/lesson.dart';
 import 'package:reading_good_code/domain/models/teacher_notes.dart';
 import 'package:reading_good_code/ui/teacher/view_models/help_sheet_viewmodel.dart';
 
+import '../../testing/tour_fakes.dart';
 import 'demo_help.dart';
 
 HelpSheetViewModel _viewModel() =>
@@ -75,5 +76,42 @@ void main() {
     expect(viewModel.sourceLines, isEmpty);
     expect(viewModel.hasWalkthrough, isFalse);
     expect(viewModel.currentWalkthrough, isNull);
+  });
+
+  group('with a help gate', () {
+    test('limited: no hint to begin with, and each one uses the budget', () {
+      final gate = FakeHelpGate();
+      final viewModel =
+          HelpSheetViewModel(section: demoSection, help: demoHelp, gate: gate);
+      expect(viewModel.isLimited, isTrue);
+      expect(viewModel.visibleHints, isEmpty);
+
+      viewModel.showAnotherHint();
+
+      expect(viewModel.visibleHints, ['Nudge.']);
+      expect(gate.usesLeft, 2);
+    });
+
+    test('locked: no more hints', () {
+      final viewModel = HelpSheetViewModel(
+        section: demoSection,
+        help: demoHelp,
+        gate: FakeHelpGate(usesLeft: 0),
+      );
+      expect(viewModel.canShowHint, isFalse);
+
+      viewModel.showAnotherHint();
+
+      expect(viewModel.visibleHints, isEmpty);
+    });
+
+    test('not limited: free help, as in a lesson', () {
+      final gate = FakeHelpGate(isLimited: false);
+      final viewModel =
+          HelpSheetViewModel(section: demoSection, help: demoHelp, gate: gate)
+            ..showAnotherHint();
+      expect(viewModel.visibleHints, ['Nudge.', 'Closer.']);
+      expect(gate.spent, 0);
+    });
   });
 }

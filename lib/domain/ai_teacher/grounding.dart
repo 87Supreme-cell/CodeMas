@@ -42,13 +42,15 @@ class AskContext {
   final bool roundAnswered;
 }
 
-/// Something an answer may cite: a lesson section or a Library section.
+/// Something an answer may cite: a lesson section, a Library section or a
+/// tour stop.
 class CitationTarget {
   const CitationTarget({
     required this.id,
     required this.title,
     this.lessonId,
     this.guideId,
+    this.projectId,
   });
 
   final String id;
@@ -59,6 +61,9 @@ class CitationTarget {
 
   /// Set for a Library guide section.
   final String? guideId;
+
+  /// Set for a tour stop.
+  final String? projectId;
 }
 
 /// The system prompt for one question, and the ids it made citable.

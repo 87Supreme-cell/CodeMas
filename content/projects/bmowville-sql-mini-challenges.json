@@ -1,0 +1,399 @@
+{
+  "schemaVersion": 6,
+  "id": "bmowville-sql-mini-challenges",
+  "title": "Three SQL mini challenges",
+  "summary": "Small, real analytics queries: grouping passengers, ranking customers and spotting repeat buyers.",
+  "language": "sql",
+  "repo": "Bmowville/sql-mini-challenges",
+  "commit": "93bde820e8bbbd9e3602ed5365ebcd113b5f5d29",
+  "licence": "MIT",
+  "licenceFile": "LICENSE",
+  "copyright": "Copyright (c) 2026 Bryan Mowrey",
+  "excerpt": "Three of the repo's 40 challenge folders, each with its own table and one query.",
+  "files": [
+    "challenges/001_passenger_survival/schema.sql",
+    "challenges/001_passenger_survival/solution.sql",
+    "challenges/002_top_customers/schema.sql",
+    "challenges/002_top_customers/solution.sql",
+    "challenges/003_customer_retention/schema.sql",
+    "challenges/003_customer_retention/solution.sql"
+  ],
+  "tour": [
+    {
+      "id": "bmowville-sql-mini-challenges.passengers-table",
+      "kind": "read",
+      "title": "The passengers table",
+      "file": "challenges/001_passenger_survival/schema.sql",
+      "lines": [
+        5,
+        11
+      ],
+      "explanation": "Each passenger is one row with five columns. passenger_class holds 1, 2 or 3, and survived holds 0 or 1, as the comments say. age is REAL, a number that may have a fraction.",
+      "help": {
+        "sectionId": "bmowville-sql-mini-challenges.passengers-table",
+        "hints": [],
+        "walkthrough": [],
+        "mistakes": [],
+        "questions": [
+          {
+            "question": "Why store survived as 0 or 1 instead of yes or no?",
+            "answer": "Numbers can be averaged: the average of the 0s and 1s in a group is the share who survived."
+          },
+          {
+            "question": "What does NOT NULL do?",
+            "answer": "It refuses a row with no value in that column; age has no NOT NULL, so it may be missing."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bmowville-sql-mini-challenges.passengers-rows",
+      "kind": "read",
+      "title": "Eight passengers in one INSERT",
+      "file": "challenges/001_passenger_survival/schema.sql",
+      "lines": [
+        13,
+        21
+      ],
+      "explanation": "One INSERT names the columns once, then lists eight rows, each in brackets and separated by commas, with a semicolon after the last. The values in each row go into the columns in the order they were named. Rows 1 to 4 are women who all survived; rows 5 to 8 are men who did not.",
+      "help": {
+        "sectionId": "bmowville-sql-mini-challenges.passengers-rows",
+        "hints": [],
+        "walkthrough": [],
+        "mistakes": [
+          {
+            "mistake": "Thinking the values fill the columns in the table's own order.",
+            "why": "They fill the columns named on line 13, in that order. Here the two orders happen to be the same."
+          }
+        ],
+        "questions": [
+          {
+            "question": "Why name the columns when they match the table anyway?",
+            "answer": "It makes the INSERT say exactly where each value goes, so it still works if someone adds or reorders columns in the table later."
+          },
+          {
+            "question": "What is DROP TABLE IF EXISTS on line 3 for?",
+            "answer": "It removes an old passengers table first, so the file can run again on the same database without a \"table already exists\" error."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bmowville-sql-mini-challenges.survival-groups",
+      "kind": "predict",
+      "title": "One row per group",
+      "file": "challenges/001_passenger_survival/solution.sql",
+      "lines": [
+        3,
+        11
+      ],
+      "explanation": "GROUP BY puts together every passenger with the same sex and class, and each aggregate (COUNT, AVG) is worked out once per group.",
+      "question": {
+        "prompt": "The table has 8 passengers: women in classes 1, 1, 2 and 3, men in classes 1, 2, 3 and 3. How many rows does the query print?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "2",
+            "why": "That would be GROUP BY sex alone. Grouping by class too splits each sex into its classes."
+          },
+          {
+            "id": "b",
+            "text": "6",
+            "why": "Right: there is one row for each sex and class pair that has passengers, and every one of the 6 pairs has at least one."
+          },
+          {
+            "id": "c",
+            "text": "8",
+            "why": "That is one row per passenger. GROUP BY merges the passengers who share a sex and class."
+          },
+          {
+            "id": "d",
+            "text": "3",
+            "why": "That would be GROUP BY passenger_class alone, with both sexes mixed in each row."
+          }
+        ],
+        "correctChoiceId": "b"
+      },
+      "help": {
+        "sectionId": "bmowville-sql-mini-challenges.survival-groups",
+        "hints": [
+          "GROUP BY has two columns, so a group is a pair: a sex and a class.",
+          "List the pairs the passengers make and cross out repeats.",
+          "Women make (female, 1), (female, 2) and (female, 3); men make three pairs too."
+        ],
+        "walkthrough": [],
+        "mistakes": [
+          {
+            "mistake": "Counting rows before grouping.",
+            "why": "The query prints one row per group, not per passenger."
+          }
+        ],
+        "questions": [
+          {
+            "question": "Why is ORDER BY needed?",
+            "answer": "Without it SQL may return groups in any order; ORDER BY makes the output the same every time."
+          },
+          {
+            "question": "Can I select a column that isn't grouped?",
+            "answer": "Only inside an aggregate like COUNT or AVG; otherwise each group would have several values to choose from."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bmowville-sql-mini-challenges.survival-run",
+      "kind": "run",
+      "title": "Survival by sex and class",
+      "file": "challenges/001_passenger_survival/solution.sql",
+      "lines": [
+        3,
+        11
+      ],
+      "explanation": "The schema file creates and fills the table, then the query runs. sqlite3 prints one line per row with | between the columns and no header row.",
+      "run": {
+        "prompt": "What does the first line say? Try the whole output: sex, class, count, average age and survival rate.",
+        "files": [
+          "challenges/001_passenger_survival/schema.sql",
+          "challenges/001_passenger_survival/solution.sql"
+        ],
+        "expectedOutput": "female|1|2|32.0|100.0\nfemale|2|1|28.0|100.0\nfemale|3|1|20.0|100.0\nmale|1|1|42.0|0.0\nmale|2|1|30.0|0.0\nmale|3|2|26.0|0.0\n"
+      },
+      "help": {
+        "sectionId": "bmowville-sql-mini-challenges.survival-run",
+        "hints": [
+          "ORDER BY sex, passenger_class puts female first, then class 1, 2, 3.",
+          "The two first-class women are 29 and 35, so their average age is 32.",
+          "All four women survived and no man did, so the last column is 100.0 or 0.0."
+        ],
+        "walkthrough": [],
+        "mistakes": [],
+        "questions": [
+          {
+            "question": "Why 32.0 and not 32 or 32.00?",
+            "answer": "ROUND returns a REAL, and sqlite3 prints a REAL with at least one decimal but no trailing zeros."
+          },
+          {
+            "question": "Why 100.0 * AVG(survived)?",
+            "answer": "AVG of 0s and 1s is a fraction between 0 and 1; times 100.0 makes it a percentage."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bmowville-sql-mini-challenges.orders-table",
+      "kind": "read",
+      "title": "An orders table",
+      "file": "challenges/002_top_customers/schema.sql",
+      "lines": [
+        5,
+        10
+      ],
+      "explanation": "The second challenge has its own table: one row per order, not per customer. customer_id is text like 'C001', and the same customer can appear on several rows. Line 13 starts its eight orders: C001, C002 and C003 order twice each, and C004 and C005 once. Whole file shows them all.",
+      "help": {
+        "sectionId": "bmowville-sql-mini-challenges.orders-table",
+        "hints": [],
+        "walkthrough": [],
+        "mistakes": [
+          {
+            "mistake": "Reading each row as one customer.",
+            "why": "Each row is one order. To get one row per customer, a query has to group the orders."
+          }
+        ],
+        "questions": [
+          {
+            "question": "Why is order_date TEXT and not a date type?",
+            "answer": "SQLite has no separate date type. A date written as YYYY-MM-DD sorts in date order as text, and SQLite's date functions can read it."
+          },
+          {
+            "question": "Why is order_id the PRIMARY KEY and not customer_id?",
+            "answer": "A primary key must be different on every row. customer_id repeats, and order_id never does."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bmowville-sql-mini-challenges.top-customers",
+      "kind": "predict",
+      "title": "Ranking the totals",
+      "file": "challenges/002_top_customers/solution.sql",
+      "lines": [
+        10,
+        16
+      ],
+      "explanation": "The query works in named steps. WITH ... AS gives each step a name: customer_totals adds up each customer's orders, and ranked, shown here, numbers those totals. DENSE_RANK() OVER (ORDER BY total_spend_usd DESC) gives the biggest total rank 1, the next rank 2, and so on.",
+      "question": {
+        "prompt": "customer_totals gives C001 99.75, C002 135.0, C003 90.0, C004 300.0 and C005 55.0. Which customer gets spend_rank 3?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "C001",
+            "why": "Right: sorted from biggest, the totals go 300.0, 135.0, then 99.75, which is C001's."
+          },
+          {
+            "id": "b",
+            "text": "C003",
+            "why": "C003's 90.0 is less than C001's 99.75, so C003 comes fourth."
+          },
+          {
+            "id": "c",
+            "text": "C002",
+            "why": "135.0 is the second biggest total, so C002 gets rank 2."
+          },
+          {
+            "id": "d",
+            "text": "C005",
+            "why": "C005 has the smallest total. With DESC the biggest comes first, so C005 comes last, at rank 5."
+          }
+        ],
+        "correctChoiceId": "a"
+      },
+      "help": {
+        "sectionId": "bmowville-sql-mini-challenges.top-customers",
+        "hints": [
+          "DESC means the biggest total comes first and gets rank 1.",
+          "Sort the five totals from biggest to smallest.",
+          "300.0 is rank 1 and 135.0 is rank 2. Which total comes next?"
+        ],
+        "walkthrough": [],
+        "mistakes": [
+          {
+            "mistake": "Ranking smallest first.",
+            "why": "DESC puts the biggest total first, so rank 1 is the top spender."
+          }
+        ],
+        "questions": [
+          {
+            "question": "What is the difference between DENSE_RANK and RANK?",
+            "answer": "Tied rows get the same rank with both. After a tie, RANK skips numbers (1, 1, 3) and DENSE_RANK doesn't (1, 1, 2)."
+          },
+          {
+            "question": "Why rank in a second step instead of in customer_totals?",
+            "answer": "One SELECT could do both, ranking by SUM(amount_usd) directly. Two named steps keep each one to a single job, so the query reads top to bottom: add up, then rank, then filter."
+          },
+          {
+            "question": "Why not filter with WHERE spend_rank <= 3 right here?",
+            "answer": "WHERE runs before window functions like DENSE_RANK, so spend_rank doesn't exist yet at that point. The last SELECT, which reads from ranked, can filter on it."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bmowville-sql-mini-challenges.top-customers-run",
+      "kind": "run",
+      "title": "The top three",
+      "file": "challenges/002_top_customers/solution.sql",
+      "lines": [
+        3,
+        23
+      ],
+      "explanation": "The schema file creates and fills orders, then the whole query runs: customer_totals adds up each customer's orders, ranked numbers the totals, and the last SELECT keeps ranks 1 to 3, top first.",
+      "run": {
+        "prompt": "What are the three lines? Each one is a customer, their total and their rank.",
+        "files": [
+          "challenges/002_top_customers/schema.sql",
+          "challenges/002_top_customers/solution.sql"
+        ],
+        "expectedOutput": "C004|300.0|1\nC002|135.0|2\nC001|99.75|3\n"
+      },
+      "help": {
+        "sectionId": "bmowville-sql-mini-challenges.top-customers-run",
+        "hints": [
+          "customer_totals adds up each customer's orders: C001's are 24.50 and 75.25.",
+          "WHERE spend_rank <= 3 keeps ranks 1 to 3, and ORDER BY spend_rank lists them from rank 1 down.",
+          "sqlite3 prints 300.0, not 300.00: a REAL gets at least one decimal but no trailing zeros."
+        ],
+        "walkthrough": [],
+        "mistakes": [],
+        "questions": [
+          {
+            "question": "Why is C003 missing?",
+            "answer": "Its total is 90.0, rank 4, so WHERE spend_rank <= 3 drops it."
+          },
+          {
+            "question": "Why ORDER BY spend_rank, customer_id and not just spend_rank?",
+            "answer": "Tied customers would share a rank. customer_id then puts them in a fixed order, so the output is the same every time."
+          },
+          {
+            "question": "Why ROUND(SUM(amount_usd), 2)?",
+            "answer": "Adding REALs can leave a tiny error far after the decimal point. Rounding to 2 places keeps the total in cents."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bmowville-sql-mini-challenges.retention-lag",
+      "kind": "read",
+      "title": "Looking at the month before",
+      "file": "challenges/003_customer_retention/solution.sql",
+      "lines": [
+        14,
+        22
+      ],
+      "explanation": "The first step, monthly_orders (lines 4 to 13), turns the orders into one row per customer per month. It keeps the month as text (ym, like 2024-03) and as a number (ym_idx, the year times 12 plus the month). Here, LAG(ym) OVER (PARTITION BY customer_id ORDER BY ym_idx) gives each row the month of the row before it for the same customer. A customer's first month has no row before it, so LAG gives NULL there.",
+      "help": {
+        "sectionId": "bmowville-sql-mini-challenges.retention-lag",
+        "hints": [],
+        "walkthrough": [],
+        "mistakes": [
+          {
+            "mistake": "Thinking LAG looks at the previous order.",
+            "why": "It looks at the previous row of monthly_orders, which already has one row per customer per month, so two orders in one month count once."
+          }
+        ],
+        "questions": [
+          {
+            "question": "Why PARTITION BY customer_id?",
+            "answer": "It keeps each customer's rows separate. Without it, LAG would take the previous row of any customer and could pair one customer's month with another's."
+          },
+          {
+            "question": "Why keep ym_idx as well as ym?",
+            "answer": "ym is text, so it can't be subtracted. ym_idx is a number, so a difference of 1 means the next month, even from December to January."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bmowville-sql-mini-challenges.retention-run",
+      "kind": "run",
+      "title": "Back-to-back months",
+      "file": "challenges/003_customer_retention/solution.sql",
+      "lines": [
+        4,
+        30
+      ],
+      "explanation": "This challenge's schema file makes its own orders table, with whole-number customer ids, and then the query runs. The last SELECT keeps the rows whose previous month is exactly one month earlier, and prints the customer, that month and this one.",
+      "run": {
+        "prompt": "In 2024, customer 101 ordered in January, February and April; 102 in January and March; 103 in February, March and April; 104 in January and February; 105 in March. Which customers ordered in back-to-back months? Each line is a customer, the earlier month and the later one.",
+        "files": [
+          "challenges/003_customer_retention/schema.sql",
+          "challenges/003_customer_retention/solution.sql"
+        ],
+        "expectedOutput": "101|2024-01|2024-02\n103|2024-02|2024-03\n103|2024-03|2024-04\n104|2024-01|2024-02\n"
+      },
+      "help": {
+        "sectionId": "bmowville-sql-mini-challenges.retention-run",
+        "hints": [
+          "Take one customer at a time and look at each month next to the one before it in their list.",
+          "Only a gap of exactly one month counts, so 101's February to April is left out.",
+          "102 goes from January to March, and 105 ordered in one month only, so neither appears."
+        ],
+        "walkthrough": [],
+        "mistakes": [],
+        "questions": [
+          {
+            "question": "Why is customer 102 missing?",
+            "answer": "Its months are January and March. That is a gap of 2, so (ym_idx - prev_ym_idx) = 1 is false."
+          },
+          {
+            "question": "What is WHERE prev_ym_idx IS NOT NULL for?",
+            "answer": "Each customer's first month has no month before it. The check makes it clear those rows are dropped; the subtraction would give NULL for them anyway, and WHERE drops NULL too."
+          },
+          {
+            "question": "Would a December order followed by a January order count?",
+            "answer": "Yes. ym_idx is the year times 12 plus the month, so January 2025 is exactly 1 more than December 2024."
+          }
+        ]
+      }
+    }
+  ]
+}

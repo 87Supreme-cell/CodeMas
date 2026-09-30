@@ -519,7 +519,16 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(find.text('0 of 1'), findsOneWidget);
+    // Scoped to the lessons-done stat: "0 of 1" also shows, coincidentally,
+    // as the projects-toured stat (the default fixture has one project,
+    // not yet toured).
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('lessons-done')),
+        matching: find.text('0 of 1'),
+      ),
+      findsOneWidget,
+    );
     expect(find.text('1 of 2'), findsOneWidget);
     expect(find.text('50%'), findsOneWidget);
 

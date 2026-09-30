@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -7,6 +9,7 @@ import '../../../domain/models/teacher_notes.dart';
 import '../../../routing/routes.dart';
 import '../../core/themes/app_palette.dart';
 import '../view_models/ask_viewmodel.dart';
+import '../view_models/help_gate.dart';
 import '../view_models/help_sheet_viewmodel.dart';
 import 'ask_panel.dart';
 import 'code_lines_view.dart';
@@ -14,12 +17,16 @@ import 'code_lines_view.dart';
 const double _sheetHeightFactor = 0.85;
 
 /// Opens the Ask-the-teacher sheet for [section]. Closing it leaves the
-/// screen underneath exactly where it was.
+/// screen underneath exactly where it was. A tour stop passes [gate] (the
+/// help budget and spoiler rule) and [onCite] (a citation jumps to a stop
+/// instead of opening a lesson).
 Future<void> showHelpSheet(
   BuildContext context, {
   required Section section,
   required SectionHelp help,
   AskViewModel Function()? createAsk,
+  HelpGate? gate,
+  ValueChanged<CitationTarget>? onCite,
 }) =>
     showModalBottomSheet<void>(
       context: context,
@@ -28,7 +35,13 @@ Future<void> showHelpSheet(
       useSafeArea: true,
       builder: (_) => FractionallySizedBox(
         heightFactor: _sheetHeightFactor,
-        child: HelpSheet(section: section, help: help, createAsk: createAsk),
+        child: HelpSheet(
+          section: section,
+          help: help,
+          createAsk: createAsk,
+          gate: gate,
+          onCite: onCite,
+        ),
       ),
     );
 
@@ -69,21 +82,34 @@ class HelpSheet extends StatefulWidget {
     required this.section,
     required this.help,
     this.createAsk,
+    this.gate,
+    this.onCite,
     super.key,
   });
 
   final Section section;
   final SectionHelp help;
   final AskViewModel Function()? createAsk;
+  final HelpGate? gate;
+
+  /// Replaces opening a lesson or guide when a citation is tapped.
+  final ValueChanged<CitationTarget>? onCite;
 
   @override
   State<HelpSheet> createState() => _HelpSheetState();
 }
 
 class _HelpSheetState extends State<HelpSheet> {
-  late final HelpSheetViewModel _viewModel =
-      HelpSheetViewModel(section: widget.section, help: widget.help);
+  late final HelpSheetViewModel _viewModel = HelpSheetViewModel(
+    section: widget.section,
+    help: widget.help,
+    gate: widget.gate,
+  );
   late final AskViewModel? _ask = widget.createAsk?.call();
+  late final Listenable _changes = Listenable.merge([
+    _viewModel,
+    if (widget.gate case final gate?) gate,
+  ]);
 
   @override
   void dispose() {
@@ -94,6 +120,11 @@ class _HelpSheetState extends State<HelpSheet> {
 
   /// Closes the sheet, then opens what the answer cited.
   void _openCitation(CitationTarget target) {
+    if (widget.onCite case final onCite?) {
+      Navigator.of(context).pop();
+      onCite(target);
+      return;
+    }
     final router = GoRouter.of(context);
     Navigator.of(context).pop();
     if (target.lessonId case final lessonId?) {
@@ -112,18 +143,21 @@ class _HelpSheetState extends State<HelpSheet> {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-        listenable: _viewModel,
+        listenable: _changes,
         builder: (context, _) {
           final help = _viewModel.help;
+          final isLimited = _viewModel.isLimited;
           return ListView(
             key: const ValueKey('help-sheet'),
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
             children: [
               _SheetHeader(sectionTitle: _viewModel.section.title),
+              if (widget.gate case final gate? when isLimited)
+                _BudgetBanner(gate: gate),
               if (help.hints.isNotEmpty) _HintsPart(viewModel: _viewModel),
-              if (_viewModel.hasWalkthrough)
+              if (!isLimited && _viewModel.hasWalkthrough)
                 _WalkthroughPart(viewModel: _viewModel),
-              if (help.mistakes.isNotEmpty)
+              if (!isLimited && help.mistakes.isNotEmpty)
                 _ExpandableList(
                   title: 'Common mistakes',
                   entries: [
@@ -131,7 +165,7 @@ class _HelpSheetState extends State<HelpSheet> {
                       (mistake.mistake, mistake.why),
                   ],
                 ),
-              if (help.questions.isNotEmpty)
+              if (!isLimited && help.questions.isNotEmpty)
                 _ExpandableList(
                   title: 'Questions learners ask',
                   entries: [
@@ -249,8 +283,11 @@ class _HintsPart extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: OutlinedButton(
               key: const ValueKey('show-hint'),
-              onPressed: viewModel.showAnotherHint,
-              child: const Text('Show another hint'),
+              onPressed:
+                  viewModel.canShowHint ? viewModel.showAnotherHint : null,
+              child: Text(viewModel.visibleHints.isEmpty
+                  ? 'Show a hint'
+                  : 'Show another hint'),
             ),
           ),
       ],
@@ -336,6 +373,63 @@ class _ExpandableList extends StatelessWidget {
             children: [Text(body, style: bodyStyle)],
           ),
       ],
+    );
+  }
+}
+
+/// How much help is left on an unanswered tour stop, or when it comes
+/// back. Ticks every second, so a refill and the countdown show untouched.
+class _BudgetBanner extends StatefulWidget {
+  const _BudgetBanner({required this.gate});
+
+  final HelpGate gate;
+
+  @override
+  State<_BudgetBanner> createState() => _BudgetBannerState();
+}
+
+class _BudgetBannerState extends State<_BudgetBanner> {
+  Timer? _ticker;
+
+  @override
+  void initState() {
+    super.initState();
+    _ticker = Timer.periodic(
+      const Duration(seconds: 1),
+      (_) => widget.gate.refresh(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _ticker?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final gate = widget.gate;
+    final refillIn = gate.refillIn;
+    final text = gate.isLocked && refillIn != null
+        ? 'Help refills in ${countdownText(refillIn)}'
+        : 'Help left: ${gate.usesLeft} of ${gate.maxUses}. Each hint or '
+            'question uses one until you answer.';
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Row(
+        key: const ValueKey('help-budget'),
+        children: [
+          Icon(
+            gate.isLocked ? Icons.lock_outline : Icons.timelapse,
+            size: 20,
+            color: AppPalette.of(context).accent,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(text, style: Theme.of(context).textTheme.bodyMedium),
+          ),
+        ],
+      ),
     );
   }
 }

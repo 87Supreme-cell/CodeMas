@@ -121,6 +121,11 @@ class SectionHelp {
     );
   }
 
+  /// Reads help in this shape from another file: a tour stop's `help` in a
+  /// project file.
+  factory SectionHelp.fromFields(JsonFields fields) =>
+      SectionHelp._fromFields(fields);
+
   final String sectionId;
 
   /// From a nudge to nearly the answer; empty for sections without code.

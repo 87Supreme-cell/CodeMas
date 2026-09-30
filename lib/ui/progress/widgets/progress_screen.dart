@@ -59,7 +59,7 @@ class _ProgressBody extends StatelessWidget {
           ),
           const SizedBox(height: 16),
         ],
-        _Summary(report: report),
+        _Summary(report: report, viewModel: viewModel),
         const SizedBox(height: 16),
         if (report.rows.isEmpty)
           const Text('No lessons for this language yet.')
@@ -74,9 +74,10 @@ class _ProgressBody extends StatelessWidget {
 }
 
 class _Summary extends StatelessWidget {
-  const _Summary({required this.report});
+  const _Summary({required this.report, required this.viewModel});
 
   final ProgressReport report;
+  final ProgressViewModel viewModel;
 
   @override
   Widget build(BuildContext context) {
@@ -88,6 +89,7 @@ class _Summary extends StatelessWidget {
         runSpacing: 16,
         children: [
           _Stat(
+            key: const ValueKey('lessons-done'),
             value: '${report.lessonsDone} of ${report.rows.length}',
             label: 'lessons done',
           ),
@@ -99,6 +101,12 @@ class _Summary extends StatelessWidget {
             value: average == null ? 'No quizzes yet' : '${average.round()}%',
             label: 'quiz average',
           ),
+          if (viewModel.projectCount > 0)
+            _Stat(
+              key: const ValueKey('projects-toured'),
+              value: '${viewModel.projectsToured} of ${viewModel.projectCount}',
+              label: 'projects toured',
+            ),
         ],
       ),
     );
@@ -106,7 +114,7 @@ class _Summary extends StatelessWidget {
 }
 
 class _Stat extends StatelessWidget {
-  const _Stat({required this.value, required this.label});
+  const _Stat({required this.value, required this.label, super.key});
 
   final String value;
   final String label;

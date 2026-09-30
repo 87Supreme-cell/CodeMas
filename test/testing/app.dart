@@ -9,14 +9,17 @@ import 'package:reading_good_code/data/repositories/language/language_repository
 import 'package:reading_good_code/data/repositories/lesson/lesson_repository.dart';
 import 'package:reading_good_code/data/repositories/library/library_repository.dart';
 import 'package:reading_good_code/data/repositories/progress/progress_repository.dart';
+import 'package:reading_good_code/data/repositories/project/project_repository.dart';
 import 'package:reading_good_code/data/repositories/session/session_repository.dart';
 import 'package:reading_good_code/data/repositories/teacher/teacher_repository.dart';
 import 'package:reading_good_code/data/repositories/theme/theme_repository.dart';
+import 'package:reading_good_code/data/repositories/tour_progress/tour_progress_repository.dart';
 import 'package:reading_good_code/domain/models/lesson.dart';
 import 'package:reading_good_code/main.dart';
 import 'package:reading_good_code/ui/core/links/link_launcher.dart';
 
 import 'fakes.dart';
+import 'tour_fakes.dart';
 
 /// The real app, router and screens, wired to fakes. Pass a fake to inspect
 /// or control it; the rest get defaults.
@@ -32,6 +35,8 @@ Widget testApp({
   FakeAiProviderRepository? aiProviders,
   FakeAiTeacherRepository? aiTeacher,
   FakeGgufRepository? gguf,
+  FakeProjectRepository? projects,
+  FakeTourProgressRepository? tours,
   Duration minSplash = Duration.zero,
 }) =>
     MultiProvider(
@@ -55,6 +60,10 @@ Widget testApp({
         Provider<AiTeacherRepository>.value(
             value: aiTeacher ?? FakeAiTeacherRepository()),
         Provider<GgufRepository>.value(value: gguf ?? FakeGgufRepository()),
+        Provider<ProjectRepository>.value(
+            value: projects ?? FakeProjectRepository()),
+        Provider<TourProgressRepository>.value(
+            value: tours ?? FakeTourProgressRepository()),
         ...appViewModels,
       ],
       child: ReadingGoodCodeApp(minSplash: minSplash),
