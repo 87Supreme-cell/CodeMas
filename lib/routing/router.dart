@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../domain/models/lesson.dart';
+import '../ui/core/celebrations/celebration_host.dart';
 import '../ui/core/view_model_scope.dart';
 import '../ui/core/view_models/session_viewmodel.dart';
 import '../ui/extra_credit/view_models/extra_credit_viewmodel.dart';
@@ -165,7 +166,8 @@ GoRouter buildRouter({required SessionViewModel session}) => GoRouter(
           ),
         ),
         StatefulShellRoute.indexedStack(
-          builder: (context, state, shell) => AppShell(navigationShell: shell),
+          builder: (context, state, shell) =>
+              CelebrationHost(child: AppShell(navigationShell: shell)),
           branches: [
             StatefulShellBranch(
               routes: [

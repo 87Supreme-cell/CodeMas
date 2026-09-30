@@ -20,6 +20,9 @@ abstract final class Routes {
   static const String recent = '/recent';
   static const String progress = '/progress';
 
+  /// The certificate, once the finish line is reached.
+  static const String finished = '/finished';
+
   /// The path prefix every language page lives under, shared with the
   /// router's redirect gate so the two never drift apart.
   static const String languagePrefix = '/language/';
