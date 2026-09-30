@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../../domain/models/language_profile.dart';
 import '../../domain/models/lesson.dart';
 import '../../domain/models/library_guide.dart';
+import '../../domain/models/project.dart';
 import '../../domain/models/quiz.dart';
 import '../../domain/models/teacher_notes.dart';
 import '../../utils/result.dart';
@@ -15,6 +16,7 @@ const String quizzesDirectory = 'content/quizzes/';
 const String languagesDirectory = 'content/languages/';
 const String libraryDirectory = 'content/library/';
 const String teacherDirectory = 'content/teacher/';
+const String projectsDirectory = 'content/projects/';
 
 /// A content file that should be bundled but isn't.
 class ContentNotFoundException implements Exception {
@@ -55,6 +57,13 @@ class ContentService {
   Future<Result<List<LibraryGuide>>> loadGuides() => _loadAll(
         libraryDirectory,
         LibraryGuide.fromJson,
+        (a, b) => a.title.compareTo(b.title),
+      );
+
+  /// Every bundled project, sorted by title.
+  Future<Result<List<Project>>> loadProjects() => _loadAll(
+        projectsDirectory,
+        Project.fromJson,
         (a, b) => a.title.compareTo(b.title),
       );
 
