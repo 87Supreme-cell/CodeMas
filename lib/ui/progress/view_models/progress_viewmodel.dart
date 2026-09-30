@@ -6,12 +6,13 @@ import '../../../data/repositories/project/project_repository.dart';
 import '../../../data/repositories/teacher/teacher_repository.dart';
 import '../../../data/repositories/tour_progress/tour_progress_repository.dart';
 import '../../../data/repositories/tutor_session/tutor_session_repository.dart';
+import '../../../domain/models/finish_line.dart';
 import '../../../domain/models/lesson.dart';
 import '../../../domain/models/progress.dart';
 import '../../../domain/models/progress_report.dart';
-import '../../../domain/models/quiz.dart';
 import '../../../utils/command.dart';
 import '../../../utils/result.dart';
+import '../../core/finish_line_loader.dart';
 import '../../core/lesson_progress.dart';
 
 class ProgressViewModel extends ChangeNotifier {
@@ -67,6 +68,13 @@ class ProgressViewModel extends ChangeNotifier {
   /// Those lessons whose tutor session has been finished at least once.
   int get tutorSessionsFinished => _tutorSessionsFinished;
 
+  FinishLine? _finishLine;
+
+  /// The finish line in [language], whatever the "All languages" filter
+  /// says; null without a language, without the project repositories, or
+  /// when lessons or projects can't be read.
+  FinishLine? get finishLine => _finishLine;
+
   bool _showAll = false;
 
   /// Whether the report counts every language rather than [language].
@@ -90,21 +98,12 @@ class ProgressViewModel extends ChangeNotifier {
     if (lessonsResult case Error(:final error)) return Result.error(error);
     final lessons = (lessonsResult as Ok<List<Lesson>>).value;
 
-    final questionCounts = <String, int>{};
-    for (final lesson in lessons) {
-      switch (await _lessonRepository.getQuiz(lesson.quizId)) {
-        case Ok<Quiz>(:final value):
-          questionCounts[lesson.id] = value.questions.length;
-        case Error(:final error):
-          debugPrint('No quiz for ${lesson.id}: $error');
-      }
-    }
-
     _lessons = lessons;
     _progress = await loadLessonProgress(_progressRepository, lessons);
-    _questionCounts = Map.unmodifiable(questionCounts);
+    _questionCounts = await loadQuestionCounts(_lessonRepository, lessons);
     await _loadProjects();
     await _loadTutorSessions(lessons);
+    await _loadFinishLine();
     notifyListeners();
     return const Result.ok(null);
   }
@@ -141,5 +140,18 @@ class ProgressViewModel extends ChangeNotifier {
       _tutorSessionCount = withSession.length;
       _tutorSessionsFinished = withSession.where(finished.contains).length;
     }
+  }
+
+  Future<void> _loadFinishLine() async {
+    final projects = _projectRepository;
+    final tours = _tourProgressRepository;
+    if (projects == null || tours == null) return;
+    _finishLine = await loadFinishLineIfChosen(
+      lessonRepository: _lessonRepository,
+      progressRepository: _progressRepository,
+      projectRepository: projects,
+      tourProgressRepository: tours,
+      language: language,
+    );
   }
 }

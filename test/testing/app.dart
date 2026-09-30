@@ -4,12 +4,14 @@ import 'package:provider/provider.dart';
 import 'package:reading_good_code/config/dependencies.dart';
 import 'package:reading_good_code/data/repositories/ai_provider/ai_provider_repository.dart';
 import 'package:reading_good_code/data/repositories/ai_teacher/ai_teacher_repository.dart';
+import 'package:reading_good_code/data/repositories/app_config/app_config_repository.dart';
 import 'package:reading_good_code/data/repositories/gguf/gguf_repository.dart';
 import 'package:reading_good_code/data/repositories/language/language_repository.dart';
 import 'package:reading_good_code/data/repositories/lesson/lesson_repository.dart';
 import 'package:reading_good_code/data/repositories/library/library_repository.dart';
 import 'package:reading_good_code/data/repositories/progress/progress_repository.dart';
 import 'package:reading_good_code/data/repositories/project/project_repository.dart';
+import 'package:reading_good_code/data/repositories/rewards/rewards_repository.dart';
 import 'package:reading_good_code/data/repositories/session/session_repository.dart';
 import 'package:reading_good_code/data/repositories/teacher/teacher_repository.dart';
 import 'package:reading_good_code/data/repositories/theme/theme_repository.dart';
@@ -20,6 +22,7 @@ import 'package:reading_good_code/main.dart';
 import 'package:reading_good_code/ui/core/links/link_launcher.dart';
 
 import 'fakes.dart';
+import 'reward_fakes.dart';
 import 'tour_fakes.dart';
 
 /// The real app, router and screens, wired to fakes. Pass a fake to inspect
@@ -39,6 +42,8 @@ Widget testApp({
   FakeProjectRepository? projects,
   FakeTourProgressRepository? tours,
   FakeTutorSessionRepository? tutorSessions,
+  FakeRewardsRepository? rewards,
+  FakeAppConfigRepository? appConfig,
   Duration minSplash = Duration.zero,
 }) =>
     MultiProvider(
@@ -68,6 +73,12 @@ Widget testApp({
             value: tours ?? FakeTourProgressRepository()),
         Provider<TutorSessionRepository>.value(
             value: tutorSessions ?? FakeTutorSessionRepository()),
+        // Celebrations are off unless a test turns them on, so the flows
+        // written before them run unchanged.
+        Provider<RewardsRepository>.value(
+            value: rewards ?? FakeRewardsRepository(isOn: false)),
+        Provider<AppConfigRepository>.value(
+            value: appConfig ?? FakeAppConfigRepository()),
         ...appViewModels,
       ],
       child: ReadingGoodCodeApp(minSplash: minSplash),

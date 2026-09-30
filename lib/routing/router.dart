@@ -3,7 +3,11 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../domain/models/lesson.dart';
+import '../ui/certificate/view_models/certificate_viewmodel.dart';
+import '../ui/certificate/widgets/certificate_screen.dart';
+import '../ui/core/celebrations/celebration_host.dart';
 import '../ui/core/view_model_scope.dart';
+import '../ui/core/view_models/celebrations_viewmodel.dart';
 import '../ui/core/view_models/session_viewmodel.dart';
 import '../ui/extra_credit/view_models/extra_credit_viewmodel.dart';
 import '../ui/extra_credit/view_models/project_viewmodel.dart';
@@ -92,6 +96,8 @@ GoRouter buildRouter({required SessionViewModel session}) => GoRouter(
               lessonRepository: context.read(),
               progressRepository: context.read(),
               sessionRepository: context.read(),
+              projectRepository: context.read(),
+              tourProgressRepository: context.read(),
               focus: session.language,
             ),
             builder: (context, viewModel) => HomeScreen(
@@ -124,6 +130,7 @@ GoRouter buildRouter({required SessionViewModel session}) => GoRouter(
               tutorSessionRepository: context.read(),
               aiProviderRepository: context.read(),
               ggufRepository: context.read(),
+              rewardsRepository: context.read(),
             ),
             builder: (context, viewModel) => SettingsScreen(
               viewModel: viewModel,
@@ -163,8 +170,26 @@ GoRouter buildRouter({required SessionViewModel session}) => GoRouter(
             ),
           ),
         ),
+        GoRoute(
+          path: Routes.finished,
+          builder: (context, state) => scopedScreen(
+            state,
+            create: (context) => CertificateViewModel(
+              lessonRepository: context.read(),
+              progressRepository: context.read(),
+              projectRepository: context.read(),
+              tourProgressRepository: context.read(),
+              appConfigRepository: context.read(),
+              language: session.language,
+            ),
+            builder: (context, viewModel) => CertificateScreen(
+              viewModel: viewModel,
+            ),
+          ),
+        ),
         StatefulShellRoute.indexedStack(
-          builder: (context, state, shell) => AppShell(navigationShell: shell),
+          builder: (context, state, shell) =>
+              CelebrationHost(child: AppShell(navigationShell: shell)),
           branches: [
             StatefulShellBranch(
               routes: [
@@ -213,6 +238,8 @@ GoRouter buildRouter({required SessionViewModel session}) => GoRouter(
                               progressRepository: context.read(),
                               teacherRepository: context.read(),
                               focus: session.language,
+                              celebrations:
+                                  context.read<CelebrationsViewModel>(),
                             ),
                             builder: (context, viewModel) => QuizScreen(
                               viewModel: viewModel,
@@ -284,6 +311,7 @@ GoRouter buildRouter({required SessionViewModel session}) => GoRouter(
                           teacherRepository: context.read(),
                           tutorSessionRepository: context.read(),
                           focus: session.language,
+                          celebrations: context.read<CelebrationsViewModel>(),
                         ),
                         builder: (context, viewModel) => TutorSessionScreen(
                           viewModel: viewModel,
@@ -333,6 +361,9 @@ GoRouter buildRouter({required SessionViewModel session}) => GoRouter(
                               projectRepository: context.read(),
                               tourProgressRepository: context.read(),
                               aiTeacherRepository: context.read(),
+                              celebrations:
+                                  context.read<CelebrationsViewModel>(),
+                              language: session.language,
                             ),
                             builder: (context, viewModel) => TourScreen(
                               viewModel: viewModel,

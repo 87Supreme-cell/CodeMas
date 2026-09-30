@@ -7,6 +7,8 @@ import '../data/repositories/ai_provider/ai_provider_repository.dart';
 import '../data/repositories/ai_provider/ai_provider_repository_local.dart';
 import '../data/repositories/ai_teacher/ai_teacher_repository.dart';
 import '../data/repositories/ai_teacher/ai_teacher_repository_local.dart';
+import '../data/repositories/app_config/app_config_repository.dart';
+import '../data/repositories/app_config/app_config_repository_local.dart';
 import '../data/repositories/gguf/gguf_repository.dart';
 import '../data/repositories/gguf/gguf_repository_remote.dart';
 import '../data/repositories/language/language_repository.dart';
@@ -19,6 +21,8 @@ import '../data/repositories/progress/progress_repository.dart';
 import '../data/repositories/progress/progress_repository_local.dart';
 import '../data/repositories/project/project_repository.dart';
 import '../data/repositories/project/project_repository_local.dart';
+import '../data/repositories/rewards/rewards_repository.dart';
+import '../data/repositories/rewards/rewards_repository_local.dart';
 import '../data/repositories/session/session_repository.dart';
 import '../data/repositories/session/session_repository_local.dart';
 import '../data/repositories/teacher/teacher_repository.dart';
@@ -36,11 +40,13 @@ import '../data/services/ai/hugging_face_gguf_service.dart';
 import '../data/services/content_service.dart';
 import '../data/services/progress_service.dart';
 import '../data/services/project_file_service.dart';
+import '../data/services/rewards_service.dart';
 import '../data/services/session_service.dart';
 import '../data/services/theme_service.dart';
 import '../data/services/tour_progress_service.dart';
 import '../data/services/tutor_session_service.dart';
 import '../ui/core/links/link_launcher.dart';
+import '../ui/core/view_models/celebrations_viewmodel.dart';
 import '../ui/core/view_models/session_viewmodel.dart';
 import '../ui/core/view_models/theme_viewmodel.dart';
 
@@ -59,6 +65,7 @@ List<SingleChildWidget> providersLocal({
       Provider(create: (_) => SessionService(preferences)),
       Provider(create: (_) => TourProgressService(preferences)),
       Provider(create: (_) => TutorSessionService(preferences)),
+      Provider(create: (_) => RewardsService(preferences)),
       Provider(create: (_) => ChatClientFactory()),
       Provider(create: (_) => AiProviderService(preferences)),
       Provider(create: (_) => HuggingFaceGgufService(createHttpClient())),
@@ -96,6 +103,13 @@ List<SingleChildWidget> providersLocal({
         create: (context) =>
             TutorSessionRepositoryLocal(service: context.read()),
       ),
+      Provider<RewardsRepository>(
+        create: (context) => RewardsRepositoryLocal(service: context.read()),
+      ),
+      Provider<AppConfigRepository>(
+        create: (context) =>
+            AppConfigRepositoryLocal(contentService: context.read()),
+      ),
       Provider<TeacherRepository>(
         create: (context) =>
             TeacherRepositoryLocal(contentService: context.read()),
@@ -125,8 +139,8 @@ List<SingleChildWidget> providersLocal({
     ];
 
 /// View models that live above the router because every screen uses them.
-/// Needs a [ThemeRepository] and a [SessionRepository] provided above it,
-/// real or fake.
+/// Needs the theme, session, rewards, lesson, progress, project and tour
+/// progress repositories provided above it, real or fake.
 List<SingleChildWidget> get appViewModels => [
       ChangeNotifierProvider(
         create: (context) => ThemeViewModel(themeRepository: context.read()),
@@ -134,5 +148,14 @@ List<SingleChildWidget> get appViewModels => [
       ChangeNotifierProvider(
         create: (context) =>
             SessionViewModel(sessionRepository: context.read()),
+      ),
+      ChangeNotifierProvider(
+        create: (context) => CelebrationsViewModel(
+          rewardsRepository: context.read(),
+          lessonRepository: context.read(),
+          progressRepository: context.read(),
+          projectRepository: context.read(),
+          tourProgressRepository: context.read(),
+        ),
       ),
     ];

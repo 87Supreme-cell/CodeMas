@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../domain/models/finish_line.dart';
 import '../../../domain/models/progress_report.dart';
 import '../../../routing/routes.dart';
 import '../../../utils/relative_day.dart';
 import '../../core/themes/app_palette.dart';
+import '../../core/ui/finish_line_bar.dart';
 import '../../core/ui/glass_panel.dart';
 import '../../core/ui/load_state_view.dart';
 import '../view_models/progress_viewmodel.dart';
+import 'badge_grid.dart';
 
 class ProgressScreen extends StatelessWidget {
   const ProgressScreen({required this.viewModel, super.key});
@@ -61,6 +64,10 @@ class _ProgressBody extends StatelessWidget {
         ],
         _Summary(report: report, viewModel: viewModel),
         const SizedBox(height: 16),
+        if (viewModel.finishLine case final line?) ...[
+          _FinishLineSection(line: line),
+          const SizedBox(height: 16),
+        ],
         if (report.rows.isEmpty)
           const Text('No lessons for this language yet.')
         else
@@ -71,6 +78,36 @@ class _ProgressBody extends StatelessWidget {
       ],
     );
   }
+}
+
+/// The bar, the badges and, once finished, the way to the certificate.
+class _FinishLineSection extends StatelessWidget {
+  const _FinishLineSection({required this.line});
+
+  final FinishLine line;
+
+  @override
+  Widget build(BuildContext context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          FinishLineBar(
+            key: const ValueKey('progress-finish-line'),
+            stepsDone: line.stepsDone,
+            stepCount: line.stepCount,
+          ),
+          const SizedBox(height: 16),
+          BadgeGrid(line: line),
+          if (line.isFinished) ...[
+            const SizedBox(height: 16),
+            FilledButton.icon(
+              key: const ValueKey('view-certificate'),
+              onPressed: () => context.push(Routes.finished),
+              icon: const Icon(Icons.workspace_premium_outlined),
+              label: const Text('View certificate'),
+            ),
+          ],
+        ],
+      );
 }
 
 class _Summary extends StatelessWidget {

@@ -8,6 +8,7 @@ import '../../../domain/models/lesson.dart';
 import '../../../domain/models/teacher_notes.dart';
 import '../../../routing/routes.dart';
 import '../../core/themes/app_palette.dart';
+import '../../core/ui/codey.dart';
 import '../view_models/ask_viewmodel.dart';
 import '../view_models/help_gate.dart';
 import '../view_models/help_sheet_viewmodel.dart';
@@ -15,6 +16,7 @@ import 'ask_panel.dart';
 import 'code_lines_view.dart';
 
 const double _sheetHeightFactor = 0.85;
+const double _headerCodeySize = 40;
 
 /// Opens the Ask-the-teacher sheet for [section]. Closing it leaves the
 /// screen underneath exactly where it was. A tour stop passes [gate] (the
@@ -198,6 +200,8 @@ class _SheetHeader extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     return Row(
       children: [
+        const Codey(mood: CodeyMood.idle, size: _headerCodeySize),
+        const SizedBox(width: 12),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

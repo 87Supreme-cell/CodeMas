@@ -6,6 +6,10 @@ const int _minChoices = 2;
 const int _maxChoices = 5;
 const double _passFraction = 0.8;
 
+/// Correct answers needed to pass a quiz of [questionCount] questions: 80%,
+/// rounded up.
+int passMarkFor(int questionCount) => (questionCount * _passFraction).ceil();
+
 /// A quiz for one lesson, as described in `docs/contract.md`.
 class Quiz {
   const Quiz({
@@ -24,7 +28,9 @@ class Quiz {
       id: fields.string('id'),
       lessonId: fields.string('lessonId'),
       questions: List.unmodifiable(
-        fields.objects('questions').map((q) => Question._fromFields(q, version)),
+        fields
+            .objects('questions')
+            .map((q) => Question._fromFields(q, version)),
       ),
     );
   }
@@ -34,7 +40,7 @@ class Quiz {
   final List<Question> questions;
 
   /// Correct answers needed to pass: 80% of the questions, rounded up.
-  int get passMark => (questions.length * _passFraction).ceil();
+  int get passMark => passMarkFor(questions.length);
 }
 
 class Question {

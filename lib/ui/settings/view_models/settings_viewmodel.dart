@@ -1,6 +1,7 @@
 import '../../../data/repositories/ai_provider/ai_provider_repository.dart';
 import '../../../data/repositories/gguf/gguf_repository.dart';
 import '../../../data/repositories/progress/progress_repository.dart';
+import '../../../data/repositories/rewards/rewards_repository.dart';
 import '../../../data/repositories/session/session_repository.dart';
 import '../../../data/repositories/tutor_session/tutor_session_repository.dart';
 import '../../../utils/command.dart';
@@ -16,11 +17,13 @@ class SettingsViewModel {
     required TutorSessionRepository tutorSessionRepository,
     required AiProviderRepository aiProviderRepository,
     required GgufRepository ggufRepository,
+    RewardsRepository? rewardsRepository,
   })  : _progressRepository = progressRepository,
         _sessionRepository = sessionRepository,
         _tutorSessionRepository = tutorSessionRepository,
         _aiProviderRepository = aiProviderRepository,
-        _ggufRepository = ggufRepository {
+        _ggufRepository = ggufRepository,
+        _rewardsRepository = rewardsRepository {
     resetProgress = Command0(_resetProgress);
   }
 
@@ -29,9 +32,11 @@ class SettingsViewModel {
   final TutorSessionRepository _tutorSessionRepository;
   final AiProviderRepository _aiProviderRepository;
   final GgufRepository _ggufRepository;
+  final RewardsRepository? _rewardsRepository;
 
-  /// Clears every lesson's progress, the finished tutor sessions and the
-  /// recent lessons. The theme, the chosen language and tours stay.
+  /// Clears every lesson's progress, the finished tutor sessions, the
+  /// celebrated badges and the recent lessons. The theme, the chosen
+  /// language, the Celebrations switch and tours stay.
   late final Command0<void> resetProgress;
 
   /// The AI teacher section's view model; the section owns and disposes it.
@@ -45,6 +50,11 @@ class SettingsViewModel {
     if (result case Error(:final error)) return Result.error(error);
     final sessions = await _tutorSessionRepository.resetAll();
     if (sessions case Error(:final error)) return Result.error(error);
+    if (_rewardsRepository case final rewards?) {
+      if (await rewards.resetCelebrated() case Error(:final error)) {
+        return Result.error(error);
+      }
+    }
     return _sessionRepository.clearRecent();
   }
 }

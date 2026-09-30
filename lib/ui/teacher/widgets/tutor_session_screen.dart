@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../domain/models/teacher_notes.dart';
 import '../../../routing/routes.dart';
 import '../../core/themes/app_palette.dart';
+import '../../core/ui/codey.dart';
 import '../../core/ui/glass_panel.dart';
 import '../../core/ui/load_state_view.dart';
 import '../../core/ui/settings_button.dart';
@@ -35,6 +38,10 @@ const double _bubbleRadius = 20;
 /// Room left on the far side of a message, so the two voices line up on
 /// opposite sides like a chat.
 const double _otherSideInset = 48;
+const double _teacherCodeySize = 40;
+
+/// How long CODEy stays happy after a right answer.
+const Duration _cheerLength = Duration(milliseconds: 1500);
 
 /// A chat-style tutor session: the teacher's messages one at a time, the
 /// learner's answers, and what the teacher says back.
@@ -100,15 +107,24 @@ class _Conversation extends StatelessWidget {
       children: [
         _Actions(viewModel: viewModel),
         if (newest.isNotEmpty)
-          Semantics(
-            liveRegion: true,
-            container: true,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final entry in newest) _entry(entry),
-              ],
-            ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _TeacherCodey(correctAnswers: viewModel.correctAnswers),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Semantics(
+                  liveRegion: true,
+                  container: true,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final entry in newest) _entry(entry),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
         for (final entry in earlier.reversed) _entry(entry),
       ],
@@ -339,4 +355,47 @@ class _EndActions extends StatelessWidget {
       ],
     );
   }
+}
+
+/// The teacher's CODEy: idle, and happy for [_cheerLength] each time
+/// [correctAnswers] goes up. A wrong answer changes nothing.
+class _TeacherCodey extends StatefulWidget {
+  const _TeacherCodey({required this.correctAnswers});
+
+  final int correctAnswers;
+
+  @override
+  State<_TeacherCodey> createState() => _TeacherCodeyState();
+}
+
+class _TeacherCodeyState extends State<_TeacherCodey> {
+  Timer? _cheer;
+  bool _isHappy = false;
+
+  @override
+  void didUpdateWidget(_TeacherCodey oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.correctAnswers > oldWidget.correctAnswers) {
+      _cheer?.cancel();
+      _isHappy = true;
+      _cheer = Timer(_cheerLength, () => setState(() => _isHappy = false));
+    } else if (widget.correctAnswers < oldWidget.correctAnswers) {
+      // Started over.
+      _cheer?.cancel();
+      _isHappy = false;
+    }
+  }
+
+  @override
+  void dispose() {
+    _cheer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Codey(
+        key: const ValueKey('tutor-codey'),
+        mood: _isHappy ? CodeyMood.happy : CodeyMood.idle,
+        size: _teacherCodeySize,
+      );
 }

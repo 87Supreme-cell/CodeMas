@@ -5,6 +5,7 @@ import '../../../domain/models/resume_placement.dart';
 import '../../../routing/routes.dart';
 import '../../core/themes/app_palette.dart';
 import '../../core/ui/card_grid.dart';
+import '../../core/ui/finish_line_bar.dart';
 import '../../core/ui/glass_panel.dart';
 import '../../core/ui/load_state_view.dart';
 import '../../core/ui/pill_chip.dart';
@@ -77,6 +78,15 @@ class _HomeBodyState extends State<_HomeBody> {
           onShowLanguages: _showLanguages,
           onReturn: widget.viewModel.load.execute,
         ),
+        if (widget.viewModel.finishLine case final line?) ...[
+          const SizedBox(height: 10),
+          FinishLineBar(
+            isCompact: true,
+            key: const ValueKey('home-finish-line'),
+            stepsDone: line.stepsDone,
+            stepCount: line.stepCount,
+          ),
+        ],
         const SizedBox(height: 32),
         Semantics(
           key: _languagesKey,

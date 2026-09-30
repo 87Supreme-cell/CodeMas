@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import '../../domain/models/app_config.dart';
 import '../../domain/models/language_profile.dart';
 import '../../domain/models/lesson.dart';
 import '../../domain/models/library_guide.dart';
@@ -17,6 +18,7 @@ const String languagesDirectory = 'content/languages/';
 const String libraryDirectory = 'content/library/';
 const String teacherDirectory = 'content/teacher/';
 const String projectsDirectory = 'content/projects/';
+const String appConfigPath = 'content/app.json';
 
 /// A content file that should be bundled but isn't.
 class ContentNotFoundException implements Exception {
@@ -66,6 +68,10 @@ class ContentService {
         Project.fromJson,
         (a, b) => a.title.compareTo(b.title),
       );
+
+  /// The app settings bundled in `content/app.json`.
+  Future<Result<AppConfig>> loadAppConfig() =>
+      _loadOne(appConfigPath, AppConfig.fromJson);
 
   Future<Result<Quiz>> loadQuiz(String quizId) =>
       _loadOne('$quizzesDirectory$quizId.json', Quiz.fromJson);
