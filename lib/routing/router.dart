@@ -7,8 +7,10 @@ import '../ui/core/view_model_scope.dart';
 import '../ui/core/view_models/session_viewmodel.dart';
 import '../ui/extra_credit/view_models/extra_credit_viewmodel.dart';
 import '../ui/extra_credit/view_models/project_viewmodel.dart';
+import '../ui/extra_credit/view_models/tour_viewmodel.dart';
 import '../ui/extra_credit/widgets/extra_credit_screen.dart';
 import '../ui/extra_credit/widgets/project_screen.dart';
+import '../ui/extra_credit/widgets/tour_screen.dart';
 import '../ui/home/view_models/home_viewmodel.dart';
 import '../ui/home/widgets/home_screen.dart';
 import '../ui/language_profile/view_models/language_profile_viewmodel.dart';
@@ -317,10 +319,17 @@ GoRouter buildRouter({required SessionViewModel session}) => GoRouter(
                       routes: [
                         GoRoute(
                           path: Routes.tourSegment,
-                          // A placeholder until Task 11 adds the tour.
-                          builder: (context, state) => _extraCreditPlaceholder(
-                            state.pathParameters['projectId']!,
-                            tour: true,
+                          builder: (context, state) => scopedScreen(
+                            state,
+                            create: (context) => TourViewModel(
+                              projectId: state.pathParameters['projectId']!,
+                              projectRepository: context.read(),
+                              tourProgressRepository: context.read(),
+                              aiTeacherRepository: context.read(),
+                            ),
+                            builder: (context, viewModel) => TourScreen(
+                              viewModel: viewModel,
+                            ),
                           ),
                         ),
                       ],
@@ -349,16 +358,4 @@ GoRouter buildRouter({required SessionViewModel session}) => GoRouter(
           ],
         ),
       ],
-    );
-
-/// A stand-in for the guided tour, until Task 11 adds the real screen. It
-/// stays inside the Extra credit tab's branch, so the tab bar keeps showing.
-/// Built with plain widgets (no Material) since this file otherwise only
-/// imports `flutter/widgets.dart`.
-Widget _extraCreditPlaceholder(String projectId, {bool tour = false}) => Center(
-      child: Text(
-        tour
-            ? 'The guided tour for "$projectId" is coming soon.'
-            : 'The "$projectId" project page is coming soon.',
-      ),
     );
