@@ -25,6 +25,8 @@ import '../data/repositories/teacher/teacher_repository.dart';
 import '../data/repositories/teacher/teacher_repository_local.dart';
 import '../data/repositories/theme/theme_repository.dart';
 import '../data/repositories/theme/theme_repository_local.dart';
+import '../data/repositories/tour_progress/tour_progress_repository.dart';
+import '../data/repositories/tour_progress/tour_progress_repository_local.dart';
 import '../data/services/ai/ai_provider_service.dart';
 import '../data/services/ai/chat_client_factory.dart';
 import '../data/services/ai/http_client.dart';
@@ -34,6 +36,7 @@ import '../data/services/progress_service.dart';
 import '../data/services/project_file_service.dart';
 import '../data/services/session_service.dart';
 import '../data/services/theme_service.dart';
+import '../data/services/tour_progress_service.dart';
 import '../ui/core/links/link_launcher.dart';
 import '../ui/core/view_models/session_viewmodel.dart';
 import '../ui/core/view_models/theme_viewmodel.dart';
@@ -51,6 +54,7 @@ List<SingleChildWidget> providersLocal({
       Provider(create: (_) => ProgressService(preferences)),
       Provider(create: (_) => ThemeService(preferences)),
       Provider(create: (_) => SessionService(preferences)),
+      Provider(create: (_) => TourProgressService(preferences)),
       Provider(create: (_) => ChatClientFactory()),
       Provider(create: (_) => AiProviderService(preferences)),
       Provider(create: (_) => HuggingFaceGgufService(createHttpClient())),
@@ -79,6 +83,10 @@ List<SingleChildWidget> providersLocal({
           contentService: context.read(),
           fileService: context.read(),
         ),
+      ),
+      Provider<TourProgressRepository>(
+        create: (context) =>
+            TourProgressRepositoryLocal(service: context.read()),
       ),
       Provider<TeacherRepository>(
         create: (context) =>

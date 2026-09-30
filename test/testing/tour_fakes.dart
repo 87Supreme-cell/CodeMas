@@ -1,5 +1,7 @@
 import 'package:reading_good_code/data/repositories/project/project_repository.dart';
+import 'package:reading_good_code/data/repositories/tour_progress/tour_progress_repository.dart';
 import 'package:reading_good_code/domain/models/project.dart';
+import 'package:reading_good_code/domain/models/tour_record.dart';
 import 'package:reading_good_code/utils/result.dart';
 
 import 'project_fixture.dart';
@@ -41,4 +43,32 @@ class FakeProjectRepository implements ProjectRepository {
         ? Result.error(Exception('offline'))
         : Result.ok(Map.unmodifiable(files));
   }
+}
+
+/// Records in memory, by project id.
+class FakeTourProgressRepository implements TourProgressRepository {
+  FakeTourProgressRepository({Map<String, TourRecord>? records})
+      : records = records ?? {};
+
+  final Map<String, TourRecord> records;
+  bool failSaves = false;
+  int saves = 0;
+
+  @override
+  Future<Result<TourRecord>> getRecord(String projectId) async =>
+      Result.ok(records[projectId] ?? TourRecord.empty(projectId));
+
+  @override
+  Future<Result<void>> saveRecord(TourRecord record) async {
+    saves++;
+    if (failSaves) return Result.error(Exception('save failed'));
+    records[record.projectId] = record;
+    return const Result.ok(null);
+  }
+
+  @override
+  Future<Result<Set<String>>> finishedProjectIds() async => Result.ok({
+        for (final record in records.values)
+          if (record.isFinished) record.projectId,
+      });
 }
