@@ -62,6 +62,13 @@ offline.
   OpenRouter, Groq), or a model on your own computer (Ollama, LM Studio,
   or a GGUF model from Hugging Face). Keys stay in your browser. See
   [docs/ai-teacher-setup.md](docs/ai-teacher-setup.md).
+- **Extra credit: tours of real projects.** Guided tours of three small,
+  real open-source projects: Norvig's lis.py (Python), mitt (TypeScript) and
+  three SQL mini challenges. The code is fetched from jsDelivr at a pinned
+  commit, with its licence shown. Each tour stops on a few lines at a time:
+  read, predict what it does, or say what it prints, then compare with the
+  output CI recorded. The teacher helps on every stop, and your best score
+  is kept.
 - **Resume and recent lessons.** The Continue card picks up exactly where you
   left off, and the Recent page lists the last five lessons you opened.
 - **Progress.** Lessons done, sections read and your quiz average, for your
@@ -122,6 +129,15 @@ offline.
     <td align="center"><img src="docs/screenshots/find-the-mistake-round.png" width="200" alt="An HTML find-the-mistake round asking which line would leave some visitors with nothing"><br>Find-the-mistake round</td>
     <td align="center"><img src="docs/screenshots/find-the-mistake-reveal.png" width="200" alt="The reveal: the missing alt attribute found, checked by the HTML validator, with the fixed line marked"><br>Reveal and fix</td>
     <td align="center"><img src="docs/screenshots/csharp-lesson.png" width="200" alt="The C# good version in The value might be missing, with its real output"><br>C# lesson</td>
+  </tr>
+</table>
+
+### Extra credit
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/extra-credit.png" width="200" alt="The Extra credit tab listing three open-source projects to tour"><br>Projects</td>
+    <td align="center"><img src="docs/screenshots/tour-predict.png" width="200" alt="A tour stop in lis.py asking what tokenize returns, answered correctly"><br>A tour stop</td>
   </tr>
 </table>
 

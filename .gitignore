@@ -17,3 +17,6 @@ coverage/
 .claude/settings.local.json
 # Deploy-hook marker written by the functional check
 .claude/.functional-verified.json
+
+# Local planning notes from the superpowers skills
+.superpowers/
