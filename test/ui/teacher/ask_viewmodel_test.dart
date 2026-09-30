@@ -2,10 +2,13 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reading_good_code/domain/ai_teacher/grounding.dart';
+import 'package:reading_good_code/domain/ai_teacher/tour_grounding.dart';
 import 'package:reading_good_code/domain/models/chat.dart';
 import 'package:reading_good_code/ui/teacher/view_models/ask_viewmodel.dart';
 
 import '../../testing/fakes.dart';
+import '../../testing/project_fixture.dart';
+import '../../testing/tour_fakes.dart';
 
 final _context = AskContext(
   lesson: sampleLesson,
@@ -139,5 +142,44 @@ void main() {
     expect(viewModel.exchanges.single.finished, isTrue);
     expect(viewModel.isAnswering, isFalse);
     expect(repository.asked, isEmpty);
+  });
+
+  test('a limited gate spends a use per question and locks at zero', () async {
+    final gate = FakeHelpGate(usesLeft: 1);
+    final viewModel = AskViewModel(
+      repository: FakeAiTeacherRepository(),
+      context: _context,
+      gate: gate,
+    );
+    addTearDown(viewModel.dispose);
+
+    await viewModel.ask('One');
+    await pumpEventQueue();
+    await viewModel.ask('Two');
+    await pumpEventQueue();
+
+    expect(gate.spent, 1);
+    expect(viewModel.isLocked, isTrue);
+    expect(viewModel.canAsk, isFalse);
+    expect(viewModel.exchanges, hasLength(1));
+  });
+
+  test('forTour grounds questions in the tour stop', () async {
+    final repository = FakeAiTeacherRepository();
+    final viewModel = AskViewModel.forTour(
+      repository: repository,
+      context: TourAskContext(
+        project: sampleProject,
+        stop: sampleProject.tour[1],
+        fileText: sampleGreetPy,
+      ),
+    );
+    addTearDown(viewModel.dispose);
+
+    await viewModel.ask('Why?');
+    await pumpEventQueue();
+
+    expect(repository.groundedTours.single.stop.id, 'sample-project.greet');
+    expect(repository.grounded, isEmpty);
   });
 }

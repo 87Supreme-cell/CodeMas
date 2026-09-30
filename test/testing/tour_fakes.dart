@@ -1,7 +1,9 @@
+import 'package:flutter/foundation.dart';
 import 'package:reading_good_code/data/repositories/project/project_repository.dart';
 import 'package:reading_good_code/data/repositories/tour_progress/tour_progress_repository.dart';
 import 'package:reading_good_code/domain/models/project.dart';
 import 'package:reading_good_code/domain/models/tour_record.dart';
+import 'package:reading_good_code/ui/teacher/view_models/help_gate.dart';
 import 'package:reading_good_code/utils/result.dart';
 
 import 'project_fixture.dart';
@@ -71,4 +73,43 @@ class FakeTourProgressRepository implements TourProgressRepository {
         for (final record in records.values)
           if (record.isFinished) record.projectId,
       });
+}
+
+/// A help gate whose state a test sets directly.
+class FakeHelpGate extends ChangeNotifier implements HelpGate {
+  FakeHelpGate({this.isLimited = true, this.usesLeft = 3, this.refillIn});
+
+  @override
+  bool isLimited;
+
+  @override
+  int usesLeft;
+
+  @override
+  Duration? refillIn;
+
+  int spent = 0;
+  int refreshes = 0;
+
+  @override
+  int get maxUses => 3;
+
+  @override
+  bool get isLocked => isLimited && usesLeft == 0;
+
+  @override
+  bool trySpend() {
+    if (!isLimited) return true;
+    if (usesLeft == 0) return false;
+    usesLeft--;
+    spent++;
+    notifyListeners();
+    return true;
+  }
+
+  @override
+  void refresh() {
+    refreshes++;
+    notifyListeners();
+  }
 }

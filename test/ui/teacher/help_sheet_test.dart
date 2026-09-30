@@ -5,6 +5,7 @@ import 'package:reading_good_code/ui/core/themes/app_theme.dart';
 import 'package:reading_good_code/ui/teacher/widgets/help_sheet.dart';
 
 import '../../testing/app.dart';
+import '../../testing/tour_fakes.dart';
 import 'demo_help.dart';
 
 Future<void> _openSheet(WidgetTester tester) async {
@@ -17,6 +18,29 @@ Future<void> _openSheet(WidgetTester tester) async {
     ),
   ));
   await tester.tap(find.byKey(const ValueKey('ask-teacher-demo.code')));
+  await tester.pumpAndSettle();
+}
+
+Future<void> _openGated(WidgetTester tester, FakeHelpGate gate) async {
+  setScreenSize(tester, const Size(800, 1600));
+  await tester.pumpWidget(MaterialApp(
+    theme: AppTheme.build(ThemeChoice.fallback),
+    home: Scaffold(
+      body: Builder(
+        builder: (context) => TextButton(
+          key: const ValueKey('open'),
+          onPressed: () => showHelpSheet(
+            context,
+            section: demoSection,
+            help: demoHelp,
+            gate: gate,
+          ),
+          child: const Text('Open'),
+        ),
+      ),
+    ),
+  ));
+  await tester.tap(find.byKey(const ValueKey('open')));
   await tester.pumpAndSettle();
 }
 
@@ -76,5 +100,56 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('help-sheet')), findsNothing);
+  });
+
+  testWidgets('a limited gate shows only hints, each for one use',
+      (tester) async {
+    final gate = FakeHelpGate();
+    await _openGated(tester, gate);
+
+    expect(find.textContaining('Help left: 3 of 3'), findsOneWidget);
+    expect(find.text('Nudge.'), findsNothing);
+    expect(find.text('Walk me through it'), findsNothing);
+    expect(find.text('Common mistakes'), findsNothing);
+    expect(find.text('Questions learners ask'), findsNothing);
+    expect(find.text('Show a hint'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('show-hint')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Nudge.'), findsOneWidget);
+    expect(find.textContaining('Help left: 2 of 3'), findsOneWidget);
+  });
+
+  testWidgets('a spent budget locks hints and counts down to the refill',
+      (tester) async {
+    final gate = FakeHelpGate(
+      usesLeft: 0,
+      refillIn: const Duration(minutes: 7, seconds: 41, milliseconds: 500),
+    );
+    await _openGated(tester, gate);
+
+    expect(find.text('Help refills in 7:42'), findsOneWidget);
+    expect(
+      tester
+          .widget<OutlinedButton>(find.byKey(const ValueKey('show-hint')))
+          .onPressed,
+      isNull,
+    );
+
+    gate.refillIn = const Duration(minutes: 7, seconds: 40, milliseconds: 500);
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(gate.refreshes, greaterThan(0));
+    expect(find.text('Help refills in 7:41'), findsOneWidget);
+  });
+
+  testWidgets('a gate that is not limited leaves the sheet as it was',
+      (tester) async {
+    await _openGated(tester, FakeHelpGate(isLimited: false));
+
+    expect(find.byKey(const ValueKey('help-budget')), findsNothing);
+    expect(find.text('Nudge.'), findsOneWidget);
+    expect(find.text('Questions learners ask'), findsOneWidget);
   });
 }
