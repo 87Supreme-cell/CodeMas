@@ -370,4 +370,18 @@ void main() {
     expect(viewModel.index, 1);
     expect(tours.records[_id]!.attempt, isNull);
   });
+
+  test(
+      'help cannot be spent once the tour has ended, even on a stop left '
+      'unanswered', () async {
+    final tours = FakeTourProgressRepository();
+    final viewModel = await _loaded(tours: tours);
+    await viewModel.finish();
+
+    final spent = viewModel.spendHelp('sample-project.greet');
+
+    expect(spent, isFalse);
+    expect(viewModel.usesLeft, 3);
+    expect(tours.records[_id]!.attempt, isNull);
+  });
 }

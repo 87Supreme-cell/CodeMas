@@ -293,8 +293,9 @@ class TourViewModel extends ChangeNotifier {
   }
 
   /// Spends one use on [stopId] when help there is limited. False when
-  /// none are left.
+  /// none are left, or the tour is already over.
   bool spendHelp(String stopId) {
+    if (_isAtEnd) return false;
     if (!isHelpLimited(stopId)) return true;
     final spent = _fullOrSaved.spend(_clock());
     if (spent == null) return false;
