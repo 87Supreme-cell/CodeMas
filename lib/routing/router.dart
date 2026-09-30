@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../domain/models/lesson.dart';
+import '../ui/certificate/view_models/certificate_viewmodel.dart';
+import '../ui/certificate/widgets/certificate_screen.dart';
 import '../ui/core/celebrations/celebration_host.dart';
 import '../ui/core/view_model_scope.dart';
 import '../ui/core/view_models/celebrations_viewmodel.dart';
@@ -164,6 +166,23 @@ GoRouter buildRouter({required SessionViewModel session}) => GoRouter(
               language: session.language,
             ),
             builder: (context, viewModel) => ProgressScreen(
+              viewModel: viewModel,
+            ),
+          ),
+        ),
+        GoRoute(
+          path: Routes.finished,
+          builder: (context, state) => scopedScreen(
+            state,
+            create: (context) => CertificateViewModel(
+              lessonRepository: context.read(),
+              progressRepository: context.read(),
+              projectRepository: context.read(),
+              tourProgressRepository: context.read(),
+              appConfigRepository: context.read(),
+              language: session.language,
+            ),
+            builder: (context, viewModel) => CertificateScreen(
               viewModel: viewModel,
             ),
           ),
