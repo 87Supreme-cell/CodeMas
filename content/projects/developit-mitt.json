@@ -1,0 +1,380 @@
+{
+  "schemaVersion": 6,
+  "id": "developit-mitt",
+  "title": "mitt: a whole event emitter in one small file",
+  "summary": "Jason Miller's mitt lets code subscribe to named events and fire them, in under 200 bytes once minified and gzipped.",
+  "language": "typescript",
+  "repo": "developit/mitt",
+  "commit": "6b41670516ed8e8b738612f60491995470aa63b3",
+  "licence": "MIT",
+  "licenceFile": "LICENSE",
+  "copyright": "Copyright (c) 2021 Jason Miller",
+  "excerpt": "The library's one source file. Its own tests use npm packages, so a short file written for this tour runs it instead.",
+  "files": [
+    "src/index.ts"
+  ],
+  "driver": {
+    "path": "tour.ts",
+    "source": "// Written for this tour: uses mitt the way its README shows.\nimport mitt from './src/index';\n\ntype Events = { greet: string; count: number };\nconst emitter = mitt<Events>();\n\nconst onGreet = (name: string) => console.log(`hello, ${name}`);\nemitter.on('greet', onGreet);\nemitter.on('*', (type, event) => console.log(`* saw ${String(type)}:`, event));\n\nemitter.emit('greet', 'Ada');\nemitter.emit('count', 3);\nemitter.off('greet', onGreet);\nemitter.emit('greet', 'Grace');\nconsole.log('greet handlers left:', emitter.all.get('greet')?.length);\n"
+  },
+  "tour": [
+    {
+      "id": "developit-mitt.types",
+      "kind": "read",
+      "title": "What an event and a handler are",
+      "file": "src/index.ts",
+      "lines": [
+        1,
+        5
+      ],
+      "explanation": "An event's name is a string or a symbol. A handler is the function you give mitt to call when an event fires: it takes one argument, the event's payload (the value sent with the event), and returns nothing. The <T = unknown> makes Handler generic: T is a placeholder for the payload's type, filled in separately for each event, and unknown is used when nothing fills it. Naming these shapes once, at the top, lets the rest of the file say Handler instead of spelling the function type out each time.",
+      "help": {
+        "sectionId": "developit-mitt.types",
+        "hints": [],
+        "walkthrough": [],
+        "mistakes": [],
+        "questions": [
+          {
+            "question": "Why allow a symbol as an event name?",
+            "answer": "Every call to Symbol() makes a new value that is equal only to itself, so two parts of a program can't clash by picking the same name by accident."
+          },
+          {
+            "question": "What does => void mean here?",
+            "answer": "It says mitt ignores whatever a handler returns: the calls on lines 109 and 118 throw the result away."
+          },
+          {
+            "question": "What is unknown?",
+            "answer": "A TypeScript type meaning \"some value, type not known yet\". Unlike any, it makes you check the value's type before using it as, say, a string."
+          }
+        ]
+      }
+    },
+    {
+      "id": "developit-mitt.handler-map",
+      "kind": "read",
+      "title": "Every handler lives in one Map",
+      "file": "src/index.ts",
+      "lines": [
+        17,
+        21
+      ],
+      "explanation": "EventHandlerMap is the type of the one piece of data an emitter keeps: a Map, JavaScript's built-in table of keys and values. Each key is an event name, or '*' for handlers that want every event, and each value is the list of handlers for that key. Events is the type you pass in to describe your events, like { greet: string; count: number } on line 4 of tour.ts, and keyof Events means any one of its names. Because everything is in one Map, you can look inside it to see what is registered, as tour.ts does on its last line.",
+      "help": {
+        "sectionId": "developit-mitt.handler-map",
+        "hints": [],
+        "walkthrough": [],
+        "mistakes": [
+          {
+            "mistake": "Thinking '*' is a pattern that matches every name.",
+            "why": "It is an ordinary key in the Map. emit looks it up by that exact name on line 113, after the named handlers."
+          }
+        ],
+        "questions": [
+          {
+            "question": "What does Events extends Record<EventType, unknown> mean?",
+            "answer": "Here extends means \"must fit this shape\": Events has to be an object type whose keys are event names (strings or symbols) and whose values are the payload types."
+          },
+          {
+            "question": "Why is the value type written with a | in the middle?",
+            "answer": "| means \"or\". A value is either a list of ordinary handlers or, for the '*' key, a list of wildcard handlers, which (lines 6–9) also receive the event's name."
+          },
+          {
+            "question": "Why a Map and not a plain object?",
+            "answer": "A plain object already has inherited keys such as toString, so an event with that name could find a function instead of a handler list. A new Map starts with no keys at all."
+          }
+        ]
+      }
+    },
+    {
+      "id": "developit-mitt.emitter-interface",
+      "kind": "read",
+      "title": "What the emitter promises, in types",
+      "file": "src/index.ts",
+      "lines": [
+        23,
+        39
+      ],
+      "explanation": "Emitter is an interface: a description, checked by TypeScript, of what the object mitt returns will have. Each method is written twice; these are overloads, two ways of calling the same method, and TypeScript accepts a call that matches either one. on takes one of your event names with a handler for that event's payload, or '*' with a wildcard handler; off takes the same, except that for a named event the handler is optional (the ? on line 31). emit takes a name and a payload, and the second form, on lines 36–38, lets you leave the payload out only when that event's type allows undefined.",
+      "help": {
+        "sectionId": "developit-mitt.emitter-interface",
+        "hints": [],
+        "walkthrough": [],
+        "mistakes": [
+          {
+            "mistake": "Thinking each overload is a separate function in the code.",
+            "why": "The interface only describes types. There is one on, one off and one emit, written on lines 66–121."
+          }
+        ],
+        "questions": [
+          {
+            "question": "What does Key extends keyof Events do?",
+            "answer": "Key is a type parameter limited to your event names. It links the name you pass to its payload type, Events[Key], so a greet handler must accept a string in tour.ts."
+          },
+          {
+            "question": "What does undefined extends Events[Key] ? Key : never mean?",
+            "answer": "It is a conditional type, an if for types. If undefined is an allowed payload for that event, the parameter's type is Key; if not, it is never, a type no value has, so that form can't be called."
+          },
+          {
+            "question": "What would TypeScript say to emitter.emit('count', 'three') in tour.ts?",
+            "answer": "It reports an error before the program runs: line 4 of tour.ts says count's payload is a number, and neither emit form accepts a string there."
+          }
+        ]
+      }
+    },
+    {
+      "id": "developit-mitt.factory",
+      "kind": "read",
+      "title": "mitt() builds the emitter",
+      "file": "src/index.ts",
+      "lines": [
+        46,
+        58
+      ],
+      "explanation": "mitt is the one function the file exports. It takes an optional Map (the ? on line 47): line 52 keeps it if you passed one and makes a new, empty Map if you didn't. It then returns a plain object holding all, the Map itself, plus the on, off and emit methods that follow. Those methods are closures, functions that keep access to the variables around them where they were written, so they all work on this emitter's all.",
+      "help": {
+        "sectionId": "developit-mitt.factory",
+        "hints": [],
+        "walkthrough": [],
+        "mistakes": [
+          {
+            "mistake": "Reading all || new Map() as a true-or-false test.",
+            "why": "|| gives back its left side if that is a real value, like a Map, and its right side otherwise. So the result is a Map either way."
+          }
+        ],
+        "questions": [
+          {
+            "question": "Why accept a Map at all?",
+            "answer": "You can hand in a Map you already have, for example to give two emitters the same handlers, or to start with some handlers already registered."
+          },
+          {
+            "question": "What is GenericEventHandler on lines 49–51?",
+            "answer": "A type alias, a short name for \"either kind of handler\". It is written inside mitt so it can use the Events type, and on and off use it for their handler parameter."
+          },
+          {
+            "question": "Why a function that returns an object, and not a class?",
+            "answer": "The methods reach all through the closure, not through this, so there is no new to remember and a method still works when taken off the object, as in const { emit } = mitt()."
+          }
+        ]
+      }
+    },
+    {
+      "id": "developit-mitt.on",
+      "kind": "predict",
+      "title": "Adding a handler",
+      "file": "src/index.ts",
+      "lines": [
+        66,
+        73
+      ],
+      "explanation": "on looks up the list of handlers for the event. If there is one, the new handler is pushed onto its end; if there isn't, on creates a list holding this one handler and stores it in the Map. The ! after all tells TypeScript that all is not undefined here, which line 52 made sure of.",
+      "question": {
+        "prompt": "Nothing is registered yet. What does the list for 'greet' hold after on('greet', f) and then on('greet', f) again, with the same function f?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "[f]: the second call sees f is already there",
+            "why": "It seems sensible to skip a handler that is already registered, but nothing on lines 66–73 compares handlers. Line 69 pushes whatever it is given."
+          },
+          {
+            "id": "b",
+            "text": "[f, f]: f is in the list twice",
+            "why": "Right: the first call finds no list, so line 71 creates [f]. The second finds that list, and line 69 pushes f again. An emit of greet would now call f twice."
+          },
+          {
+            "id": "c",
+            "text": "[f]: line 71 makes a fresh list each time",
+            "why": "Line 71 is in the else branch, so it runs only when get finds no list, which is only the first time."
+          },
+          {
+            "id": "d",
+            "text": "The second call throws an error",
+            "why": "No line here checks for duplicates, so there is nothing to complain; push adds any value to an array."
+          }
+        ],
+        "correctChoiceId": "b"
+      },
+      "help": {
+        "sectionId": "developit-mitt.on",
+        "hints": [
+          "Follow the first call: what does all.get('greet') return when nothing has been registered?",
+          "The first call takes the else branch and stores [f]. On the second call a list exists, so the if branch runs instead.",
+          "Line 69 is the only line the second call runs. Does anything before it look at what is already in the list?"
+        ],
+        "walkthrough": [],
+        "mistakes": [
+          {
+            "mistake": "Reading all! as \"not all\".",
+            "why": "In TypeScript a ! after a name is not a not: it tells the compiler the value isn't undefined. It changes nothing when the code runs."
+          }
+        ],
+        "questions": [
+          {
+            "question": "Why check if (handlers) instead of always calling set?",
+            "answer": "set replaces the whole list, so every handler added before would be lost. Pushing onto the existing list keeps them."
+          },
+          {
+            "question": "What does as EventHandlerList<...> on line 71 do?",
+            "answer": "It is a type assertion: it tells TypeScript to treat [handler] as that list type. Like !, it only affects type checking, not what runs."
+          },
+          {
+            "question": "Wouldn't it be better to block duplicates?",
+            "answer": "Sometimes, but mitt leaves that to you: checking would add code to every on call, and the library aims to stay tiny. If you need it, check before calling on."
+          }
+        ]
+      }
+    },
+    {
+      "id": "developit-mitt.off",
+      "kind": "predict",
+      "title": "Removing a handler",
+      "file": "src/index.ts",
+      "lines": [
+        82,
+        91
+      ],
+      "explanation": "off looks up the list for the event. Given a handler, it removes that one function with splice(start, 1), which takes out one item at position start; given no handler, it replaces the list with an empty one. The >>> 0 after indexOf is the part worth slowing down for.",
+      "question": {
+        "prompt": "Only g is registered for 'greet'. What does off('greet', h) do, for a function h that was never added?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Nothing: g stays registered",
+            "why": "Right: indexOf returns -1, and -1 >>> 0 is 4294967295, far past the end of the list, so splice removes nothing."
+          },
+          {
+            "id": "b",
+            "text": "It removes g",
+            "why": "That is what splice(-1, 1) would do, because a negative start counts from the end. The >>> 0 is there to stop exactly that."
+          },
+          {
+            "id": "c",
+            "text": "It empties the list",
+            "why": "Only a call with no handler empties the list (line 88); here a handler is given."
+          },
+          {
+            "id": "d",
+            "text": "It throws an error",
+            "why": "JavaScript allows a splice that starts past the end of an array; it removes nothing and returns an empty array."
+          }
+        ],
+        "correctChoiceId": "a"
+      },
+      "help": {
+        "sectionId": "developit-mitt.off",
+        "hints": [
+          "What does indexOf return for a function that isn't in the list?",
+          "indexOf gives -1. Now work out what -1 >>> 0 is: >>> reads the number's bits as a whole number that can't be negative.",
+          "-1 >>> 0 is 4294967295. The list has one item, so what is at that position for splice to remove?"
+        ],
+        "walkthrough": [],
+        "mistakes": [
+          {
+            "mistake": "Reading >>> as a typo for >>.",
+            "why": ">>> is JavaScript's unsigned right shift. Shifting by 0 moves no bits, but the result is always 0 or more, so -1 turns into 4294967295."
+          }
+        ],
+        "questions": [
+          {
+            "question": "Why not write if (index !== -1) instead?",
+            "answer": "That works too and is easier to read. >>> 0 saves a few characters, and small size is the whole point of mitt."
+          },
+          {
+            "question": "What does off('greet') with no handler do?",
+            "answer": "It sets the list for 'greet' to an empty one (line 88), removing every handler for that event."
+          },
+          {
+            "question": "What if no list exists for the event at all?",
+            "answer": "get returns undefined, the if on line 84 is false, and off does nothing."
+          }
+        ]
+      }
+    },
+    {
+      "id": "developit-mitt.emit",
+      "kind": "read",
+      "title": "Firing an event",
+      "file": "src/index.ts",
+      "lines": [
+        103,
+        121
+      ],
+      "explanation": "emit looks up the list for the event and calls each handler in it with the payload. Then it looks up the '*' list and calls each wildcard handler with the event's name as well as the payload. Before each loop, slice() copies the list, so handlers that call on or off while emit is running don't change the list being walked. Two short blocks side by side make the order easy to see: named handlers first, wildcard handlers second.",
+      "help": {
+        "sectionId": "developit-mitt.emit",
+        "hints": [],
+        "walkthrough": [],
+        "mistakes": [
+          {
+            "mistake": "Thinking slice() here cuts part of the list off.",
+            "why": "With no arguments, slice() copies the whole array. The copy is what gets looped over."
+          },
+          {
+            "mistake": "Thinking emit returns what the handlers return.",
+            "why": "The arrow function given to map doesn't pass on what each handler returns, and emit itself returns nothing. map is used only as a loop here; forEach would say that more plainly."
+          }
+        ],
+        "questions": [
+          {
+            "question": "What would go wrong without slice()?",
+            "answer": "If a handler removed itself with off during emit, splice would shift the handlers after it down one place, and the loop would skip the next one. Looping over a copy calls every handler that was registered when emit started."
+          },
+          {
+            "question": "Why is emitting '*' yourself not supported (line 97)?",
+            "answer": "emit('*', x) would find the '*' list in the first block and call each wildcard handler with x alone, then call them all again in the second block with '*' and x."
+          },
+          {
+            "question": "Why is handlers declared with let, not const?",
+            "answer": "Line 113 reuses the same variable for the '*' list, and const would not allow that second assignment."
+          }
+        ]
+      }
+    },
+    {
+      "id": "developit-mitt.run",
+      "kind": "run",
+      "title": "Firing some events",
+      "file": "tour.ts",
+      "lines": [
+        1,
+        15
+      ],
+      "explanation": "This file was written for the tour; it is not part of mitt. Line 4 names two events and their payload types. The file registers a handler for greet and a wildcard handler, fires greet and count, removes the greet handler and fires greet once more, then prints how many greet handlers are left.",
+      "run": {
+        "prompt": "What does tour.ts print, line by line?",
+        "files": [
+          "src/index.ts",
+          "tour.ts"
+        ],
+        "expectedOutput": "hello, Ada\n* saw greet: Ada\n* saw count: 3\n* saw greet: Grace\ngreet handlers left: 0\n"
+      },
+      "help": {
+        "sectionId": "developit-mitt.run",
+        "hints": [
+          "Take the emits in order. For each one, which handlers are registered for that name, and which for '*'?",
+          "No handler was ever added for count, and after off('greet', onGreet) the '*' handler is the only one left to hear greet.",
+          "Count the lines: two for the first greet, one for count, one for the last greet, then the handler count."
+        ],
+        "walkthrough": [],
+        "mistakes": [],
+        "questions": [
+          {
+            "question": "Why does the wildcard handler get the event's name?",
+            "answer": "It hears every event, so emit passes the name first (line 118) to say which one fired."
+          },
+          {
+            "question": "Why is the count 0 and not undefined?",
+            "answer": "off took onGreet out of the list with splice but kept the list in the Map, so get('greet') finds an empty list, whose length is 0."
+          },
+          {
+            "question": "What does ?. do on the last line?",
+            "answer": "It is optional chaining: if get returns undefined because no list exists, ?.length gives undefined instead of throwing an error."
+          },
+          {
+            "question": "Why String(type) and not ${type} on its own?",
+            "answer": "An event name can be a symbol, and putting a symbol straight into a template string throws a TypeError. String() turns it into text safely."
+          }
+        ]
+      }
+    }
+  ]
+}
