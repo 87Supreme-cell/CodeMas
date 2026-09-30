@@ -164,3 +164,24 @@ Map<String, Object?> sampleProjectJson() => <String, Object?>{
     };
 
 final Project sampleProject = Project.fromJson(sampleProjectJson());
+
+/// [sampleProject] under another id, language or title, for lists of
+/// several projects. Its stop ids follow the new id.
+Project sampleProjectVariant({
+  required String id,
+  String language = 'python',
+  String? title,
+}) {
+  final json = sampleProjectJson()
+    ..['id'] = id
+    ..['language'] = language;
+  if (title != null) json['title'] = title;
+  for (final stop
+      in (json['tour']! as List<Object?>).cast<Map<String, Object?>>()) {
+    final stopId =
+        (stop['id']! as String).replaceFirst('sample-project.', '$id.');
+    stop['id'] = stopId;
+    (stop['help']! as Map<String, Object?>)['sectionId'] = stopId;
+  }
+  return Project.fromJson(json);
+}

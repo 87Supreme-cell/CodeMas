@@ -97,7 +97,7 @@ void main() {
     expect(find.byKey(const ValueKey('start-session-sample')), findsNothing);
   });
 
-  testWidgets('Extra credit still says what is coming next', (tester) async {
+  testWidgets('Extra credit lists the projects', (tester) async {
     await tester.pumpWidget(testApp());
     await tester.pumpAndSettle();
     await startLearning(tester, CodeLanguage.dart);
@@ -105,6 +105,9 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('tab-extra-credit')));
     await tester.pumpAndSettle();
 
-    expect(find.text('COMING NEXT'), findsOneWidget);
+    expect(find.text('COMING NEXT'), findsNothing);
+    expect(find.byKey(const ValueKey('project-card-sample-project')),
+        findsOneWidget);
+    expect(find.text('Not toured yet'), findsOneWidget);
   });
 }

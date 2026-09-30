@@ -3,9 +3,10 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../domain/models/lesson.dart';
-import '../ui/coming_next/widgets/coming_next_screen.dart';
 import '../ui/core/view_model_scope.dart';
 import '../ui/core/view_models/session_viewmodel.dart';
+import '../ui/extra_credit/view_models/extra_credit_viewmodel.dart';
+import '../ui/extra_credit/widgets/extra_credit_screen.dart';
 import '../ui/home/view_models/home_viewmodel.dart';
 import '../ui/home/widgets/home_screen.dart';
 import '../ui/language_profile/view_models/language_profile_viewmodel.dart';
@@ -286,7 +287,36 @@ GoRouter buildRouter({required SessionViewModel session}) => GoRouter(
               routes: [
                 GoRoute(
                   path: Routes.extraCredit,
-                  builder: (context, state) => extraCreditComingNext,
+                  builder: (context, state) => scopedScreen(
+                    state,
+                    create: (context) => ExtraCreditViewModel(
+                      projectRepository: context.read(),
+                      tourProgressRepository: context.read(),
+                      focus: session.language,
+                    ),
+                    builder: (context, viewModel) => ExtraCreditScreen(
+                      viewModel: viewModel,
+                    ),
+                  ),
+                  routes: [
+                    GoRoute(
+                      path: Routes.projectSegment,
+                      // A placeholder until Tasks 9-11 add the project page.
+                      builder: (context, state) => _extraCreditPlaceholder(
+                        state.pathParameters['projectId']!,
+                      ),
+                      routes: [
+                        GoRoute(
+                          path: Routes.tourSegment,
+                          // A placeholder until Tasks 9-11 add the tour.
+                          builder: (context, state) => _extraCreditPlaceholder(
+                            state.pathParameters['projectId']!,
+                            tour: true,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -310,4 +340,16 @@ GoRouter buildRouter({required SessionViewModel session}) => GoRouter(
           ],
         ),
       ],
+    );
+
+/// A stand-in for the project page and its tour, until Tasks 9-11 add the
+/// real screens. It stays inside the Extra credit tab's branch, so the tab
+/// bar keeps showing. Built with plain widgets (no Material) since this
+/// file otherwise only imports `flutter/widgets.dart`.
+Widget _extraCreditPlaceholder(String projectId, {bool tour = false}) => Center(
+      child: Text(
+        tour
+            ? 'The guided tour for "$projectId" is coming soon.'
+            : 'The "$projectId" project page is coming soon.',
+      ),
     );

@@ -28,4 +28,9 @@ void main() {
 
     expect(second, isNot(equals(first)));
   });
+
+  test('Extra credit project and tour paths', () {
+    expect(Routes.project('p1'), '/extra-credit/project/p1');
+    expect(Routes.tour('p1'), '/extra-credit/project/p1/tour');
+  });
 }
