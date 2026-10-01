@@ -1,0 +1,718 @@
+{
+  "schemaVersion": 4,
+  "lessonId": "check-input",
+  "sections": [
+    {
+      "sectionId": "check-input.intro",
+      "hints": [],
+      "walkthrough": [],
+      "mistakes": [],
+      "questions": [
+        {
+          "question": "What does \"check at the boundary\" mean?",
+          "answer": "The boundary is the place where a value first enters your code: a form, a request, a file. Checking there means bad values are stopped at the door, before any of the real work uses them."
+        },
+        {
+          "question": "Why is this gap common in AI-written code?",
+          "answer": "Code that is written to satisfy the example it was asked about tends to cover the normal case well. Nobody asked about a negative quantity, so nothing checks for it. Reading for the abnormal input is a skill you can practise."
+        },
+        {
+          "question": "Is rejecting input the same as crashing?",
+          "answer": "No. A crash is an accident. Rejecting is a planned answer: the code says no, gives a reason, and does nothing else. The program carries on."
+        }
+      ]
+    },
+    {
+      "sectionId": "check-input.python-bad",
+      "hints": [
+        "Try the second value in the loop on line 5, and follow it into the function.",
+        "What does line 2 do with a quantity of -2? Is there anything that would stop it?",
+        "Line 2 multiplies -2 by 12 and gets a negative number. Nothing checks the quantity, so the program prints a negative charge, which is a refund."
+      ],
+      "walkthrough": [
+        {
+          "lines": [
+            1,
+            2
+          ],
+          "text": "order_total takes a quantity and a unit price and returns one multiplied by the other. There are no type hints, and no check that the quantity makes sense. It trusts whatever it is given."
+        },
+        {
+          "lines": [
+            5,
+            6
+          ],
+          "text": "The loop tries a normal quantity, 3, then -2. Line 6 builds a message from the result. With -2 the multiplication gives a negative number, so the message shows a negative charge and the shop would pay money out instead of taking it."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Thinking Python will refuse a negative number.",
+          "why": "Python multiplies negative numbers without complaint. Nothing here says a quantity must be positive, so it is never refused."
+        },
+        {
+          "mistake": "Thinking the bug is in the multiplication.",
+          "why": "The arithmetic is correct: a negative times a positive is negative. The mistake is that nothing decided -2 was not a valid quantity in the first place."
+        }
+      ],
+      "questions": [
+        {
+          "question": "Why is a negative charge a refund?",
+          "answer": "A positive charge means the customer pays. A negative charge means the customer is paid. Money goes the wrong way, for an order that never existed."
+        },
+        {
+          "question": "Who would send a quantity of -2?",
+          "answer": "Maybe a bug, maybe a person editing a web request on purpose. Code cannot assume the value came from a friendly form, so it has to check."
+        },
+        {
+          "question": "Does this code crash on bad input?",
+          "answer": "No, and that is the danger. It runs happily and gives a confident wrong answer, so nobody is warned."
+        }
+      ]
+    },
+    {
+      "sectionId": "check-input.python-good",
+      "hints": [
+        "Look at line 3 before the multiplication. What does it decide?",
+        "The if on line 3 runs first, and raise stops the function there with a reason. Which line catches that reason, and what does it print?",
+        "For 3 the check passes and line 10 prints the charge. For -2 line 4 raises, line 11 catches it, and line 12 prints the reason, so no charge is ever calculated."
+      ],
+      "walkthrough": [
+        {
+          "lines": [
+            1,
+            2
+          ],
+          "text": "The type hints say a quantity and a price go in and a whole number comes out. Line 2 is a docstring that says the function may refuse the quantity, so a reader knows before reading the body."
+        },
+        {
+          "lines": [
+            3,
+            5
+          ],
+          "text": "The check comes first. If the quantity is less than 1, raise ValueError stops the function and carries a reason built with the bad value in it. Only a quantity that passes reaches the multiplication on line 5."
+        },
+        {
+          "lines": [
+            8,
+            12
+          ],
+          "text": "The loop tries 3, then -2. try runs the call, and except ValueError catches a refusal and prints its reason after Rejected. Only ValueError is caught, so a typo elsewhere would still show up."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Thinking the check should happen after the multiplication.",
+          "why": "By then the work is done and the bad value has already been used. The point is to refuse first, so nothing is calculated from a value that was never allowed."
+        },
+        {
+          "mistake": "Thinking except ValueError hides the problem like a bare except.",
+          "why": "It names one kind of error, the one this function raises on purpose, and it prints the reason. Other errors are not caught, so real bugs still show."
+        }
+      ],
+      "questions": [
+        {
+          "question": "What does raise do?",
+          "answer": "raise stops the function right there and sends an error to whoever called it. The lines after it in the function do not run."
+        },
+        {
+          "question": "Why is the bad value inside the message?",
+          "answer": "So the person reading it can see what went wrong without hunting. A message that names the bad value is much more helpful than one that only says invalid."
+        },
+        {
+          "question": "Why is the rule a range rather than quantity == -2?",
+          "answer": "A rule should describe every bad value, not just the one you happened to see. Anything outside 1 to 100 is refused, including 0 and 101."
+        }
+      ]
+    },
+    {
+      "sectionId": "check-input.dart",
+      "hints": [
+        "Find the line that can stop the function before it multiplies.",
+        "Line 2 checks the quantity, and line 3 throws an ArgumentError with the reason. Where is it caught?",
+        "For -2, line 3 throws, line 12 catches it, and line 13 prints the reason from error.message."
+      ],
+      "walkthrough": [
+        {
+          "lines": [
+            1,
+            6
+          ],
+          "text": "orderTotal checks the quantity first. If it is outside 1 to 100, throw ArgumentError stops the function with a reason that includes the bad value. A good quantity reaches line 5 and is multiplied."
+        },
+        {
+          "lines": [
+            8,
+            16
+          ],
+          "text": "main loops over 3 and -2. try calls orderTotal, and on ArgumentError catch only handles that kind of error, so other mistakes stay visible. A refusal prints its reason through error.message."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Thinking on ArgumentError catch catches every error.",
+          "why": "It catches only ArgumentError, which is what orderTotal throws on purpose. Any other error passes through."
+        }
+      ],
+      "questions": [
+        {
+          "question": "What is an ArgumentError?",
+          "answer": "A ready-made Dart error that means a value passed to a function is not allowed. Using it tells every reader what kind of problem this is."
+        },
+        {
+          "question": "Why does the loop use final?",
+          "answer": "final means quantity is set once per round and not changed. It is a habit that keeps loops easy to follow."
+        }
+      ]
+    },
+    {
+      "sectionId": "check-input.swift",
+      "hints": [
+        "Find the word that lets this function refuse input.",
+        "guard on line 6 states the rule: when the quantity is not from 1 to 100, the else branch throws. What does the caller have to write?",
+        "For -2 the guard fails, line 7 throws an InvalidOrder, and the catch on line 15 prints its message. Calls to the function need try because it can throw."
+      ],
+      "walkthrough": [
+        {
+          "lines": [
+            1,
+            3
+          ],
+          "text": "InvalidOrder is a small type that holds the reason as a message. Being an Error lets it be thrown."
+        },
+        {
+          "lines": [
+            5,
+            10
+          ],
+          "text": "throws in the function header says it can refuse. guard puts the rule first: if the quantity is not from 1 to 100, the else branch must leave, and here it throws. Otherwise line 9 multiplies."
+        },
+        {
+          "lines": [
+            12,
+            18
+          ],
+          "text": "The loop tries 3 and -2. Each call is written with try, so the risk is visible, inside a do block. catch reads the message of an InvalidOrder and prints it after Rejected."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Thinking guard means the opposite of if.",
+          "why": "guard checks a rule you want to be true, and the else branch runs when it is not. It is the same idea as an if, written so the good path stays unindented."
+        }
+      ],
+      "questions": [
+        {
+          "question": "What does try mean on line 14?",
+          "answer": "It marks a call that might throw. Swift makes you write it so nobody is surprised that the call can fail."
+        },
+        {
+          "question": "Why must the else of guard leave?",
+          "answer": "Swift insists that a failed guard stops the normal path, by throwing or returning, so the code below can rely on the rule being true."
+        }
+      ]
+    },
+    {
+      "sectionId": "check-input.java",
+      "hints": [
+        "Look for the line that throws before any multiplying.",
+        "Line 3 checks, line 4 throws an IllegalArgumentException with a reason. Which line catches it?",
+        "For -2, line 4 throws, line 13 catches it, and line 14 prints the reason from getMessage."
+      ],
+      "walkthrough": [
+        {
+          "lines": [
+            1,
+            7
+          ],
+          "text": "orderTotal checks the quantity first. If it is outside 1 to 100, it throws an IllegalArgumentException, Java's standard exception for a value that is not allowed, with the bad value in the message. Otherwise line 6 multiplies."
+        },
+        {
+          "lines": [
+            9,
+            18
+          ],
+          "text": "main loops over 3 and -2. try calls orderTotal, and catch handles only an IllegalArgumentException. getMessage returns the reason text, which is printed after Rejected."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Thinking catch (IllegalArgumentException error) catches all problems.",
+          "why": "It catches only that one type, which is what orderTotal throws for a refusal."
+        }
+      ],
+      "questions": [
+        {
+          "question": "What is an exception?",
+          "answer": "An object that represents a problem and travels up the calls until something catches it. throw starts it, catch handles it."
+        },
+        {
+          "question": "Why is the class called Main?",
+          "answer": "The snippet runner expects a class named Main holding the main method. The name has nothing to do with the lesson."
+        }
+      ]
+    },
+    {
+      "sectionId": "check-input.rust",
+      "hints": [
+        "Read the return type on line 1. What are the two things it can give back?",
+        "Line 3 returns an Err with a reason, and line 5 returns Ok with the total. What forces the caller to deal with both?",
+        "For -2, line 3 returns Err, and the Err arm on line 12 prints the reason. The match must cover Ok and Err or the program will not compile."
+      ],
+      "walkthrough": [
+        {
+          "lines": [
+            1,
+            6
+          ],
+          "text": "Result<i32, String> means the function gives back either Ok with a total or Err with a reason. If the quantity is outside 1 to 100, line 3 returns an Err holding the message, built with format!. Otherwise line 5 returns Ok with the product."
+        },
+        {
+          "lines": [
+            8,
+            15
+          ],
+          "text": "The loop tries 3 and -2, and match looks at each Result. Ok(total) prints the charge and Err(reason) prints the reason. The compiler rejects a match that leaves one out."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Thinking Err is the same as a crash.",
+          "why": "Err is an ordinary value the function hands back. Nothing stops the program; the caller decides what to do with it."
+        }
+      ],
+      "questions": [
+        {
+          "question": "Why no throw or exception?",
+          "answer": "Rust has no exceptions for this kind of problem. A refusal is returned as a value, so it is visible in the type."
+        },
+        {
+          "question": "What does {quantity} inside the quotes do?",
+          "answer": "It puts the value of quantity into the text. It is Rust's way of building a message."
+        }
+      ]
+    },
+    {
+      "sectionId": "check-input.typescript",
+      "hints": [
+        "Line 2 has three conditions joined with ||. What is each one catching?",
+        "Number.isInteger refuses fractions, and quantity < 1 || quantity > 100 refuses anything outside the range. Why does TypeScript need this when quantity is already a number?",
+        "For -2, line 3 throws a RangeError, line 11 catches it, line 12 checks it is the expected kind, and line 13 prints its message."
+      ],
+      "walkthrough": [
+        {
+          "lines": [
+            1,
+            6
+          ],
+          "text": "number allows any number, including -2 and 2.5, so the function checks at run time. The if on line 2 refuses anything that is not a whole number or is outside 1 to 100, and throws a RangeError with the reason. Otherwise line 5 multiplies."
+        },
+        {
+          "lines": [
+            8,
+            15
+          ],
+          "text": "The loop tries 3 and -2 inside try. In the catch, line 12 rethrows anything that is not a RangeError, which also lets TypeScript treat error as one. Line 13 prints the reason."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Thinking the number type already protects against bad values.",
+          "why": "The type only says it is a number. -2 and 1.5 are numbers too, so the range still has to be checked when the code runs."
+        }
+      ],
+      "questions": [
+        {
+          "question": "Why is the error rethrown on line 12?",
+          "answer": "So only the refusal is handled here. Any other problem keeps travelling up instead of being hidden."
+        },
+        {
+          "question": "What is a RangeError?",
+          "answer": "A built-in error meaning a value is outside the allowed range, which is exactly what a quantity outside 1 to 100 is."
+        }
+      ]
+    },
+    {
+      "sectionId": "check-input.csharp",
+      "hints": [
+        "Find the if that comes before the return.",
+        "Line 15 checks, line 17 throws an ArgumentException with a reason. Which line catches it?",
+        "For -2, line 17 throws, line 7 catches it, and line 9 prints error.Message. The function is written below the loop; C# allows that for this kind of program."
+      ],
+      "walkthrough": [
+        {
+          "lines": [
+            1,
+            11
+          ],
+          "text": "The loop tries 3 and -2. try calls OrderTotal, and catch (ArgumentException error) handles a refusal by printing the reason from error.Message after Rejected."
+        },
+        {
+          "lines": [
+            13,
+            20
+          ],
+          "text": "OrderTotal checks the quantity first. If it is outside 1 to 100, it throws an ArgumentException, C#'s standard exception for a value that is not allowed, with the bad value in the message. Otherwise line 19 multiplies."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Thinking the code order means OrderTotal runs last.",
+          "why": "The function is only defined at the bottom. It runs when the loop calls it, so the order in the file does not matter."
+        }
+      ],
+      "questions": [
+        {
+          "question": "What is $ before the quote?",
+          "answer": "It turns the text into an interpolated string, so {quantity} is replaced by the value."
+        },
+        {
+          "question": "Why is OrderTotal static?",
+          "answer": "In this kind of small program, a function written at the bottom is a static local function. It needs no object to be called."
+        }
+      ]
+    },
+    {
+      "sectionId": "check-input.sql",
+      "hints": [
+        "Look at the table definition before the inserts.",
+        "CHECK (quantity BETWEEN 1 AND 100) is a rule the database enforces. Which insert breaks it?",
+        "The insert on line 8 has a quantity of -2, so it is skipped because of OR IGNORE. Only one order is stored, and the two selects print the charge and the count."
+      ],
+      "walkthrough": [
+        {
+          "lines": [
+            1,
+            5
+          ],
+          "text": "CREATE TABLE makes the orders table. NOT NULL refuses a missing value, and CHECK adds a rule: quantity must be from 1 to 100 and unit_price at least 0. The database enforces these on every row."
+        },
+        {
+          "lines": [
+            7,
+            8
+          ],
+          "text": "Two inserts. The first has a good quantity and is stored. The second has -2, which breaks the CHECK, so INSERT OR IGNORE skips it without stopping the script."
+        },
+        {
+          "lines": [
+            10,
+            11
+          ],
+          "text": "The first select builds the charge for the stored order. The second counts the rows, which shows the bad row never got in. The brackets in line 10 make the multiplication happen before the text is joined on."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Thinking OR IGNORE fixes the bad row.",
+          "why": "It does not change the row. The rule still rejects it, and the script carries on only because of OR IGNORE; a plain INSERT would fail with an error."
+        }
+      ],
+      "questions": [
+        {
+          "question": "What would happen without OR IGNORE?",
+          "answer": "The insert fails with a constraint error. OR IGNORE is here only so the script finishes; in real code you want the error, because a silently skipped order is lost."
+        },
+        {
+          "question": "If the database has CHECK, do I still check in my code?",
+          "answer": "Yes. The database is the last line of defence, not the only one. Checking earlier lets you tell the user exactly what is wrong before any work is done."
+        }
+      ]
+    },
+    {
+      "sectionId": "check-input.reading-key",
+      "hints": [],
+      "walkthrough": [],
+      "mistakes": [
+        {
+          "mistake": "Thinking the check is always an if.",
+          "why": "Some languages use guard or a type, and SQL uses a CHECK constraint. Look for the place where the rule is stated and what happens when it is broken."
+        }
+      ],
+      "questions": [
+        {
+          "question": "What is the one idea here?",
+          "answer": "Check a value where it comes in and say no with a reason, before doing any work."
+        },
+        {
+          "question": "Why does TypeScript need a check when it has types?",
+          "answer": "Types say a value is a number, not that it is a sensible one. Values arriving from outside also skip the types at run time."
+        },
+        {
+          "question": "Why say the database is the last line of defence?",
+          "answer": "Because it stops bad data even when everything else failed, but it cannot explain to a user what to fix. Check in layers."
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "questionId": "q1",
+      "choices": [
+        {
+          "choiceId": "a",
+          "tempting": "Many languages do refuse odd values, so it is a fair hope. But Python multiplies negative numbers without complaint, and nothing here checks.",
+          "reread": "check-input.python-bad"
+        },
+        {
+          "choiceId": "c",
+          "tempting": "A quantity of zero would give a total of 0, but -2 gives a negative total, not 0.",
+          "reread": "check-input.python-bad"
+        },
+        {
+          "choiceId": "d",
+          "tempting": "Turning -2 into 2 would be a choice someone has to write. No line here does that.",
+          "reread": "check-input.python-bad"
+        }
+      ]
+    },
+    {
+      "questionId": "q2",
+      "choices": [
+        {
+          "choiceId": "b",
+          "tempting": "Checking the total afterwards sounds careful, but by then the bad quantity has already been used. The lesson checks first.",
+          "reread": "check-input.python-good"
+        },
+        {
+          "choiceId": "c",
+          "tempting": "Quietly changing the value feels helpful, but it hides the problem. The good version refuses and says why.",
+          "reread": "check-input.python-good"
+        },
+        {
+          "choiceId": "d",
+          "tempting": "It is easy to think of the bare except from the first lesson. Here the function raises an error on purpose and the caller prints the reason.",
+          "reread": "check-input.python-good"
+        }
+      ]
+    },
+    {
+      "questionId": "q3",
+      "choices": [
+        {
+          "choiceId": "a",
+          "tempting": "A panic is how Rust reacts to a serious bug. Here the refusal is planned, so it comes back as a value.",
+          "reread": "check-input.rust"
+        },
+        {
+          "choiceId": "b",
+          "tempting": "-1 is a classic trick in older code, but it can be mistaken for a real total. Rust returns an Err instead.",
+          "reread": "check-input.rust"
+        },
+        {
+          "choiceId": "c",
+          "tempting": "Printing inside the function would hide the refusal from the caller. The Result hands it back.",
+          "reread": "check-input.rust"
+        }
+      ]
+    },
+    {
+      "questionId": "q4",
+      "choices": [
+        {
+          "choiceId": "a",
+          "tempting": "A warning would be friendlier, but a CHECK is a hard rule, not advice.",
+          "reread": "check-input.sql"
+        },
+        {
+          "choiceId": "b",
+          "tempting": "It is easy to imagine a check when reading, but CHECK runs when a row is written.",
+          "reread": "check-input.sql"
+        },
+        {
+          "choiceId": "d",
+          "tempting": "Changing a value would hide the problem. The database refuses the row instead.",
+          "reread": "check-input.sql"
+        }
+      ]
+    },
+    {
+      "questionId": "q5",
+      "choices": [
+        {
+          "choiceId": "a",
+          "tempting": "Checks are cheap compared to bad data, and speed is not the reason.",
+          "reread": "check-input.reading-key"
+        },
+        {
+          "choiceId": "c",
+          "tempting": "Databases can reject rows, which is what CHECK does in this lesson.",
+          "reread": "check-input.sql"
+        },
+        {
+          "choiceId": "d",
+          "tempting": "CHECK constraints exist in most SQL databases, not just SQLite.",
+          "reread": "check-input.sql"
+        }
+      ]
+    }
+  ],
+  "session": {
+    "start": "meet",
+    "steps": [
+      {
+        "id": "meet",
+        "kind": "say",
+        "text": "Let's read a small Python function that works out the price of an order, and ask: what if the quantity is a strange one? Here are the function and the loop that calls it. The loop tries a quantity of 3, then -2.",
+        "next": "see-line",
+        "sectionId": "check-input.python-bad",
+        "lines": [
+          1,
+          6
+        ]
+      },
+      {
+        "id": "see-line",
+        "kind": "say",
+        "text": "Line 2 multiplies the quantity by the unit price and returns the result. There are no type hints and no check that the quantity makes sense. The function trusts whatever it is given.",
+        "next": "ask-neg",
+        "sectionId": "check-input.python-bad",
+        "lines": [
+          1,
+          2
+        ]
+      },
+      {
+        "id": "ask-neg",
+        "kind": "ask",
+        "text": "What does line 6 print for the quantity -2?",
+        "choices": [
+          {
+            "text": "A negative charge, which is money going back to the customer",
+            "correct": true,
+            "reaction": "Yes. A negative quantity gives a negative total, and nothing stops it.",
+            "next": "show-bad"
+          },
+          {
+            "text": "An error, because a quantity cannot be negative",
+            "correct": false,
+            "reaction": "That would be kind of Python, but Python has no idea what a quantity is. It just multiplies.",
+            "next": "neg-trace"
+          },
+          {
+            "text": "A charge of 0",
+            "correct": false,
+            "reaction": "Zero would need some line to turn -2 into 0, and no line does that.",
+            "next": "neg-trace"
+          }
+        ]
+      },
+      {
+        "id": "neg-trace",
+        "kind": "say",
+        "text": "Follow -2 through the function. It goes into quantity on line 1. Line 2 multiplies it by 12. The result is a negative number, and line 2 returns it. No line in between asks whether -2 is allowed, so nothing can stop it.",
+        "next": "show-bad"
+      },
+      {
+        "id": "show-bad",
+        "kind": "say",
+        "text": "Here is what the bad version prints. The first order is charged normally. The second is a negative charge, and a negative charge is a refund.",
+        "next": "why-bad",
+        "showOutput": "check-input.python-bad"
+      },
+      {
+        "id": "why-bad",
+        "kind": "say",
+        "text": "Nothing crashed, which is the danger. The code does what it was told with a value nobody planned for, and quietly pays out money. This is a common gap: the normal case works, so nobody tests the strange one.",
+        "next": "good-top"
+      },
+      {
+        "id": "good-top",
+        "kind": "say",
+        "text": "Now the good version. Lines 3 to 5 are the new part: if the quantity is outside 1 to 100, raise a ValueError, which stops the function and sends a reason back to the caller. This check comes before any calculation.",
+        "next": "ask-where",
+        "sectionId": "check-input.python-good",
+        "lines": [
+          3,
+          5
+        ]
+      },
+      {
+        "id": "ask-where",
+        "kind": "ask",
+        "text": "Why is the check placed before the multiplication?",
+        "choices": [
+          {
+            "text": "So no work is done with a value that was never allowed",
+            "correct": true,
+            "reaction": "Exactly. Refuse first, then do the work only for good input.",
+            "next": "good-catch"
+          },
+          {
+            "text": "Because Python needs checks to come first",
+            "correct": false,
+            "reaction": "Python does not mind the order. The reason is about the value, not the language.",
+            "next": "where-help"
+          },
+          {
+            "text": "To make the function faster",
+            "correct": false,
+            "reaction": "It is slightly less work for a bad value, but speed is not the point. Think about what the multiplication does with -2.",
+            "next": "where-help"
+          }
+        ]
+      },
+      {
+        "id": "where-help",
+        "kind": "say",
+        "text": "Imagine the check came after the multiplication. By then the negative total has already been calculated, and any line in between could use it. A check at the very top means no line below ever sees a bad quantity.",
+        "next": "good-catch"
+      },
+      {
+        "id": "good-catch",
+        "kind": "say",
+        "text": "The loop now wraps the call in try. except ValueError catches the refusal and prints its reason. Only ValueError is caught, so other problems still show.",
+        "next": "good-out",
+        "sectionId": "check-input.python-good",
+        "lines": [
+          8,
+          12
+        ]
+      },
+      {
+        "id": "good-out",
+        "kind": "say",
+        "text": "Here is what the good version prints. The valid order is charged as before, and the bad one is rejected with a reason.",
+        "next": "ask-reason",
+        "showOutput": "check-input.python-good"
+      },
+      {
+        "id": "ask-reason",
+        "kind": "ask",
+        "text": "Why does the message include the bad value?",
+        "choices": [
+          {
+            "text": "So whoever reads it can see what went wrong without hunting",
+            "correct": true,
+            "reaction": "Yes. Seeing the value points straight at the problem.",
+            "next": "wrap-up"
+          },
+          {
+            "text": "Because Python requires it",
+            "correct": false,
+            "reaction": "Python does not require it. It is a choice to be helpful to the reader.",
+            "next": "reason-help"
+          },
+          {
+            "text": "To charge the customer",
+            "correct": false,
+            "reaction": "No charge is made for a refused order. The message is only there to explain the refusal.",
+            "next": "reason-help"
+          }
+        ]
+      },
+      {
+        "id": "reason-help",
+        "kind": "say",
+        "text": "Compare a message that only says the quantity is invalid with one that also gives the rule and the value that broke it. The second is far more useful. A clear reason saves the next person time.",
+        "next": "wrap-up"
+      },
+      {
+        "id": "wrap-up",
+        "kind": "end",
+        "text": "You can now spot code that trusts its input, such as a negative quantity becoming a refund, and read a version that checks at the top and rejects with a reason. Open the good version in your language to see the same idea.",
+        "openFocusedGood": true
+      }
+    ]
+  }
+}

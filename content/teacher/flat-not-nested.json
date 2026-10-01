@@ -1,0 +1,899 @@
+{
+  "schemaVersion": 4,
+  "lessonId": "flat-not-nested",
+  "sections": [
+    {
+      "sectionId": "flat-not-nested.intro",
+      "hints": [],
+      "walkthrough": [],
+      "mistakes": [],
+      "questions": [
+        {
+          "question": "What does nested mean?",
+          "answer": "One thing placed inside another. Here, an if written inside another if, which is written inside a third. Each level is indented further to the right, so deep nesting pushes the code off to the side."
+        },
+        {
+          "question": "Is nesting always bad?",
+          "answer": "No. One or two levels is often fine. The lesson is about stacks of checks, where the real work ends up at the bottom and each else is far from its if."
+        },
+        {
+          "question": "Why return early instead of using else?",
+          "answer": "An early return lets you deal with a bad case and forget about it. The code that follows can then assume that case is gone, instead of sitting inside an else you have to keep in mind."
+        }
+      ]
+    },
+    {
+      "sectionId": "flat-not-nested.python-bad",
+      "hints": [
+        "Find the line that returns \"Shipping order\" and look at how far it is indented.",
+        "Lines 2, 3 and 4 are each an if. Which of them must be true before line 5 can run?",
+        "All three: the address is not empty, the order is paid and the stock is enough. Then look at the elses on lines 6, 8 and 10 and ask which if each one belongs to."
+      ],
+      "walkthrough": [
+        {
+          "lines": [1, 1],
+          "text": "ship_message takes one order, a dictionary: Python's lookup table that stores each value under a name, called its key. It returns a message about that order."
+        },
+        {
+          "lines": [2, 2],
+          "text": "The first check: order[\"address\"] != \"\" is true when the address is not empty. Everything else on the page sits inside this if."
+        },
+        {
+          "lines": [3, 3],
+          "text": "A second check, inside the first: is the order paid? It is indented one step further."
+        },
+        {
+          "lines": [4, 4],
+          "text": "A third check, inside the second: is there enough stock for the quantity ordered? Now we are three levels deep."
+        },
+        {
+          "lines": [5, 5],
+          "text": "The real work: the shipping message. It is buried inside all three checks, at the far right of the function."
+        },
+        {
+          "lines": [6, 7],
+          "text": "The else for the stock check, lined up with the if on line 4. If the stock is too low, this message is returned."
+        },
+        {
+          "lines": [8, 9],
+          "text": "The else for the paid check on line 3. It is several lines away from the if it answers."
+        },
+        {
+          "lines": [10, 11],
+          "text": "The else for the address check on line 2, at the very bottom. The first question asked is answered last."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Thinking the function checks the address last because its message is at the bottom.",
+          "why": "The address if on line 2 runs first, then paid, then stock. Only the address else, with its message, sits last in the text, and it answers the if at the top."
+        },
+        {
+          "mistake": "Matching an else to the nearest if above it.",
+          "why": "An else belongs to the if at the same indentation. The else on line 10 lines up with the if on line 2, not with the closer if on line 4."
+        }
+      ],
+      "questions": [
+        {
+          "question": "Why is there no output for this version?",
+          "answer": "The code only defines ship_message; nothing calls it. Running it would print nothing, so there is no output to show."
+        },
+        {
+          "question": "What does order[\"address\"] != \"\" mean?",
+          "answer": "order[\"address\"] looks up the address in the dictionary, and != \"\" asks whether it is different from an empty piece of text. So the test is true when the address is not empty."
+        },
+        {
+          "question": "Does the nested version give the same answers as the good one?",
+          "answer": "Yes. It makes the same three checks in the same order. The difference is only in how the code is laid out, which is what makes it harder to read."
+        },
+        {
+          "question": "What do the plus signs do on line 5?",
+          "answer": "Between pieces of text, + joins them into one longer piece. str(order[\"id\"]) turns the number into text first, because + can't join text and a number directly."
+        }
+      ]
+    },
+    {
+      "sectionId": "flat-not-nested.python-good",
+      "hints": [
+        "Read the function from line 14 and stop at each return. What has to be true to get past it?",
+        "Each if catches one bad case: no address, not paid, not enough stock. Which of those does order 1043 fall into?",
+        "Order 1042 passes all three checks and reaches line 20. Order 1043 has an address but is not paid, so line 17 returns. Line 28 prints each result."
+      ],
+      "walkthrough": [
+        {
+          "lines": [1, 1],
+          "text": "This brings in dataclass, a Python helper that builds a simple record class from a list of fields, so you don't write that code by hand. Line 4 uses it."
+        },
+        {
+          "lines": [4, 10],
+          "text": "Order is a small record with five fields. id, quantity and stock are whole numbers (int), address is text (str) and paid is true or false (bool). frozen=True means an order can't be changed after it's created."
+        },
+        {
+          "lines": [13, 13],
+          "text": "ship_message takes an Order and gives back text. The notes after the colons and the arrow are type hints: they say what goes in and comes out."
+        },
+        {
+          "lines": [14, 15],
+          "text": "The first guard. not order.address is true when the address is empty. If so, the function returns the no-address message at once, and nothing below runs."
+        },
+        {
+          "lines": [16, 17],
+          "text": "The second guard: if the order isn't paid, return the not-paid message at once. Anything that gets here has an address."
+        },
+        {
+          "lines": [18, 19],
+          "text": "The third guard: if the stock is lower than the quantity ordered, return the out-of-stock message. Anything that gets here has an address and is paid."
+        },
+        {
+          "lines": [20, 20],
+          "text": "The happy path, at the left edge and with no if around it. It runs only if all three checks passed. The f before the quotes lets values go inside the braces."
+        },
+        {
+          "lines": [23, 26],
+          "text": "Two orders. Order 1042 has everything it needs. Order 1043 has an address and stock, but paid=False."
+        },
+        {
+          "lines": [27, 28],
+          "text": "The loop takes each order in turn and prints what ship_message returns. This is the only place in the program that prints."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Thinking line 20 checks that the order is ready.",
+          "why": "Line 20 checks nothing. It only runs because the three ifs above didn't return, which is what makes the order ready."
+        },
+        {
+          "mistake": "Thinking the order of the guards doesn't matter.",
+          "why": "It does. An order that is unpaid and out of stock gets the not-paid message, because payment is checked first. Put the checks in the order you want the problems reported."
+        }
+      ],
+      "questions": [
+        {
+          "question": "What does an early return do?",
+          "answer": "It ends the function on the spot and hands a value back. Any lines after it are skipped for that call, so they only run when the check above didn't return."
+        },
+        {
+          "question": "Why is there no else?",
+          "answer": "After a return, nothing else in the function runs for that call, so an else adds nothing. Leaving it out keeps the next check at the left edge instead of indented one more level."
+        },
+        {
+          "question": "What does not order.address mean?",
+          "answer": "In Python an empty piece of text counts as false, so not order.address is true exactly when the address is empty."
+        },
+        {
+          "question": "Why is ship_message only returning text, not printing?",
+          "answer": "Returning the text lets the caller decide what to do with it: print it, email it or test it. Line 28 is the only line that prints."
+        }
+      ]
+    },
+    {
+      "sectionId": "flat-not-nested.dart",
+      "hints": [
+        "Read shipMessage from line 17 and stop at each return.",
+        "Each if catches one bad case. Which one does order 1043 hit?",
+        "Same three checks and same two orders as the Python good version, so the same two results. Line 35 is the only line that prints."
+      ],
+      "walkthrough": [
+        {
+          "lines": [1, 14],
+          "text": "Order is a small class with five fields. final means none can change after the order is made, and required means you must pass each one by name when you create an order. const lets the orders in main be fixed before the program even runs."
+        },
+        {
+          "lines": [16, 16],
+          "text": "shipMessage takes an Order and returns a String, which is Dart's type for text."
+        },
+        {
+          "lines": [17, 19],
+          "text": "The first guard: if the address is empty, return the no-address message straight away. isEmpty is true for empty text."
+        },
+        {
+          "lines": [20, 22],
+          "text": "The second guard: ! means not, so this returns when the order is not paid."
+        },
+        {
+          "lines": [23, 25],
+          "text": "The third guard: returns when the stock is lower than the quantity ordered."
+        },
+        {
+          "lines": [26, 26],
+          "text": "The happy path. It is only reached when all three guards were passed. $ and ${...} drop values into the text."
+        },
+        {
+          "lines": [29, 33],
+          "text": "main makes the two orders, using names for every field so you can tell which number is which."
+        },
+        {
+          "lines": [34, 37],
+          "text": "The loop goes through the orders and prints what shipMessage returns for each. It is the only printing in the program."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Thinking the ! on line 20 is part of the word isPaid.",
+          "why": "The ! is a separate symbol that means not. !order.isPaid is true when the order is not paid."
+        }
+      ],
+      "questions": [
+        {
+          "question": "What does an early return do?",
+          "answer": "It ends the function on the spot and hands a value back. Any lines after it are skipped for that call, so they only run when the check above didn't return."
+        },
+        {
+          "question": "Why are there curly braces around each if body?",
+          "answer": "They mark which lines belong to the if. Dart lets you leave them off for a single statement, but keeping them makes each check easy to see."
+        },
+        {
+          "question": "What does for (final order in orders) do?",
+          "answer": "It takes the orders one at a time, calls each one order for that turn of the loop, and runs the lines inside the braces. final means the name order isn't reassigned inside."
+        },
+        {
+          "question": "Why is there a main here when the Python version has none?",
+          "answer": "Every Dart program starts by running a function called main, while Python runs a file from top to bottom."
+        }
+      ]
+    },
+    {
+      "sectionId": "flat-not-nested.swift",
+      "hints": [
+        "Read the three guard lines one after the other and say what each one needs to be true.",
+        "A guard continues only when its condition is true. What happens to order 1043 at line 13?",
+        "Same three checks and same two orders as the Python good version, so the same two results. Line 27 is the only line that prints."
+      ],
+      "walkthrough": [
+        {
+          "lines": [1, 7],
+          "text": "Order is a struct, a small record, with five fields. let means none of them can be changed after the order is set."
+        },
+        {
+          "lines": [9, 9],
+          "text": "shipMessage(for:) takes an Order and returns a String. The label for is written by the caller, as in shipMessage(for: order)."
+        },
+        {
+          "lines": [10, 12],
+          "text": "The first guard says: the address must not be empty, or else leave. The ! in front means not, and return inside the else block leaves the function."
+        },
+        {
+          "lines": [13, 15],
+          "text": "The second guard: the order must be paid. If it isn't, the else block returns the not-paid message."
+        },
+        {
+          "lines": [16, 18],
+          "text": "The third guard: the stock must be at least the quantity. If not, return the out-of-stock message."
+        },
+        {
+          "lines": [19, 19],
+          "text": "The happy path, with no if around it. \\( ) drops a value into the text."
+        },
+        {
+          "lines": [22, 25],
+          "text": "Two orders. Order 1043 has an address and plenty of stock, but isPaid is false."
+        },
+        {
+          "lines": [26, 28],
+          "text": "The loop goes through the orders and prints what shipMessage returns. It is the only printing in the program."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Reading a guard as running its else when the condition is true.",
+          "why": "It is the other way round: the else block runs only when the condition is false. When the condition is true, the guard is passed and the function carries on."
+        },
+        {
+          "mistake": "Expecting an else block to be allowed to carry on after printing.",
+          "why": "Swift won't compile a guard whose else block doesn't leave the function, for example with return. That is the rule that makes guard safe."
+        }
+      ],
+      "questions": [
+        {
+          "question": "What is the difference between guard and if?",
+          "answer": "An if runs its block when the condition is true. A guard is the reverse: it lets the function carry on when the condition is true, and runs its else block, which must leave, when it is false."
+        },
+        {
+          "question": "What does an early return do?",
+          "answer": "It ends the function on the spot and hands a value back. Any lines after it are skipped for that call, so they only run when the check above didn't return."
+        },
+        {
+          "question": "Why is order.isPaid written without == true?",
+          "answer": "isPaid is already true or false, so it can stand as the condition on its own. Writing == true would only repeat what it already says."
+        },
+        {
+          "question": "Why can the loop run straight from the top of the file?",
+          "answer": "Swift runs a file from top to bottom like Python, so there is no main function here."
+        }
+      ]
+    },
+    {
+      "sectionId": "flat-not-nested.java",
+      "hints": [
+        "Start in shipMessage and stop at each return. What has to be true to get past it?",
+        "Each if catches one bad case. Which one does order 1043 hit, and which return does that give?",
+        "Same three checks and same two orders as the Python good version, so the same two results. Line 25 is the only line that prints."
+      ],
+      "walkthrough": [
+        {
+          "lines": [1, 1],
+          "text": "This brings in List, which main uses for the list of orders."
+        },
+        {
+          "lines": [3, 4],
+          "text": "In Java every function lives inside a class, here called Main. Order is a record: a small data type whose five values are set when it's made and can't be changed afterwards."
+        },
+        {
+          "lines": [6, 6],
+          "text": "shipMessage is a static method: it belongs to the class and needs no Main object. It takes an Order and returns a String."
+        },
+        {
+          "lines": [7, 9],
+          "text": "The first guard. order.address() asks the record for its address, and isEmpty() is true for empty text. If so, return the no-address message and stop."
+        },
+        {
+          "lines": [10, 12],
+          "text": "The second guard: ! means not, so this returns when the order isn't paid."
+        },
+        {
+          "lines": [13, 15],
+          "text": "The third guard: returns when the stock is lower than the quantity ordered."
+        },
+        {
+          "lines": [16, 17],
+          "text": "The happy path. The + joins pieces of text together. The closing brace on line 17 ends the method."
+        },
+        {
+          "lines": [19, 23],
+          "text": "main makes the list of two orders. List.of builds a list that can't be changed, and each new Order fills in the five values in order."
+        },
+        {
+          "lines": [24, 28],
+          "text": "The loop prints what shipMessage returns for each order. The last two lines close main and the class."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Thinking the five numbers in new Order(1042, ...) can be given in any order.",
+          "why": "Java has no named arguments, so the values must be in the order the record lists them: id, address, isPaid, quantity, stock."
+        }
+      ],
+      "questions": [
+        {
+          "question": "What does an early return do?",
+          "answer": "It ends the function on the spot and hands a value back. Any lines after it are skipped for that call, so they only run when the check above didn't return."
+        },
+        {
+          "question": "What does order.stock() mean, with the brackets?",
+          "answer": "A record gives each field a method with the same name that hands the value back. order.stock() asks the order for its stock."
+        },
+        {
+          "question": "Why is shipMessage marked static?",
+          "answer": "static means the method belongs to the class itself, so main can call it without first making a Main object."
+        },
+        {
+          "question": "What does the ! on line 10 do?",
+          "answer": "It flips true to false and false to true. !order.isPaid() is true when the order is not paid."
+        }
+      ]
+    },
+    {
+      "sectionId": "flat-not-nested.rust",
+      "hints": [
+        "Read ship_message and stop at each return. The last line has no return word.",
+        "The last line, with no semicolon, is the function's result when all three checks passed. Which check does order 1043 fail?",
+        "Same three checks and same two orders as the Python good version, so the same two results. Line 28 is the only line that prints."
+      ],
+      "walkthrough": [
+        {
+          "lines": [1, 7],
+          "text": "Order is a struct, a small record, with five fields. u32 is a whole number that can't be negative, String is text and bool is true or false."
+        },
+        {
+          "lines": [9, 9],
+          "text": "ship_message borrows an order with &Order, which means it can read it without taking it, and gives back a String."
+        },
+        {
+          "lines": [10, 12],
+          "text": "The first guard. is_empty() is true for empty text. If so, return the no-address message at once. format! builds text, with {} marking where a value goes."
+        },
+        {
+          "lines": [13, 15],
+          "text": "The second guard: ! means not, so it returns when the order isn't paid."
+        },
+        {
+          "lines": [16, 18],
+          "text": "The third guard: it returns when the stock is lower than the quantity."
+        },
+        {
+          "lines": [19, 20],
+          "text": "The happy path. There is no return and no semicolon: the last expression of a function is what it returns."
+        },
+        {
+          "lines": [22, 26],
+          "text": "main makes an array of two orders. String::from builds text that the order owns."
+        },
+        {
+          "lines": [27, 30],
+          "text": "The loop goes through &orders, which lends the array without giving it away, and prints what ship_message returns."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Adding a semicolon to line 19 and expecting it to still work.",
+          "why": "A semicolon turns the last line into a statement with no value, so the function would return nothing and the compiler would complain. The missing semicolon is what makes it the result."
+        }
+      ],
+      "questions": [
+        {
+          "question": "What does an early return do?",
+          "answer": "It ends the function on the spot and hands a value back. Any lines after it are skipped for that call, so they only run when the check above didn't return."
+        },
+        {
+          "question": "Why return on the early lines but not on the last?",
+          "answer": "return leaves the function in the middle. On the last line there is nothing left to skip, so Rust lets the final expression stand as the result."
+        },
+        {
+          "question": "What does println!(\"{}\", ...) do?",
+          "answer": "println! prints a line. The {} marks the spot where the value after the comma is placed."
+        },
+        {
+          "question": "What does the & in &orders mean?",
+          "answer": "It lends the orders to the loop so the loop can read them without taking them."
+        }
+      ]
+    },
+    {
+      "sectionId": "flat-not-nested.typescript",
+      "hints": [
+        "Read shipMessage and stop at each return.",
+        "Each if catches one bad case. Which one does order 1043 hit?",
+        "Same three checks and same two orders as the Python good version, so the same two results. Line 27 is the only line that prints."
+      ],
+      "walkthrough": [
+        {
+          "lines": [1, 7],
+          "text": "type Order describes the shape of an order: five fields. readonly means none of them can be changed once an order exists. TypeScript uses one number type for whole and decimal numbers alike."
+        },
+        {
+          "lines": [9, 9],
+          "text": "shipMessage takes an Order and returns a string. The : string says it always gives text back."
+        },
+        {
+          "lines": [10, 12],
+          "text": "The first guard. === \"\" is true for empty text. If so, return the no-address message at once."
+        },
+        {
+          "lines": [13, 15],
+          "text": "The second guard: ! means not, so it returns when the order isn't paid."
+        },
+        {
+          "lines": [16, 18],
+          "text": "The third guard: returns when the stock is lower than the quantity."
+        },
+        {
+          "lines": [19, 20],
+          "text": "The happy path, inside backticks so that ${...} can drop values into the text."
+        },
+        {
+          "lines": [22, 25],
+          "text": "Two orders in a list. readonly Order[] promises the list itself isn't changed."
+        },
+        {
+          "lines": [26, 28],
+          "text": "The loop takes each order in turn and logs what shipMessage returns. console.log is the only printing in the program."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Thinking the types, like : string, change what the program does.",
+          "why": "Types are checked before the program runs and then removed, so they don't change the output. Their job is to catch mistakes early."
+        }
+      ],
+      "questions": [
+        {
+          "question": "What does an early return do?",
+          "answer": "It ends the function on the spot and hands a value back. Any lines after it are skipped for that call, so they only run when the check above didn't return."
+        },
+        {
+          "question": "What is === ?",
+          "answer": "It asks whether two values are exactly equal. order.address === \"\" is true when the address is an empty piece of text."
+        },
+        {
+          "question": "Why is there no main function?",
+          "answer": "A TypeScript file runs from top to bottom, like Python. The last lines play the part of main."
+        },
+        {
+          "question": "What does for (const order of orders) do?",
+          "answer": "It takes the orders one at a time, calls each one order for that turn, and runs the lines inside the braces."
+        }
+      ]
+    },
+    {
+      "sectionId": "flat-not-nested.csharp",
+      "hints": [
+        "Read lines 6 to 9 first, then ShipMessage from line 11. Which line prints?",
+        "Each if in ShipMessage catches one bad case and returns. Which one does order 1043 hit?",
+        "Same three checks and same two orders as the Python good version, so the same two results. Line 8 is the only line that prints."
+      ],
+      "walkthrough": [
+        {
+          "lines": [1, 5],
+          "text": "orders is an array of two Order records. Naming the arguments, like Id: 1042, shows which value is which. Order 1043 is the one with IsPaid: false."
+        },
+        {
+          "lines": [6, 9],
+          "text": "The loop takes each order in turn and prints what ShipMessage returns. Console.WriteLine on line 8 is the only printing in the program."
+        },
+        {
+          "lines": [11, 12],
+          "text": "ShipMessage takes an Order and returns a string. static means it works only with what it's given."
+        },
+        {
+          "lines": [13, 16],
+          "text": "The first guard. order.Address.Length == 0 is true for empty text. If so, return the no-address message at once."
+        },
+        {
+          "lines": [17, 20],
+          "text": "The second guard: ! means not, so it returns when the order isn't paid."
+        },
+        {
+          "lines": [21, 24],
+          "text": "The third guard: returns when the stock is lower than the quantity."
+        },
+        {
+          "lines": [25, 26],
+          "text": "The happy path, with no if around it. The $ before the quotes lets {...} drop values into the text."
+        },
+        {
+          "lines": [28, 28],
+          "text": "One line that declares Order as a record, a small data type with five values that can't change after it's created."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Thinking the function has to be written before the lines that call it.",
+          "why": "A function can be written anywhere among a C# program's statements, because the compiler reads the whole file before running it. Types, like the record at the bottom, must come after all the statements."
+        }
+      ],
+      "questions": [
+        {
+          "question": "What does an early return do?",
+          "answer": "It ends the function on the spot and hands a value back. Any lines after it are skipped for that call, so they only run when the check above didn't return."
+        },
+        {
+          "question": "What does Length == 0 mean?",
+          "answer": "Length is how many characters the text has. An empty piece of text has none, so its length is 0."
+        },
+        {
+          "question": "What is the $ before the quote marks?",
+          "answer": "It makes an interpolated string: anything inside {...} is worked out and dropped into the text."
+        },
+        {
+          "question": "Why does the record have capital letters on its fields?",
+          "answer": "C# names for properties usually start with a capital. Id, Address and the rest are the record's values."
+        }
+      ]
+    },
+    {
+      "sectionId": "flat-not-nested.reading-key",
+      "hints": [],
+      "walkthrough": [],
+      "mistakes": [
+        {
+          "mistake": "Thinking every if inside an if is wrong.",
+          "why": "One level of nesting is often the clearest way to write something. The sign to look for is a stack of checks with the real work at the bottom."
+        }
+      ],
+      "questions": [
+        {
+          "question": "What is a guard clause?",
+          "answer": "A check at the top of a function that deals with a bad case and returns straight away. The name comes from guarding the rest of the function from cases it doesn't handle."
+        },
+        {
+          "question": "Do all the good versions use the same idea?",
+          "answer": "Yes. Swift calls it guard, the others use an if with a return, but each one checks the bad cases first and leaves the function, so the last line is the happy path."
+        },
+        {
+          "question": "Is a longer list of returns a problem?",
+          "answer": "Not by itself. A dozen short checks in a row is still easy to read, because each is independent and sits at the left edge. Nesting is what makes code hard to follow."
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "questionId": "q1",
+      "choices": [
+        {
+          "choiceId": "a",
+          "tempting": "Two versions of the same code can look so different that it is fair to wonder if one is wrong. Both make the same three checks and give the same answers; only the layout differs.",
+          "reread": "flat-not-nested.python-bad"
+        },
+        {
+          "choiceId": "c",
+          "tempting": "Three levels does look unusual, but Python allows as many as you like. It is the readers who struggle, not the interpreter.",
+          "reread": "flat-not-nested.python-bad"
+        },
+        {
+          "choiceId": "d",
+          "tempting": "The stock check is buried so deep on line 4 that it is easy to miss. It is there, and it is the last of the three.",
+          "reread": "flat-not-nested.python-bad"
+        }
+      ]
+    },
+    {
+      "questionId": "q2",
+      "choices": [
+        {
+          "choiceId": "a",
+          "tempting": "In the bad version the real work did come after the checks, so it is easy to picture the work as running early. With early returns, the checks come first and the work is last.",
+          "reread": "flat-not-nested.python-good"
+        },
+        {
+          "choiceId": "c",
+          "tempting": "Checks can sound like something that keeps trying. A check runs once; if it fails, the function returns and is finished.",
+          "reread": "flat-not-nested.python-good"
+        },
+        {
+          "choiceId": "d",
+          "tempting": "Returning early can feel like skipping past a problem. Here each return hands back a clear message about what is wrong.",
+          "reread": "flat-not-nested.reading-key"
+        }
+      ]
+    },
+    {
+      "questionId": "q3",
+      "choices": [
+        {
+          "choiceId": "a",
+          "tempting": "Line 20 looks like it could be checking, since it comes after three checks. It has no if, so it checks nothing; the ifs above did the work.",
+          "reread": "flat-not-nested.python-good"
+        },
+        {
+          "choiceId": "c",
+          "tempting": "The address check is the first one, so it is natural to stop there. But the paid and stock checks come before line 20 too.",
+          "reread": "flat-not-nested.python-good"
+        },
+        {
+          "choiceId": "d",
+          "tempting": "The not-paid message is in the code, on line 17. But line 17 is the return inside the check; line 20 only runs when that check didn't return.",
+          "reread": "flat-not-nested.python-good"
+        }
+      ]
+    },
+    {
+      "questionId": "q4",
+      "choices": [
+        {
+          "choiceId": "a",
+          "tempting": "Printing a message and carrying on is how many checks work in other code. Swift's guard is stricter: the else block must leave.",
+          "reread": "flat-not-nested.swift"
+        },
+        {
+          "choiceId": "c",
+          "tempting": "The main work of the function comes after the guards, not inside them. The else block handles only the failure case.",
+          "reread": "flat-not-nested.swift"
+        },
+        {
+          "choiceId": "d",
+          "tempting": "An empty block would let the function carry on with a failed check. The compiler doesn't allow it.",
+          "reread": "flat-not-nested.swift"
+        }
+      ]
+    },
+    {
+      "questionId": "q5",
+      "choices": [
+        {
+          "choiceId": "a",
+          "tempting": "Both orders have an address and enough stock, so it is easy to think both ship. The second isn't paid, and the paid check comes before the stock check.",
+          "reread": "flat-not-nested.python-good"
+        },
+        {
+          "choiceId": "c",
+          "tempting": "Order 1042 has paid=True on line 24, so the not-paid check passes for it. Only order 1043 is unpaid.",
+          "reread": "flat-not-nested.python-good"
+        },
+        {
+          "choiceId": "d",
+          "tempting": "Order 1043 does have enough stock, but the unpaid check comes first and returns before stock is looked at. Its reason is payment.",
+          "reread": "flat-not-nested.python-good"
+        }
+      ]
+    }
+  ],
+  "session": {
+    "start": "meet-ship",
+    "steps": [
+      {
+        "id": "meet-ship",
+        "kind": "say",
+        "text": "Let's read one Python function that decides whether an order can ship. It takes an order, a dictionary: Python's lookup table that stores each value under a name, called its key. It returns a message about that order.",
+        "next": "see-nest",
+        "sectionId": "flat-not-nested.python-bad",
+        "lines": [1, 1]
+      },
+      {
+        "id": "see-nest",
+        "kind": "say",
+        "text": "Look at lines 2 to 4. Each is an if, and each sits inside the one before. First the address, then whether it's paid, then the stock. Every step inwards is indented further to the right.",
+        "next": "see-work",
+        "sectionId": "flat-not-nested.python-bad",
+        "lines": [2, 4]
+      },
+      {
+        "id": "see-work",
+        "kind": "say",
+        "text": "And here is the line that actually ships the order, on line 5. It is buried inside all three checks, at the far right of the function.",
+        "next": "ask-depth",
+        "sectionId": "flat-not-nested.python-bad",
+        "lines": [5, 5]
+      },
+      {
+        "id": "ask-depth",
+        "kind": "ask",
+        "text": "How many ifs must be true before line 5 runs?",
+        "choices": [
+          {
+            "text": "Three: address, paid and stock",
+            "correct": true,
+            "reaction": "Yes. You have to keep all three in mind while reading the line that does the real work.",
+            "next": "see-elses"
+          },
+          {
+            "text": "One: the first if",
+            "correct": false,
+            "reaction": "The first if is the only one written at the left, so it is easy to stop there. Look at how the others are indented.",
+            "next": "depth-indent"
+          },
+          {
+            "text": "Four: the three ifs and the return",
+            "correct": false,
+            "reaction": "A return is the action, not a question. Count only the lines that ask something.",
+            "next": "depth-indent"
+          }
+        ]
+      },
+      {
+        "id": "depth-indent",
+        "kind": "say",
+        "text": "Read the indentation. Line 2 is one step in, line 3 two steps, line 4 three steps, and line 5 four. Each if is inside the one before, so line 5 runs only when lines 2, 3 and 4 were all true.",
+        "next": "see-elses",
+        "sectionId": "flat-not-nested.python-bad",
+        "lines": [2, 5]
+      },
+      {
+        "id": "see-elses",
+        "kind": "say",
+        "text": "Now the elses. Line 6 answers the stock check, line 8 the paid check and line 10 the address check. The first question asked is the last one answered, eight lines later.",
+        "next": "ask-else",
+        "sectionId": "flat-not-nested.python-bad",
+        "lines": [6, 11]
+      },
+      {
+        "id": "ask-else",
+        "kind": "ask",
+        "text": "Which if does the else on line 8 belong to?",
+        "choices": [
+          {
+            "text": "The paid check on line 3",
+            "correct": true,
+            "reaction": "Yes. An else lines up with its if, and lines 3 and 8 are indented the same.",
+            "next": "good-intro"
+          },
+          {
+            "text": "The address check on line 2",
+            "correct": false,
+            "reaction": "That one is the nearest thing at the left, but its else is further down. Compare the indentation.",
+            "next": "else-match"
+          },
+          {
+            "text": "The stock check on line 4",
+            "correct": false,
+            "reaction": "Line 4 is the closest if above, which makes it tempting. But the else on line 6 already answers it.",
+            "next": "else-match"
+          }
+        ]
+      },
+      {
+        "id": "else-match",
+        "kind": "say",
+        "text": "Match indentation. Line 8 starts 8 spaces in, like line 3. Line 6 starts 12 spaces in, like line 4. Line 10 starts 4 spaces in, like line 2. An else belongs to the if with the same indentation.",
+        "next": "good-intro",
+        "sectionId": "flat-not-nested.python-bad",
+        "lines": [2, 11]
+      },
+      {
+        "id": "good-intro",
+        "kind": "say",
+        "text": "Now flip it. Check the bad case first and leave. On lines 14 and 15, if the address is empty the function returns the message right away. There is no else and no indentation.",
+        "next": "good-rest",
+        "sectionId": "flat-not-nested.python-good",
+        "lines": [14, 15]
+      },
+      {
+        "id": "good-rest",
+        "kind": "say",
+        "text": "Lines 16 to 19 do the same for payment and stock. Then line 20, the real work, sits at the left edge. It runs only for an order that got past every check above it.",
+        "next": "ask-know",
+        "sectionId": "flat-not-nested.python-good",
+        "lines": [16, 20]
+      },
+      {
+        "id": "ask-know",
+        "kind": "ask",
+        "text": "When line 20 runs, what do you know about the order?",
+        "choices": [
+          {
+            "text": "It has an address, is paid and is in stock",
+            "correct": true,
+            "reaction": "Yes. Each check above returns if it fails, so reaching line 20 means all three passed.",
+            "next": "good-output"
+          },
+          {
+            "text": "Nothing yet, line 20 checks them again",
+            "correct": false,
+            "reaction": "It is fair to expect a check, but line 20 has no if. Look at what the lines above it do.",
+            "next": "know-returns"
+          },
+          {
+            "text": "Only that it has an address",
+            "correct": false,
+            "reaction": "The address check is the first, so it stands out. The other two come before line 20 as well.",
+            "next": "know-returns"
+          }
+        ]
+      },
+      {
+        "id": "know-returns",
+        "kind": "say",
+        "text": "Try it with an order that has no address. Line 14 is true, so line 15 returns, and the function is finished: lines 16 to 20 never run. The same happens at each later check. Only an order that passes all of them reaches line 20.",
+        "next": "good-output",
+        "sectionId": "flat-not-nested.python-good",
+        "lines": [14, 20]
+      },
+      {
+        "id": "good-output",
+        "kind": "say",
+        "text": "Here is what the good version prints for the two orders on lines 24 and 25.",
+        "next": "ask-line",
+        "showOutput": "flat-not-nested.python-good"
+      },
+      {
+        "id": "ask-line",
+        "kind": "ask",
+        "text": "Which line of ship_message produced the second line of the output?",
+        "choices": [
+          {
+            "text": "Line 17, the return in the paid check",
+            "correct": true,
+            "reaction": "Yes. Order 1043 has an address but paid=False, so line 17 returns.",
+            "next": "wrap-up"
+          },
+          {
+            "text": "Line 20, the last return",
+            "correct": false,
+            "reaction": "Line 20 is the most common result, which makes it tempting. But it only runs when every check passed.",
+            "next": "line-which"
+          },
+          {
+            "text": "Line 15, the return in the address check",
+            "correct": false,
+            "reaction": "Line 15 is the first return you meet. Look at line 25 to see what address order 1043 has.",
+            "next": "line-which"
+          }
+        ]
+      },
+      {
+        "id": "line-which",
+        "kind": "say",
+        "text": "Follow order 1043 down the function. Line 25 gives it an address, so line 14 is false. Line 25 also says paid=False, so line 16 is true and line 17 returns. The function stops there.",
+        "next": "wrap-up",
+        "sectionId": "flat-not-nested.python-good",
+        "lines": [14, 17]
+      },
+      {
+        "id": "wrap-up",
+        "kind": "end",
+        "text": "You can now spot checks stacked inside each other, and read a flat version where each bad case returns early and the last line is the real work. Open the good version in your language to see the same shape.",
+        "openFocusedGood": true
+      }
+    ]
+  }
+}

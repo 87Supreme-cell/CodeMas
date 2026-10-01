@@ -336,6 +336,102 @@
       ]
     },
     {
+      "sectionId": "find-the-mistake-json.duplicate-key",
+      "hints": [
+        "This file is valid JSON. Read down the keys and check each name is different from the others.",
+        "Two lines have the same key name. Which ones, and do they mean the same thing?",
+        "Line 5 is the one to tap: it repeats price, which line 4 already used."
+      ],
+      "walkthrough": [
+        {
+          "lines": [1, 1],
+          "text": "Line 1 opens the object describing one product."
+        },
+        {
+          "lines": [2, 3],
+          "text": "Line 2 gives the product code and line 3 gives its title."
+        },
+        {
+          "lines": [4, 5],
+          "text": "Line 4 gives a price. Line 5 gives another value, for a second price."
+        },
+        {
+          "lines": [6, 7],
+          "text": "Line 6 says whether the product is in stock, and line 7 closes the object."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Assuming the parser will warn about a repeated key.",
+          "why": "Python's parser accepts it and keeps the last value without a word. Other tools may keep the first or complain, so never rely on it."
+        }
+      ],
+      "questions": [
+        {
+          "question": "Which value does the program see?",
+          "answer": "In Python, the last one, 6.0. The 8.5 is dropped with no error, which is why the mistake is easy to miss."
+        },
+        {
+          "question": "Which price is lost, and why is that hard to notice?",
+          "answer": "The first price, 8.5, is lost, because the parser keeps only the last value. Nothing marks it as missing: the file still loads and the page still shows a price, only the wrong one."
+        },
+        {
+          "question": "How do I fix it?",
+          "answer": "Give each value its own key that says what it is. Here the normal price stays price and the new one becomes salePrice."
+        }
+      ]
+    },
+    {
+      "sectionId": "find-the-mistake-json.two-spellings",
+      "hints": [
+        "This file is valid JSON. Compare the key names in the outer object with the ones inside friend.",
+        "One key appears twice, once in each object. Are the two spelled exactly the same?",
+        "Line 5 is the one to tap: it spells the ID key with a different capital letter than line 2."
+      ],
+      "walkthrough": [
+        {
+          "lines": [1, 1],
+          "text": "Line 1 opens the object that describes the user."
+        },
+        {
+          "lines": [2, 3],
+          "text": "Line 2 gives the user's ID number and line 3 gives their name."
+        },
+        {
+          "lines": [4, 4],
+          "text": "Line 4 opens a friend object, nested inside the user."
+        },
+        {
+          "lines": [5, 6],
+          "text": "Line 5 gives the friend's ID number and line 6 gives their name."
+        },
+        {
+          "lines": [7, 8],
+          "text": "Lines 7 and 8 close the friend object and then the user object."
+        }
+      ],
+      "mistakes": [
+        {
+          "mistake": "Thinking userId and userID are the same key.",
+          "why": "JSON matches keys letter for letter, capitals included. They are two different keys, and a lookup for one will never find the other."
+        }
+      ],
+      "questions": [
+        {
+          "question": "Why doesn't the parser warn about it?",
+          "answer": "Both are valid, separate keys. The parser has no way to know you meant them to match."
+        },
+        {
+          "question": "Which spelling should I pick?",
+          "answer": "It doesn't matter as long as it is the same everywhere. Most JSON uses camelCase, like userId, so that is the usual choice."
+        },
+        {
+          "question": "How do I spot this in a big file?",
+          "answer": "Search the file for the key with capitals ignored and compare the matches. Any spelling that appears more than one way is a slip."
+        }
+      ]
+    },
+    {
       "sectionId": "find-the-mistake-json.checklist",
       "hints": [],
       "walkthrough": [],

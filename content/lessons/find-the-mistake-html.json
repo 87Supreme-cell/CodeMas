@@ -216,6 +216,57 @@
       }
     },
     {
+      "id": "find-the-mistake-html.skipped-heading",
+      "kind": "findMistake",
+      "title": "Round 9: Soup recipes",
+      "body": "This page is short. Imagine moving through it by headings only, the way a screen reader user can. Which line makes the outline jump?",
+      "code": {
+        "language": "html",
+        "variant": "bad",
+        "source": "<!DOCTYPE html>\n<html lang=\"en\">\n<meta charset=\"utf-8\">\n<title>Soup recipes</title>\n<h1>Soup recipes</h1>\n<h4>Tomato soup</h4>\n<p>Simmer tomatoes, stock and basil for twenty minutes.</p>\n",
+        "realWorld": {
+          "setting": "Recipe site",
+          "scenario": "A recipe page uses an h4 for each recipe name because h4 looks the right size. A screen reader user who jumps from heading to heading hears a fourth-level heading straight after the page title, and wonders which two levels they missed.",
+          "takeaway": "Choose headings by the outline they make, not by how big they look."
+        }
+      },
+      "mistake": {
+        "line": 6,
+        "explanation": "The page goes from an h1 straight to an h4, skipping h2 and h3. Headings are an outline: screen reader users jump between them to find their way around, and a skipped level sounds like part of the page is missing. The checker reports it, because it counts the levels and sees two missing. The recipe name is the next level down from the page title, so it should be an h2. If it looks too big or too small, change that with CSS, the styling language for web pages, instead.",
+        "checkedBy": "validator",
+        "fixed": "<!DOCTYPE html>\n<html lang=\"en\">\n<meta charset=\"utf-8\">\n<title>Soup recipes</title>\n<h1>Soup recipes</h1>\n<h2>Tomato soup</h2>\n<p>Simmer tomatoes, stock and basil for twenty minutes.</p>\n",
+        "changedLines": [
+          6
+        ],
+        "validatorMessage": "skipping 2 heading levels"
+      }
+    },
+    {
+      "id": "find-the-mistake-html.table-no-headers",
+      "kind": "findMistake",
+      "title": "Round 10: Price list",
+      "body": "A small price table. It is valid and it looks fine. Which line leaves a screen reader user guessing what the columns mean?",
+      "code": {
+        "language": "html",
+        "variant": "bad",
+        "source": "<!DOCTYPE html>\n<html lang=\"en\">\n<meta charset=\"utf-8\">\n<title>Prices</title>\n<table>\n<tr><td>Item</td><td>Price</td></tr>\n<tr><td>Soup</td><td>£4.50</td></tr>\n<tr><td>Bread</td><td>£2.00</td></tr>\n</table>\n",
+        "realWorld": {
+          "setting": "Timetable page",
+          "scenario": "A bus timetable is built from a table with no header cells. A screen reader reads each time out with no stop name, so a passenger hears a list of numbers and can't tell which column is which.",
+          "takeaway": "In a table, mark the heading cells as headings."
+        }
+      },
+      "mistake": {
+        "line": 6,
+        "explanation": "The top row uses <td>, the tag for ordinary cells, so nothing tells the browser that \"Item\" and \"Price\" name the columns. To most people it looks fine, since the words are there. A screen reader uses <th>, the header cell tag, to say \"Price\" before each price, and without it the reader just hears \"£4.50\". The checker accepts the table, since it breaks no rule of HTML. Changing these two cells to <th> fixes it, and most browsers make them bold and centred as a bonus.",
+        "checkedBy": "review",
+        "fixed": "<!DOCTYPE html>\n<html lang=\"en\">\n<meta charset=\"utf-8\">\n<title>Prices</title>\n<table>\n<tr><th>Item</th><th>Price</th></tr>\n<tr><td>Soup</td><td>£4.50</td></tr>\n<tr><td>Bread</td><td>£2.00</td></tr>\n</table>\n",
+        "changedLines": [
+          6
+        ]
+      }
+    },
+    {
       "id": "find-the-mistake-html.checklist",
       "kind": "checklist",
       "title": "What to look for in HTML",

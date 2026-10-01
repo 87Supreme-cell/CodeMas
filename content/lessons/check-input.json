@@ -1,0 +1,194 @@
+{
+  "schemaVersion": 3,
+  "id": "check-input",
+  "order": 8,
+  "title": "Check what comes in",
+  "summary": "See how good code checks values when they arrive and says no with a clear reason, instead of trusting whatever it is given.",
+  "sections": [
+    {
+      "id": "check-input.intro",
+      "kind": "text",
+      "title": "Code that trusts what it is given",
+      "body": "Code often works on the input its author pictured and trusts everything else. A negative quantity or an empty name then gets used anyway, and the answer is quietly wrong. AI-written code often leaves this gap.\n\nThe fix is to check values where they first come in, and reject bad ones with a clear reason before doing any work. The task here: price an order, and refuse a quantity that makes no sense."
+    },
+    {
+      "id": "check-input.python-bad",
+      "kind": "code",
+      "title": "Python: the bad version",
+      "body": "Read this and ask what happens if the quantity is not a normal one. Predict the output before you reveal it.",
+      "code": {
+        "language": "python",
+        "variant": "bad",
+        "source": "def order_total(quantity, unit_price):\n    return quantity * unit_price\n\n\nfor quantity in (3, -2):\n    print(f\"Charged {order_total(quantity, 12)}\")\n",
+        "expectedOutput": "Charged 36\nCharged -24\n",
+        "explanation": "Nothing checks the quantity, so -2 is multiplied like any other number and the order comes out at -24. A negative charge is a refund: the shop would pay the customer money for an order they never made. The code works on the normal case, which is why the gap is easy to miss.",
+        "realWorld": {
+          "setting": "Online shop",
+          "scenario": "A checkout page sends the quantity straight to the price calculation. A customer edits the request to a quantity of -2, and the shop's system records a refund of 24 for an order that was never paid for.",
+          "takeaway": "Code that only works for normal input is open to the abnormal input that someone will eventually send."
+        }
+      }
+    },
+    {
+      "id": "check-input.python-good",
+      "kind": "code",
+      "title": "Python: the good version",
+      "body": "Predict what this prints before you reveal the output.",
+      "code": {
+        "language": "python",
+        "variant": "good",
+        "source": "def order_total(quantity: int, unit_price: int) -> int:\n    \"\"\"Return the price of an order, or raise ValueError if the quantity is not allowed.\"\"\"\n    if not 1 <= quantity <= 100:\n        raise ValueError(f\"quantity must be between 1 and 100, got {quantity}\")\n    return quantity * unit_price\n\n\nfor quantity in (3, -2):\n    try:\n        print(f\"Charged {order_total(quantity, 12)}\")\n    except ValueError as error:\n        print(f\"Rejected: {error}\")\n",
+        "expectedOutput": "Charged 36\nRejected: quantity must be between 1 and 100, got -2\n",
+        "explanation": "order_total checks the quantity first, on line 3, and raises a ValueError with a clear reason before any calculation happens. The caller catches it and reports why the order was rejected, while the valid order is charged as normal. The type hints say what goes in and what comes out.",
+        "realWorld": {
+          "setting": "Ticket booking site",
+          "scenario": "The booking rule allows 1 to 100 tickets per order. A request for 0 or -3 tickets is rejected at the top with \"quantity must be between 1 and 100\", so no seats are held and no money moves.",
+          "takeaway": "Check at the door and say why, so bad values never reach the code that does the work."
+        }
+      }
+    },
+    {
+      "id": "check-input.dart",
+      "kind": "code",
+      "title": "Dart",
+      "body": "The same check in Dart. The function refuses bad input before it calculates anything.",
+      "code": {
+        "language": "dart",
+        "variant": "good",
+        "source": "int orderTotal(int quantity, int unitPrice) {\n  if (quantity < 1 || quantity > 100) {\n    throw ArgumentError('quantity must be between 1 and 100, got $quantity');\n  }\n  return quantity * unitPrice;\n}\n\nvoid main() {\n  for (final quantity in [3, -2]) {\n    try {\n      print('Charged ${orderTotal(quantity, 12)}');\n    } on ArgumentError catch (error) {\n      print('Rejected: ${error.message}');\n    }\n  }\n}\n",
+        "expectedOutput": "Charged 36\nRejected: quantity must be between 1 and 100, got -2\n",
+        "explanation": "The if on line 2 checks the quantity before the multiplication, and throw stops the function there with an ArgumentError that carries the reason. Line 12 catches only that kind of error, so a different mistake is not hidden.",
+        "realWorld": {
+          "setting": "Flutter food-ordering app",
+          "scenario": "A plus and minus stepper sets how many meals to order. If a bug lets it reach -1, the check rejects the order with a reason the developer can read, instead of sending a negative bill.",
+          "takeaway": "Catch only the error you expect, so real surprises stay visible."
+        }
+      }
+    },
+    {
+      "id": "check-input.swift",
+      "kind": "code",
+      "title": "Swift",
+      "body": "Swift marks a function that can refuse its input with throws.",
+      "code": {
+        "language": "swift",
+        "variant": "good",
+        "source": "struct InvalidOrder: Error {\n    let message: String\n}\n\nfunc orderTotal(quantity: Int, unitPrice: Int) throws -> Int {\n    guard (1...100).contains(quantity) else {\n        throw InvalidOrder(message: \"quantity must be between 1 and 100, got \\(quantity)\")\n    }\n    return quantity * unitPrice\n}\n\nfor quantity in [3, -2] {\n    do {\n        print(\"Charged \\(try orderTotal(quantity: quantity, unitPrice: 12))\")\n    } catch let error as InvalidOrder {\n        print(\"Rejected: \\(error.message)\")\n    }\n}\n",
+        "expectedOutput": "Charged 36\nRejected: quantity must be between 1 and 100, got -2\n",
+        "explanation": "A function that can fail is marked throws, and every call to it must say try, so the risk is visible at the call site. guard states the rule up front: if the quantity is not from 1 to 100, the else branch throws an InvalidOrder holding the reason.",
+        "realWorld": {
+          "setting": "Booking app on iPhone",
+          "scenario": "The number of guests for a restaurant table must be at least 1. guard rejects 0 or a negative count before the app asks the restaurant for a table.",
+          "takeaway": "guard puts the rule first and keeps the rest of the function for the good case."
+        }
+      }
+    },
+    {
+      "id": "check-input.java",
+      "kind": "code",
+      "title": "Java",
+      "body": "Java signals a bad argument by throwing an exception.",
+      "code": {
+        "language": "java",
+        "variant": "good",
+        "source": "public class Main {\n    static int orderTotal(int quantity, int unitPrice) {\n        if (quantity < 1 || quantity > 100) {\n            throw new IllegalArgumentException(\"quantity must be between 1 and 100, got \" + quantity);\n        }\n        return quantity * unitPrice;\n    }\n\n    public static void main(String[] args) {\n        for (int quantity : new int[] {3, -2}) {\n            try {\n                System.out.println(\"Charged \" + orderTotal(quantity, 12));\n            } catch (IllegalArgumentException error) {\n                System.out.println(\"Rejected: \" + error.getMessage());\n            }\n        }\n    }\n}\n",
+        "expectedOutput": "Charged 36\nRejected: quantity must be between 1 and 100, got -2\n",
+        "explanation": "IllegalArgumentException is the standard way in Java to say that a value passed in is not allowed. The check on line 3 runs before the multiplication, and the catch on line 13 reads the reason with getMessage.",
+        "realWorld": {
+          "setting": "Library loan system",
+          "scenario": "A loan can be for 1 to 4 weeks. A request for -1 weeks is refused with a clear message at the top of the method, before any due date is calculated or saved.",
+          "takeaway": "A standard exception type tells every reader what kind of problem this is."
+        }
+      }
+    },
+    {
+      "id": "check-input.rust",
+      "kind": "code",
+      "title": "Rust",
+      "body": "Rust returns the refusal as a value instead of throwing.",
+      "code": {
+        "language": "rust",
+        "variant": "good",
+        "source": "fn order_total(quantity: i32, unit_price: i32) -> Result<i32, String> {\n    if !(1..=100).contains(&quantity) {\n        return Err(format!(\"quantity must be between 1 and 100, got {quantity}\"));\n    }\n    Ok(quantity * unit_price)\n}\n\nfn main() {\n    for quantity in [3, -2] {\n        match order_total(quantity, 12) {\n            Ok(total) => println!(\"Charged {total}\"),\n            Err(reason) => println!(\"Rejected: {reason}\"),\n        }\n    }\n}\n",
+        "expectedOutput": "Charged 36\nRejected: quantity must be between 1 and 100, got -2\n",
+        "explanation": "The return type Result<i32, String> says this function gives back either Ok with a total or Err with a reason. The match in main must handle both, so the rejected case cannot be forgotten.",
+        "realWorld": {
+          "setting": "Payment service",
+          "scenario": "A payment amount of zero or less is turned into an Err with the reason. The caller has to match on it, so a bad amount is declined cleanly and never reaches the bank.",
+          "takeaway": "When refusal is part of the return type, the caller cannot ignore it."
+        }
+      }
+    },
+    {
+      "id": "check-input.typescript",
+      "kind": "code",
+      "title": "TypeScript",
+      "body": "TypeScript checks at run time too, because types alone do not stop a bad number.",
+      "code": {
+        "language": "typescript",
+        "variant": "good",
+        "source": "function orderTotal(quantity: number, unitPrice: number): number {\n  if (!Number.isInteger(quantity) || quantity < 1 || quantity > 100) {\n    throw new RangeError(`quantity must be between 1 and 100, got ${quantity}`);\n  }\n  return quantity * unitPrice;\n}\n\nfor (const quantity of [3, -2]) {\n  try {\n    console.log(`Charged ${orderTotal(quantity, 12)}`);\n  } catch (error) {\n    if (!(error instanceof RangeError)) throw error;\n    console.log(`Rejected: ${error.message}`);\n  }\n}\n",
+        "expectedOutput": "Charged 36\nRejected: quantity must be between 1 and 100, got -2\n",
+        "explanation": "number accepts -2 and 2.5 just as happily as 3, so the types alone cannot protect the function. The check on line 2 also uses Number.isInteger to refuse fractions. The catch only handles a RangeError; anything else is thrown again.",
+        "realWorld": {
+          "setting": "Web checkout",
+          "scenario": "Data from a browser arrives as plain text and numbers that anyone can edit. The server checks the quantity again, so a forged value of 1.5 or -4 is rejected instead of being priced.",
+          "takeaway": "Types help while you write code, but data from outside still has to be checked when it arrives."
+        }
+      }
+    },
+    {
+      "id": "check-input.csharp",
+      "kind": "code",
+      "title": "C#",
+      "body": "C# throws an ArgumentException when a value passed in is not allowed.",
+      "code": {
+        "language": "csharp",
+        "variant": "good",
+        "source": "foreach (int quantity in new[] { 3, -2 })\n{\n    try\n    {\n        Console.WriteLine($\"Charged {OrderTotal(quantity, 12)}\");\n    }\n    catch (ArgumentException error)\n    {\n        Console.WriteLine($\"Rejected: {error.Message}\");\n    }\n}\n\nstatic int OrderTotal(int quantity, int unitPrice)\n{\n    if (quantity < 1 || quantity > 100)\n    {\n        throw new ArgumentException($\"quantity must be between 1 and 100, got {quantity}\");\n    }\n    return quantity * unitPrice;\n}\n",
+        "expectedOutput": "Charged 36\nRejected: quantity must be between 1 and 100, got -2\n",
+        "explanation": "The if on line 15 checks the quantity before the multiplication, and ArgumentException is the standard way in C# to say an argument is not allowed. The foreach runs both orders, and the catch on line 7 reports the reason through error.Message.",
+        "realWorld": {
+          "setting": "Hotel booking system",
+          "scenario": "The number of nights must be at least 1. A request for -2 nights is rejected with a message at the top of the method, so no room is held and no bill is made.",
+          "takeaway": "Reject the impossible value where it arrives, with words a person can act on."
+        }
+      }
+    },
+    {
+      "id": "check-input.sql",
+      "kind": "code",
+      "title": "SQL",
+      "body": "A database can refuse bad rows itself. INSERT OR IGNORE skips a row that breaks a rule, so this script prints the same output every time. OR IGNORE is here only so the script finishes; in real code you want the error, because a silently skipped order is lost.",
+      "code": {
+        "language": "sql",
+        "variant": "good",
+        "source": "CREATE TABLE orders (\n  order_id INTEGER PRIMARY KEY,\n  quantity INTEGER NOT NULL CHECK (quantity BETWEEN 1 AND 100),\n  unit_price INTEGER NOT NULL CHECK (unit_price >= 0)\n);\n\nINSERT OR IGNORE INTO orders (quantity, unit_price) VALUES (3, 12);\nINSERT OR IGNORE INTO orders (quantity, unit_price) VALUES (-2, 12);\n\nSELECT 'Charged ' || (quantity * unit_price) FROM orders;\nSELECT 'Orders stored: ' || COUNT(*) FROM orders;\n",
+        "expectedOutput": "Charged 36\nOrders stored: 1\n",
+        "explanation": "CHECK (quantity BETWEEN 1 AND 100) makes the database refuse any row whose quantity is lower, and NOT NULL refuses a missing one. The row with -2 breaks the rule, so INSERT OR IGNORE skips it and only one order is stored. Without OR IGNORE, the insert fails with a constraint error. The database is the last line of defence, not the only one: the application should still check first so it can give the user a clear reason.",
+        "realWorld": {
+          "setting": "Shop database",
+          "scenario": "A bug in a new import script tries to write an order with quantity -2. The CHECK constraint refuses the row with an error the team can see, so the bad data never reaches the reports, even though the script itself had no check.",
+          "takeaway": "Checks in the database catch what slips past everything in front of it."
+        }
+      }
+    },
+    {
+      "id": "check-input.reading-key",
+      "kind": "checklist",
+      "title": "Reading key: where to look for the check",
+      "body": "In every language the good version does the same two things: it checks the value before doing any work, and it gives a clear reason when it says no. Look for the check near the top of the function, and for how the refusal reaches the caller.",
+      "items": [
+        "Python: if not 1 <= quantity <= 100: raise ValueError(...) at the top; the caller uses try / except ValueError",
+        "Dart: if (quantity < 1 || quantity > 100) throw ArgumentError(...); the caller uses on ArgumentError catch",
+        "Swift: guard (1...100).contains(quantity) else { throw ... }; the function is marked throws and calls say try",
+        "Java: if (quantity < 1 || quantity > 100) throw new IllegalArgumentException(...); the caller uses try / catch",
+        "Rust: return Err(...) from a function that returns Result; the caller uses match { Ok / Err }",
+        "TypeScript: an if that throws a RangeError, because types do not stop a bad number at run time",
+        "C#: if (quantity < 1 || quantity > 100) throw new ArgumentException(...); the caller uses try / catch",
+        "SQL: CHECK (quantity BETWEEN 1 AND 100) and NOT NULL refuse bad rows; OR IGNORE is only for the demo, real code wants the error; the database is the last line of defence, not the only one"
+      ]
+    }
+  ],
+  "quizId": "check-input"
+}
