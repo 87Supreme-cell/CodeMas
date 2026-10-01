@@ -254,6 +254,24 @@ write one that passes CI is in
 Colours live in `lib/ui/core/themes/app_palette.dart`. Adding a theme means one
 more palette there and one more `ThemeChoice` value.
 
+## Coming soon: CodeMas AI
+
+CodeMas is the free first step. **CodeMas AI** is the planned next app: the
+same languages, taught the way they are used with AI, with a focus on
+reviewing AI-generated code and the vulnerabilities to look for. It will be a
+separate app with its own accounts and backend.
+
+- **Earn it or buy it.** Finish CodeMas (every lesson in your language with
+  80% or more, and every Extra credit tour at half its points) and the
+  certificate points you to CodeMas AI; it will also be sold as a premium
+  tier.
+- **Part of NEXT.** CodeMas AI is planned as the first of a wider learning
+  suite, NEXT (Natural Evolution of eXtraordinary Technology), with apps for
+  security, DevOps, networking and more.
+
+Until it launches, the certificate shows no download button
+(`premiumUrl` in `content/app.json` is `null`).
+
 ## Status
 
 - Web runs today. iOS and Android can be added with
